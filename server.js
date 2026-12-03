@@ -24,14 +24,26 @@ async function load(){
       cats:DEFAULT_CATS,caps:{},expenses:[],income:[],items:[],goals:[],commitments:[],notes:[]};
     await save();
   }
+  if(migrate())await save();
   SECRET=S.secret;
+}
+
+function migrate(){
+  if(S.v2)return false;
+  S.v2=1;S.settings={startDay:1,theme:'dark',privacy:false,reminder:true};S.contribs=S.contribs||[];
+  S.cats=['بقالة وخزين','كهرباء','مياه','غاز','انترنت وموبايل','مواصلات وبنزين','مدرسة وحضانة','علاج ودكتور','أكل برا','هدوم','البيت وصيانة','جمعية','اشتراكات وأقساط','ترفيه','تحويش','مصروف زاكي','تيا','ياسين','أخرى'];
+  const c=(title,amount,day,owner)=>({id:id(),title,kind:'اشتراك',amount,day:String(day||''),owner:owner||'زكريا',by:'seed',at:Date.now(),paidList:''});
+  S.commitments=[c('فودافون',630,18),c('WE',550,15),c('جمباز تيا',1900,5),c('صيانة العمارة',500,5),c('سباحة تيا وياسين',1000,'')];
+  const g=(title,target)=>({id:id(),title,target,saved:0,by:'seed',at:Date.now()});
+  S.goals=[g('موبايل',10000),g('عمره',0),g('عربية',500000),g('مدارس',160000)];
+  return true;
 }
 let saving=Promise.resolve();
 function save(){saving=saving.then(()=>store.set('family_state',JSON.stringify(S))).catch(e=>console.error('save',e.message));return saving;}
 const sign=u=>{const e=Date.now()+90*864e5;const b=u+'.'+e;return b+'.'+crypto.createHmac('sha256',SECRET).update(b).digest('hex');};
 function auth(req){const c=(req.headers.cookie||'').split(/;\s*/).find(x=>x.startsWith('s='));if(!c)return null;const t=decodeURIComponent(c.slice(2)).split('.');if(t.length!==3)return null;const b=t[0]+'.'+t[1];const ok=crypto.createHmac('sha256',SECRET).update(b).digest('hex');if(ok!==t[2]||+t[1]<Date.now())return null;return S.users.find(u=>u.id===t[0])||null;}
 const T={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.css':'text/css','.apk':'application/vnd.android.package-archive'};
-const COLL=['expenses','income','items','goals','commitments','members','notes'];
+const COLL=['expenses','income','items','goals','commitments','members','notes','contribs'];
 function body(req){return new Promise(r=>{let d='';req.on('data',c=>{d+=c;if(d.length>1e6)req.destroy();});req.on('end',()=>{try{r(JSON.parse(d||'{}'));}catch(e){r({});}});});}
 const J=(res,c,o,h={})=>{res.writeHead(c,Object.assign({'Content-Type':'application/json; charset=utf-8'},h));res.end(JSON.stringify(o));};
 const clip=(v,n=500)=>typeof v==='string'?v.slice(0,n):v;
@@ -48,6 +60,7 @@ http.createServer(async(req,res)=>{
       const me=auth(req);if(!me)return J(res,401,{error:'login'});
       if(p==='/api/state'&&req.method==='GET'){const{users,secret,...rest}=S;return J(res,200,Object.assign(rest,{me:{id:me.id,name:me.name,must:!!me.must}}));}
       if(p==='/api/password'&&req.method==='POST'){const b=await body(req);if(String(b.password||'').length<6)return J(res,400,{error:'كلمة السر لازم 6 حروف او ارقام على الاقل'});me.salt=crypto.randomBytes(8).toString('hex');me.hash=hash(String(b.password),me.salt);me.must=false;await save();return J(res,200,{ok:true});}
+      if(p==='/api/settings'&&req.method==='POST'){const b=await body(req);const st=S.settings;if(b.startDay!=null)st.startDay=Math.min(28,Math.max(1,+b.startDay||1));if(b.theme)st.theme=b.theme==='light'?'light':'dark';if(b.privacy!=null)st.privacy=!!b.privacy;if(b.reminder!=null)st.reminder=!!b.reminder;await save();return J(res,200,st);}
       if(p==='/api/caps'&&req.method==='POST'){const b=await body(req);S.caps={};for(const k of Object.keys(b.caps||{})){const n=+b.caps[k];if(n>0)S.caps[k]=n;}await save();return J(res,200,{ok:true});}
       if(p==='/api/cats'&&req.method==='POST'){const b=await body(req);if(Array.isArray(b.cats)){S.cats=b.cats.map(x=>String(x).slice(0,40)).filter(Boolean).slice(0,40);await save();}return J(res,200,{ok:true});}
       const m=p.match(/^\/api\/c\/(\w+)(?:\/(\w+))?$/);
