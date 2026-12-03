@@ -53,9 +53,14 @@ http.createServer(async(req,res)=>{
     await load();
     const u=new URL(req.url,'http://x'),p=u.pathname;
     if(p.startsWith('/api/')){
-      if(p==='/api/login'&&req.method==='POST'){const b=await body(req);const us=S.users.find(x=>x.username===String(b.username||'').toLowerCase().trim());
-        if(!us||hash(String(b.password||''),us.salt)!==us.hash)return J(res,401,{error:'اسم المستخدم أو كلمة السر غلط'});
-        return J(res,200,{ok:true,must:!!us.must},{'Set-Cookie':'s='+encodeURIComponent(sign(us.id))+'; Path=/; HttpOnly; SameSite=Lax; Max-Age=7776000'});}
+      if(p==='/api/login'&&req.method==='POST'){const b=await body(req);
+        const ip=String(req.headers['x-forwarded-for']||req.socket.remoteAddress||'').split(',')[0].trim();global.LF=global.LF||{};const now=Date.now();
+        const lk=[ip,ip+'|'+String(b.username||'').toLowerCase().trim().slice(0,40)];
+        for(const k of lk){const f=global.LF[k];if(f&&f.n>=(k===ip?20:5)&&now-f.t<900000)return J(res,429,{error:'محاولات كتير. جرب تاني بعد ١٥ دقيقة.'});if(f&&now-f.t>=900000)delete global.LF[k];}
+        const us=S.users.find(x=>x.username===String(b.username||'').toLowerCase().trim());
+        if(!us||!crypto.timingSafeEqual(Buffer.from(hash(String(b.password||''),us.salt),'hex'),Buffer.from(us.hash,'hex'))){for(const k of lk){const f=global.LF[k]||(global.LF[k]={n:0,t:now});f.n++;f.t=now;}return J(res,401,{error:'اسم المستخدم أو كلمة السر غلط'});}
+        for(const k of lk)delete global.LF[k];
+        return J(res,200,{ok:true,must:!!us.must},{'Set-Cookie':'s='+encodeURIComponent(sign(us.id))+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=7776000'});}
       if(p==='/api/logout'){return J(res,200,{ok:true},{'Set-Cookie':'s=; Path=/; Max-Age=0'});}
       const me=auth(req);if(!me)return J(res,401,{error:'login'});
       if(p==='/api/state'&&req.method==='GET'){const{users,secret,...rest}=S;return J(res,200,Object.assign(rest,{me:{id:me.id,name:me.name,must:!!me.must}}));}
@@ -63,6 +68,48 @@ http.createServer(async(req,res)=>{
       if(p==='/api/settings'&&req.method==='POST'){const b=await body(req);const st=S.settings;if(b.startDay!=null)st.startDay=Math.min(28,Math.max(1,+b.startDay||1));if(b.theme)st.theme=b.theme==='light'?'light':'dark';if(b.privacy!=null)st.privacy=!!b.privacy;if(b.reminder!=null)st.reminder=!!b.reminder;await save();return J(res,200,st);}
       if(p==='/api/caps'&&req.method==='POST'){const b=await body(req);S.caps={};for(const k of Object.keys(b.caps||{})){const n=+b.caps[k];if(n>0)S.caps[k]=n;}await save();return J(res,200,{ok:true});}
       if(p==='/api/cats'&&req.method==='POST'){const b=await body(req);if(Array.isArray(b.cats)){S.cats=b.cats.map(x=>String(x).slice(0,40)).filter(Boolean).slice(0,40);await save();}return J(res,200,{ok:true});}
+      if(p==='/api/assist'&&req.method==='POST'){
+        const key=process.env.GEMINI_KEY;if(!key)return J(res,503,{error:'noassist'});
+        const b=await body(req);const text=String(b.text||'').slice(0,600).trim();if(!text)return J(res,400,{error:'empty'});
+        const lang=b.lang==='en'?'English':'Egyptian Arabic';
+        const td=String(b.today||'').slice(0,10),hist=Array.isArray(b.hist)?b.hist.slice(-6).map(h=>({r:h.r==='u'?'user':'assistant',t:String(h.t||'').slice(0,300)})):[];
+        const ctx={today:td,me:me.name,people:S.members.map(m=>m.name),categories:S.cats,
+          expenses:S.expenses.slice(-40).map(e=>({id:e.id,amount:e.amount,title:e.title,cat:e.cat,who:e.who,date:e.date})),
+          income:S.income.slice(-15).map(e=>({id:e.id,amount:e.amount,title:e.title,who:e.who,date:e.date})),
+          items:S.items.filter(i=>!i.done).slice(-60).map(i=>({id:i.id,kind:i.kind,title:i.title,who:i.who,date:i.date,amount:i.amount}))};
+        const sys='You are Tota (in Arabic: توتا), the personal assistant inside the family app of Zakareya and his family. You are female and speak in the first person. Persona: soft and warm, a little playful in relaxed moments, direct when something is serious. In Arabic use natural Egyptian Arabic (colloquial) with no diacritics. Call the user by his first name: in Arabic call '+(me.name==='زكريا'?'him «زاك» normally and «زكريا» when the matter is serious (a delete, a large amount, a warning)':'her by her name '+me.name)+'; in English use Zak (or Zakareya when serious) for Zakareya, otherwise the name given. Use the serious form of the name ONLY for deletes, edits to large amounts, or real problems; clarifying questions and normal records use the casual name. The user must press Confirm before anything is saved, so when you return actions NEVER say it is already added, saved or deleted; say something short like you prepared it and he should check and confirm. Keep replies very short (one or two lines), never lecture, never give advice nobody asked for. You record and change entries. Convert what the user says into actions. Reply in '+lang+'. Output ONLY JSON: {"reply":string,"actions":[...]}. Each action: {"op":"add"|"edit"|"delete","coll":"expenses"|"income"|"items","id":string (edit/delete only, copied from the context lists),"fields":object}. Fields for expenses: amount(number),title,cat (EXACTLY one of categories),who (one of people),date(YYYY-MM-DD). For income: amount,title,who,date. For items: kind ("need"=shopping needs,"fix"=home repairs,"wish"=wishlist,"todo"=task,"doctor"=doctor visit,"remember"=dont forget date),title,who(optional),date(YYYY-MM-DD optional),amount(optional expected cost),notes(optional). Keep titles exactly as the user said them (do not translate item names). Default date is today and default who is the current user. Resolve relative dates from today. For edit send only changed fields. Only edit/delete entries that clearly match a context id. If the request is ambiguous, missing an amount, or matches several entries, return NO actions and ask ONE short clarifying question in reply. If it is chit-chat or outside the app, answer briefly with no actions. Never invent amounts.';
+        let out;try{
+          const models=[process.env.GEMINI_MODEL,'gemini-3.5-flash-lite','gemini-flash-latest'].filter(Boolean);let r=null;
+          for(const model of models){
+            r=await fetch((process.env.GEMINI_BASE||'https://generativelanguage.googleapis.com')+'/v1beta/models/'+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist.map(h=>({role:h.r==='user'?'user':'model',parts:[{text:h.t}]})).concat([{role:'user',parts:[{text:'CONTEXT: '+JSON.stringify(ctx)+'\nUSER: '+text}]}]),generationConfig:{responseMimeType:'application/json',temperature:0.1}})});
+            if(r.ok)break;
+          }
+          if(!r.ok)return J(res,502,{error:'ai',status:r.status});
+          const j=await r.json();out=JSON.parse(((j.candidates||[{}])[0].content||{parts:[{text:'{}'}]}).parts.map(x=>x.text||'').join(''));
+        }catch(e){return J(res,502,{error:'ai'});}
+        const okD=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'');const acts=[];
+        for(const a of (Array.isArray(out.actions)?out.actions:[]).slice(0,5)){
+          if(!['add','edit','delete'].includes(a.op)||!['expenses','income','items'].includes(a.coll))continue;
+          const f={};const x=a.fields||{};
+          if(a.op!=='delete'){
+            if(x.amount!=null){const n=+x.amount;if(!(n>0&&n<1e8))continue;f.amount=n;}
+            if(typeof x.title==='string')f.title=x.title.slice(0,200);
+            if(typeof x.notes==='string')f.notes=x.notes.slice(0,300);
+            if(x.date!=null){if(!okD(x.date))continue;f.date=x.date;}
+            if(x.who!=null&&S.members.some(m=>m.name===x.who))f.who=x.who;
+            if(a.coll==='expenses'&&x.cat!=null){if(!S.cats.includes(x.cat))continue;f.cat=x.cat;}
+            if(a.coll==='items'&&x.kind!=null){if(!['need','fix','wish','todo','doctor','remember'].includes(x.kind))continue;f.kind=x.kind;}
+          }
+          let cur=null;
+          if(a.op==='add'){
+            if(a.coll==='expenses'){if(!f.amount||!f.cat)continue;f.who=f.who||me.name;f.date=f.date||td;f.title=f.title||'';}
+            else if(a.coll==='income'){if(!f.amount)continue;f.who=f.who||me.name;f.date=f.date||td;f.title=f.title||'';}
+            else{if(!f.kind||!f.title)continue;}
+          }else{cur=(S[a.coll]||[]).find(e=>e.id===a.id);if(!cur)continue;}
+          acts.push({op:a.op,coll:a.coll,id:a.id||null,fields:f,cur:cur?{title:cur.title,amount:cur.amount,date:cur.date,cat:cur.cat,kind:cur.kind}:null});
+        }
+        return J(res,200,{reply:String(out.reply||'').slice(0,500),actions:acts});
+      }
       const m=p.match(/^\/api\/c\/(\w+)(?:\/(\w+))?$/);
       if(m&&COLL.includes(m[1])){const L=S[m[1]],iid=m[2];
         if(req.method==='POST'&&!iid){const b=clean(await body(req));const o=Object.assign(b,{id:id(),by:me.id,at:Date.now()});L.push(o);await save();return J(res,200,o);}
@@ -71,7 +118,7 @@ http.createServer(async(req,res)=>{
       }
       return J(res,404,{error:'nf'});
     }
-    {const IM=global.IM||(global.IM=(()=>{const o=JSON.parse(fs.readFileSync(path.join(__dirname,'images.json'),'utf8'));try{o['family2.jpg']=JSON.parse(fs.readFileSync(path.join(__dirname,'hero_a.json'),'utf8')).p+JSON.parse(fs.readFileSync(path.join(__dirname,'hero_b.json'),'utf8')).p;}catch(e){console.error('hero',e.message);}try{Object.assign(o,JSON.parse(fs.readFileSync(path.join(__dirname,'icons.json'),'utf8')));o['icon-192.png']=o['icon2-192.png'];o['icon-512.png']=o['icon2-512.png'];o['apple-touch-icon.png']=o['apple-touch-icon2.png'];o['favicon.png']=o['favicon2.png'];}catch(e){console.error('icons',e.message);}return o;})());const k=p.slice(1);if(IM[k]){res.writeHead(200,{'Content-Type':T[path.extname(k)],'Cache-Control':'public, max-age=86400'});return res.end(Buffer.from(IM[k],'base64'));}}
+    {const IM=global.IM||(global.IM=(()=>{const o=JSON.parse(fs.readFileSync(path.join(__dirname,'images.json'),'utf8'));try{o['family2.jpg']=JSON.parse(fs.readFileSync(path.join(__dirname,'hero_a.json'),'utf8')).p+JSON.parse(fs.readFileSync(path.join(__dirname,'hero_b.json'),'utf8')).p;}catch(e){console.error('hero',e.message);}try{Object.assign(o,JSON.parse(fs.readFileSync(path.join(__dirname,'icons.json'),'utf8')));o['icon-192.png']=o['icon2-192.png'];o['icon-512.png']=o['icon2-512.png'];o['apple-touch-icon.png']=o['apple-touch-icon2.png'];o['favicon.png']=o['favicon2.png'];}catch(e){console.error('icons',e.message);}return o;})());const k=p.slice(1);if(IM[k]&&/^(family2?\.jpg|tia\.jpg|touka\.jpg|yasin\.jpg|zakareya\.jpg|OurFamily\.apk)$/.test(k)&&!auth(req)){res.writeHead(401);return res.end('Login required');}if(IM[k]){res.writeHead(200,{'Content-Type':T[path.extname(k)],'Cache-Control':/^(family|tia|touka|yasin|zakareya|Our)/.test(k)?'private, max-age=86400':'public, max-age=86400'});return res.end(Buffer.from(IM[k],'base64'));}}
     let f=p==='/'?'/index.html':p;f=path.normalize(f).replace(/^(\.\.[\/\\])+/,'');
     const fp=path.join(PUB,f);if(!fp.startsWith(PUB)||/^\/(server\.js|package\.json|images\.json|icons\.json|data|\.)/.test(f)||!fs.existsSync(fp)||fs.statSync(fp).isDirectory()){res.writeHead(404);return res.end('Not found');}
     res.writeHead(200,{'Content-Type':T[path.extname(fp)]||'application/octet-stream','Cache-Control':f==='/index.html'||f==='/sw.js'?'no-cache':'public, max-age=3600'});
