@@ -29,6 +29,11 @@ async function load(){
 }
 
 function migrate(){
+  let ch=false;
+  if(!S.m42){S.m42=1;ch=true;const dead=new Set(['738917c86b','4d98d17a7e']);S.items=(S.items||[]).filter(x=>!dead.has(x.id));const e=(S.income||[]).find(x=>x.id==='f502b0f774');if(e&&e.title==='التسويق')e.title='مدير تسويق مؤسسة سفينة نوح للتعافي';}
+  return migrate0()||ch;
+}
+function migrate0(){
   if(S.v2)return false;
   S.v2=1;S.settings={startDay:1,theme:'dark',privacy:false,reminder:true};S.contribs=S.contribs||[];
   S.cats=['بقالة وخزين','كهرباء','مياه','غاز','انترنت وموبايل','مواصلات وبنزين','مدرسة وحضانة','علاج ودكتور','أكل برا','هدوم','البيت وصيانة','جمعية','اشتراكات وأقساط','ترفيه','تحويش','مصروف زاكي','تيا','ياسين','أخرى'];
