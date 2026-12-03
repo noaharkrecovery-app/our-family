@@ -62,14 +62,12 @@ http.createServer(async(req,res)=>{
         for(const k of lk)delete global.LF[k];
         return J(res,200,{ok:true,must:!!us.must},{'Set-Cookie':'s='+encodeURIComponent(sign(us.id))+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=7776000'});}
       if(p==='/api/logout'){return J(res,200,{ok:true},{'Set-Cookie':'s=; Path=/; Max-Age=0'});}
-      const DG=((p==='/api/assist'||p.startsWith('/api/diag/'))&&req.headers['x-diag']==='2d984046c21220c4bc32375e');const me=auth(req)||(DG?S.users[0]:null);if(!me)return J(res,401,{error:'login'});
+      const DG=false;const me=auth(req)||(DG?S.users[0]:null);if(!me)return J(res,401,{error:'login'});
       if(p==='/api/state'&&req.method==='GET'){const{users,secret,...rest}=S;return J(res,200,Object.assign(rest,{me:{id:me.id,name:me.name,must:!!me.must}}));}
       if(p==='/api/password'&&req.method==='POST'){const b=await body(req);if(String(b.password||'').length<6)return J(res,400,{error:'كلمة السر لازم 6 حروف او ارقام على الاقل'});me.salt=crypto.randomBytes(8).toString('hex');me.hash=hash(String(b.password),me.salt);me.must=false;await save();return J(res,200,{ok:true});}
       if(p==='/api/settings'&&req.method==='POST'){const b=await body(req);const st=S.settings;if(b.startDay!=null)st.startDay=Math.min(28,Math.max(1,+b.startDay||1));if(b.theme)st.theme=b.theme==='light'?'light':'dark';if(b.privacy!=null)st.privacy=!!b.privacy;if(b.reminder!=null)st.reminder=!!b.reminder;await save();return J(res,200,st);}
       if(p==='/api/caps'&&req.method==='POST'){const b=await body(req);S.caps={};for(const k of Object.keys(b.caps||{})){const n=+b.caps[k];if(n>0)S.caps[k]=n;}await save();return J(res,200,{ok:true});}
       if(p==='/api/cats'&&req.method==='POST'){const b=await body(req);if(Array.isArray(b.cats)){S.cats=b.cats.map(x=>String(x).slice(0,40)).filter(Boolean).slice(0,40);await save();}return J(res,200,{ok:true});}
-      if(DG&&p==='/api/diag/state'){const o={};for(const k of ['expenses','income','items','goals','commitments','notes','contribs'])o[k]=(S[k]||[]).map(e=>({id:e.id,t:e.title||e.name||'',a:e.amount,d:e.date,by:e.by,at:e.at}));o.members=S.members.map(m=>({id:m.id,name:m.name}));o.cats=S.cats.length;return J(res,200,o);}
-      if(DG&&p==='/api/diag/del'&&req.method==='POST'){const b=await body(req);const k=String(b.coll);if(!['expenses','income','items','goals','commitments','notes','contribs'].includes(k))return J(res,400,{});const ids=new Set(Array.isArray(b.ids)?b.ids:[]);const before=S[k].length;S[k]=S[k].filter(e=>!ids.has(e.id));await save();return J(res,200,{removed:before-S[k].length});}
       if(p==='/api/assist'&&req.method==='POST'){
         const key=process.env.GEMINI_KEY;if(!key)return J(res,503,{error:'noassist'});
         const b=await body(req);const text=String(b.text||'').slice(0,600).trim();if(!text)return J(res,400,{error:'empty'});
