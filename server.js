@@ -71,9 +71,9 @@ http.createServer(async(req,res)=>{
       }
       return J(res,404,{error:'nf'});
     }
-    {const IM=global.IM||(global.IM=(()=>{const o=JSON.parse(fs.readFileSync(path.join(__dirname,'images.json'),'utf8'));try{o['family2.jpg']=JSON.parse(fs.readFileSync(path.join(__dirname,'hero_a.json'),'utf8')).p+JSON.parse(fs.readFileSync(path.join(__dirname,'hero_b.json'),'utf8')).p;}catch(e){console.error('hero',e.message);}return o;})());const k=p.slice(1);if(IM[k]){res.writeHead(200,{'Content-Type':T[path.extname(k)],'Cache-Control':'public, max-age=86400'});return res.end(Buffer.from(IM[k],'base64'));}}
+    {const IM=global.IM||(global.IM=(()=>{const o=JSON.parse(fs.readFileSync(path.join(__dirname,'images.json'),'utf8'));try{o['family2.jpg']=JSON.parse(fs.readFileSync(path.join(__dirname,'hero_a.json'),'utf8')).p+JSON.parse(fs.readFileSync(path.join(__dirname,'hero_b.json'),'utf8')).p;}catch(e){console.error('hero',e.message);}try{Object.assign(o,JSON.parse(fs.readFileSync(path.join(__dirname,'icons.json'),'utf8')));o['icon-192.png']=o['icon2-192.png'];o['icon-512.png']=o['icon2-512.png'];o['apple-touch-icon.png']=o['apple-touch-icon2.png'];o['favicon.png']=o['favicon2.png'];}catch(e){console.error('icons',e.message);}return o;})());const k=p.slice(1);if(IM[k]){res.writeHead(200,{'Content-Type':T[path.extname(k)],'Cache-Control':'public, max-age=86400'});return res.end(Buffer.from(IM[k],'base64'));}}
     let f=p==='/'?'/index.html':p;f=path.normalize(f).replace(/^(\.\.[\/\\])+/,'');
-    const fp=path.join(PUB,f);if(!fp.startsWith(PUB)||/^\/(server\.js|package\.json|images\.json|data|\.)/.test(f)||!fs.existsSync(fp)||fs.statSync(fp).isDirectory()){res.writeHead(404);return res.end('Not found');}
+    const fp=path.join(PUB,f);if(!fp.startsWith(PUB)||/^\/(server\.js|package\.json|images\.json|icons\.json|data|\.)/.test(f)||!fs.existsSync(fp)||fs.statSync(fp).isDirectory()){res.writeHead(404);return res.end('Not found');}
     res.writeHead(200,{'Content-Type':T[path.extname(fp)]||'application/octet-stream','Cache-Control':f==='/index.html'||f==='/sw.js'?'no-cache':'public, max-age=3600'});
     fs.createReadStream(fp).pipe(res);
   }catch(e){console.error(e);J(res,500,{error:'server'});}
