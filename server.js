@@ -160,7 +160,7 @@ http.createServer(async(req,res)=>{
         const who=(me.id==='zakareya'&&b.member&&S.members.some(m=>m.id===String(b.member)))?String(b.member):me.id;S.prayers=S.prayers||{};const day=S.prayers[d]=S.prayers[d]||{};const a=day[who]=day[who]||[false,false,false,false,false];a[i]=!!b.on;
         const ks=Object.keys(S.prayers).sort();if(ks.length>40)for(const k of ks.slice(0,ks.length-40))delete S.prayers[k];
         await save();return J(res,200,{ok:true,day:S.prayers[d]});}
-      if(p==='/api/pocket'&&req.method==='POST'){const b=await body(req);const k=String(b.member||'').slice(0,20);if(!k)return J(res,400,{error:'member'});S.pocket=S.pocket||{};S.pocket[k]=Math.max(0,+b.limit||0);S.pocketPer=S.pocketPer||{};if(b.per)S.pocketPer[k]=(b.per==='w'?'w':'m');await save();return J(res,200,{ok:true,pocket:S.pocket,pocketPer:S.pocketPer});}
+      if(p==='/api/pocket'&&req.method==='POST'){const b=await body(req);const k=String(b.member||'').slice(0,20);if(!k)return J(res,400,{error:'member'});S.pocket=S.pocket||{};S.pocket[k]=Math.max(0,+b.limit||0);S.pocketPer=S.pocketPer||{};if(b.per)S.pocketPer[k]=(b.per==='w'?'w':'m');S.pocketDay=S.pocketDay||{};if(b.day!=null){const d=Math.round(+b.day);S.pocketDay[k]=Math.min(28,Math.max(0,d));}await save();return J(res,200,{ok:true,pocket:S.pocket,pocketPer:S.pocketPer,pocketDay:S.pocketDay});}
       const m=p.match(/^\/api\/c\/(\w+)(?:\/(\w+))?$/);
       if(m&&COLL.includes(m[1])){const L=S[m[1]]=S[m[1]]||[],iid=m[2];
         if(req.method==='POST'&&!iid){const b=clean(await body(req));const o=Object.assign(b,{id:id(),by:me.id,at:Date.now()});L.push(o);await save();return J(res,200,o);}
