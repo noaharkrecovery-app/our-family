@@ -91,6 +91,8 @@ http.createServer(async(req,res)=>{
       if(p==='/api/logout'){return J(res,200,{ok:true},{'Set-Cookie':'s=; Path=/; Max-Age=0'});}
       const DG=false;const me=auth(req)||(DG?S.users[0]:null);if(!me)return J(res,401,{error:'login'});
       if(p==='/api/state'&&req.method==='GET'){const{users,secret,...rest}=S;return J(res,200,Object.assign(rest,{me:{id:me.id,name:me.name,must:!!me.must}}));}
+      if(me.id==='zakareya'&&p==='/api/snapshot'&&req.method==='GET'){const k=String(u.searchParams.get('key')||'');if(!/^family_(snapshot|backup)_[0-9A-Za-z_:.-]+$/.test(k))return J(res,400,{error:'key'});const v=await store.get(k);if(!v)return J(res,404,{error:'nf'});return J(res,200,JSON.parse(v),{'Content-Disposition':'attachment; filename='+k+'.json'});}
+      if(me.id==='zakareya'&&p==='/api/snapshots'&&req.method==='GET'){const out=[];for(let i=0;i<14;i++){const v=await store.get('family_backup_'+i);if(v)out.push({key:'family_backup_'+i,bytes:v.length});}return J(res,200,{daily:out});}
       if(me.id==='zakareya'&&p==='/api/snapshot'&&req.method==='POST'){const j=JSON.stringify(S);const k='family_snapshot_'+new Date().toISOString().replace(/[:.]/g,'-');await store.set(k,j);return J(res,200,{ok:true,key:k,bytes:j.length});}
       if(me.id==='zakareya'&&p==='/api/wipe-money'&&req.method==='POST'){const b=await body(req);if(String(b.confirm||'')!=='WIPE-MONEY')return J(res,400,{error:'confirm'});
         const before={expenses:(S.expenses||[]).length,income:(S.income||[]).length,commitments:(S.commitments||[]).length,goals:(S.goals||[]).length,contribs:(S.contribs||[]).length,allow:(S.allow||[]).length,pocket:Object.keys(S.pocket||{}).length};
