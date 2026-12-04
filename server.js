@@ -32,6 +32,8 @@ function migrate(){
   let ch=false;
   if(!S.m42){S.m42=1;ch=true;const dead=new Set(['738917c86b','4d98d17a7e']);S.items=(S.items||[]).filter(x=>!dead.has(x.id));const e=(S.income||[]).find(x=>x.id==='f502b0f774');if(e&&e.title==='التسويق')e.title='مدير تسويق مؤسسة سفينة نوح للتعافي';}
   if(!S.prayers){S.prayers={};ch=true;}
+  if(!S.allow){S.allow=[];ch=true;}
+  if(!S.pocket){S.pocket={};ch=true;}
   if(!S.users.some(u=>u.id==='tota')&&process.env.PW_TOTA){const salt=crypto.randomBytes(8).toString('hex');S.users.push({id:'tota',username:'tota',name:'توتا',salt,hash:hash(process.env.PW_TOTA,salt),must:true});ch=true;}
   return migrate0()||ch;
 }
@@ -50,7 +52,7 @@ function save(){saving=saving.then(()=>store.set('family_state',JSON.stringify(S
 const sign=u=>{const e=Date.now()+90*864e5;const b=u+'.'+e;return b+'.'+crypto.createHmac('sha256',SECRET).update(b).digest('hex');};
 function auth(req){const c=(req.headers.cookie||'').split(/;\s*/).find(x=>x.startsWith('s='));if(!c)return null;const t=decodeURIComponent(c.slice(2)).split('.');if(t.length!==3)return null;const b=t[0]+'.'+t[1];const ok=crypto.createHmac('sha256',SECRET).update(b).digest('hex');if(ok!==t[2]||+t[1]<Date.now())return null;return S.users.find(u=>u.id===t[0])||null;}
 const T={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.css':'text/css','.apk':'application/vnd.android.package-archive'};
-const COLL=['expenses','income','items','goals','commitments','members','notes','contribs'];
+const COLL=['expenses','income','items','goals','commitments','members','notes','contribs','allow'];
 function body(req){return new Promise(r=>{let d='';req.on('data',c=>{d+=c;if(d.length>1e6)req.destroy();});req.on('end',()=>{try{r(JSON.parse(d||'{}'));}catch(e){r({});}});});}
 const J=(res,c,o,h={})=>{res.writeHead(c,Object.assign({'Content-Type':'application/json; charset=utf-8'},h));res.end(JSON.stringify(o));};
 const clip=(v,n=500)=>typeof v==='string'?v.slice(0,n):v;
@@ -131,6 +133,7 @@ http.createServer(async(req,res)=>{
         S.prayers=S.prayers||{};const day=S.prayers[d]=S.prayers[d]||{};const a=day[me.id]=day[me.id]||[false,false,false,false,false];a[i]=!!b.on;
         const ks=Object.keys(S.prayers).sort();if(ks.length>40)for(const k of ks.slice(0,ks.length-40))delete S.prayers[k];
         await save();return J(res,200,{ok:true,day:S.prayers[d]});}
+      if(p==='/api/pocket'&&req.method==='POST'){const b=await body(req);const k=String(b.member||'').slice(0,20);if(!k)return J(res,400,{error:'member'});S.pocket=S.pocket||{};S.pocket[k]=Math.max(0,+b.limit||0);await save();return J(res,200,{ok:true,pocket:S.pocket});}
       const m=p.match(/^\/api\/c\/(\w+)(?:\/(\w+))?$/);
       if(m&&COLL.includes(m[1])){const L=S[m[1]],iid=m[2];
         if(req.method==='POST'&&!iid){const b=clean(await body(req));const o=Object.assign(b,{id:id(),by:me.id,at:Date.now()});L.push(o);await save();return J(res,200,o);}
