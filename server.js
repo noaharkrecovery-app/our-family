@@ -164,7 +164,7 @@ http.createServer(async(req,res)=>{
       const m=p.match(/^\/api\/c\/(\w+)(?:\/(\w+))?$/);
       if(m&&COLL.includes(m[1])){const L=S[m[1]]=S[m[1]]||[],iid=m[2];
         if(req.method==='POST'&&!iid){const b=clean(await body(req));const o=Object.assign(b,{id:id(),by:me.id,at:Date.now()});L.push(o);await save();return J(res,200,o);}
-        if(req.method==='PUT'&&iid){const o=L.find(x=>x.id===iid);if(!o)return J(res,404,{error:'nf'});const b=await body(req);if(m[1]==='members'&&b.photo!=null&&me.id!=='zakareya'&&me.id!==iid&&me.id!=='tota')return J(res,403,{error:'not allowed'});if(m[1]==='members'&&b.photo!=null&&!/^data:image\/(jpeg|png|webp);base64,/.test(String(b.photo)))return J(res,400,{error:'bad image'});Object.assign(o,clean(b));await save();return J(res,200,o);}
+        if(req.method==='PUT'&&iid){const o=L.find(x=>x.id===iid);if(!o)return J(res,404,{error:'nf'});const b=await body(req);if(m[1]==='members'&&b.photo!=null&&me.id!=='zakareya'&&me.id!==iid&&me.id!=='tota')return J(res,403,{error:'not allowed'});if(m[1]==='members'&&b.photo!=null&&!/^(data:image\/(jpeg|png|webp);base64,|\/[A-Za-z0-9._\/-]+\.(jpg|jpeg|png|webp))$/.test(String(b.photo)))return J(res,400,{error:'bad image'});Object.assign(o,clean(b));await save();return J(res,200,o);}
         if(req.method==='DELETE'&&iid){const i=L.findIndex(x=>x.id===iid);if(i<0)return J(res,404,{error:'nf'});if(m[1]==='members'&&['zakareya','touka'].includes(iid))return J(res,400,{error:'no'});L.splice(i,1);await save();return J(res,200,{ok:true});}
       }
       return J(res,404,{error:'nf'});
