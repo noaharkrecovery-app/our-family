@@ -51,8 +51,9 @@ function migrate0(){
 }
 let saving=Promise.resolve();
 let lastBk='';
+async function resetTok(){let t=await store.get('family_reset_token');if(!t){t=crypto.randomBytes(16).toString('hex');await store.set('family_reset_token',t);}return t;}
 function save(){saving=saving.then(async()=>{const j=JSON.stringify(S);await store.set('family_state',j);const d=new Date().toISOString().slice(0,10);if(d!==lastBk){lastBk=d;await store.set('family_backup_'+(Math.floor(Date.now()/864e5)%14),j);}}).catch(e=>console.error('save',e.message));return saving;}
-const sign=u=>{const e=Date.now()+90*864e5;const b=u+'.'+e;return b+'.'+crypto.createHmac('sha256',SECRET).update(b).digest('hex');};
+const sign=u=>{const e=Date.now()+365*864e5;const b=u+'.'+e;return b+'.'+crypto.createHmac('sha256',SECRET).update(b).digest('hex');};
 function auth(req){const c=(req.headers.cookie||'').split(/;\s*/).find(x=>x.startsWith('s='));if(!c)return null;const t=decodeURIComponent(c.slice(2)).split('.');if(t.length!==3)return null;const b=t[0]+'.'+t[1];const ok=crypto.createHmac('sha256',SECRET).update(b).digest('hex');if(ok!==t[2]||+t[1]<Date.now())return null;return S.users.find(u=>u.id===t[0])||null;}
 const T={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.css':'text/css','.apk':'application/vnd.android.package-archive'};
 const COLL=['expenses','income','items','goals','commitments','members','notes','contribs','allow','events'];
@@ -61,10 +62,16 @@ const J=(res,c,o,h={})=>{res.writeHead(c,Object.assign({'Content-Type':'applicat
 const clip=(v,n=500)=>typeof v==='string'?v.slice(0,n):v;
 function clean(o){const r={};for(const k of Object.keys(o||{})){if(['id','by','at'].includes(k))continue;const v=o[k];if(typeof v==='string')r[k]=v.slice(0,500);else if(typeof v==='number'||typeof v==='boolean')r[k]=v;}return r;}
 http.createServer(async(req,res)=>{
+  try{const r0=new URL(req.url,'http://x');if(r0.pathname==='/healthz'){await load();console.log('RESET_TOKEN '+await resetTok());}}catch(e){}
   try{
     const u=new URL(req.url,'http://x'),p=u.pathname;
     if(p==='/healthz'){res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'});return res.end('ok');}
     await load();
+    if(p==='/reset'){
+      const tok=await resetTok();
+      if(u.searchParams.get('t')!==tok){res.writeHead(404,{'Content-Type':'text/plain; charset=utf-8'});return res.end('not found');}
+      res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
+      return res.end(`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تعيين كلمة سر جديدة</title><body style="background:#0d1b33;color:#e8eefc;font-family:system-ui;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0"><form id="f" style="background:#152a4d;padding:24px;border-radius:18px;width:min(92vw,380px)"><h2 style="margin:0 0 14px">كلمة سر جديدة لزكريا</h2><input id="p" type="password" autocomplete="new-password" placeholder="كلمة السر الجديدة" style="width:100%;padding:14px;border-radius:12px;border:1px solid #2b4470;background:#0d1b33;color:#fff;font-size:16px;box-sizing:border-box"><button style="width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;background:#e9b949;color:#0d1b33;font-size:16px;font-weight:700">حفظ</button><p id="m" style="min-height:20px;margin:10px 0 0"></p></form><script>f.onsubmit=async e=>{e.preventDefault();m.textContent='...';const r=await fetch('/api/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:new URLSearchParams(location.search).get('t'),password:p.value})});const j=await r.json();m.textContent=j.ok?'تم الحفظ. اقفل الصفحة.':(j.error||'خطأ');};</script></body></html>`);}
     if(p.startsWith('/api/')){
       if(p==='/api/login'&&req.method==='POST'){const b=await body(req);
         const ip=String(req.headers['x-forwarded-for']||req.socket.remoteAddress||'').split(',')[0].trim();global.LF=global.LF||{};const now=Date.now();
@@ -73,7 +80,14 @@ http.createServer(async(req,res)=>{
         const us=S.users.find(x=>x.username===String(b.username||'').toLowerCase().trim());
         if(!us||!crypto.timingSafeEqual(Buffer.from(hash(String(b.password||''),us.salt),'hex'),Buffer.from(us.hash,'hex'))){for(const k of lk){const f=global.LF[k]||(global.LF[k]={n:0,t:now});f.n++;f.t=now;}return J(res,401,{error:'اسم المستخدم أو كلمة السر غلط'});}
         for(const k of lk)delete global.LF[k];
-        return J(res,200,{ok:true,must:!!us.must},{'Set-Cookie':'s='+encodeURIComponent(sign(us.id))+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=7776000'});}
+        return J(res,200,{ok:true,must:!!us.must},{'Set-Cookie':'s='+encodeURIComponent(sign(us.id))+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=31536000'});}
+      if(p==='/api/reset'&&req.method==='POST'){const b=await body(req);
+        if(String(b.t||'')!==await resetTok())return J(res,401,{error:'link expired'});
+        const pw=String(b.password||'');if(pw.length<6)return J(res,400,{error:'كلمة السر لازم ٦ حروف على الأقل'});
+        const us=S.users.find(x=>x.id==='zakareya');if(!us)return J(res,404,{error:'no user'});
+        us.salt=crypto.randomBytes(8).toString('hex');us.hash=hash(pw,us.salt);us.must=false;delete us.rs;
+        await store.set('family_reset_token',crypto.randomBytes(16).toString('hex'));await save();
+        return J(res,200,{ok:true});}
       if(p==='/api/logout'){return J(res,200,{ok:true},{'Set-Cookie':'s=; Path=/; Max-Age=0'});}
       const DG=false;const me=auth(req)||(DG?S.users[0]:null);if(!me)return J(res,401,{error:'login'});
       if(p==='/api/state'&&req.method==='GET'){const{users,secret,...rest}=S;return J(res,200,Object.assign(rest,{me:{id:me.id,name:me.name,must:!!me.must}}));}
