@@ -91,7 +91,8 @@ http.createServer(async(req,res)=>{
       if(p==='/api/logout'){return J(res,200,{ok:true},{'Set-Cookie':'s=; Path=/; Max-Age=0'});}
       const DG=false;const me=auth(req)||(DG?S.users[0]:null);if(!me)return J(res,401,{error:'login'});
       if(p==='/api/state'&&req.method==='GET'){const{users,secret,...rest}=S;return J(res,200,Object.assign(rest,{me:{id:me.id,name:me.name,must:!!me.must}}));}
-      if(p==='/api/backup'&&req.method==='GET'){const{users,secret,...rest}=S;return J(res,200,rest,{'Content-Disposition':'attachment; filename=family-backup-'+new Date().toISOString().slice(0,10)+'.json'});}
+      if(p==='/api/backup'&&req.method==='GET'){
+        if(u.searchParams.get('list')==='1'){const out=[];for(let i=0;i<14;i++){const v=await store.get('family_backup_'+i);if(v)out.push({slot:i,day:(JSON.parse(v).bkDay||''),bytes:v.length});}return J(res,200,{count:out.length,slots:out});}const{users,secret,...rest}=S;return J(res,200,rest,{'Content-Disposition':'attachment; filename=family-backup-'+new Date().toISOString().slice(0,10)+'.json'});}
       if(p==='/api/password'&&req.method==='POST'){const b=await body(req);if(String(b.password||'').length<6)return J(res,400,{error:'كلمة السر لازم 6 حروف او ارقام على الاقل'});me.salt=crypto.randomBytes(8).toString('hex');me.hash=hash(String(b.password),me.salt);me.must=false;await save();return J(res,200,{ok:true});}
       if(p==='/api/settings'&&req.method==='POST'){const b=await body(req);const st=S.settings;if(b.startDay!=null)st.startDay=Math.min(28,Math.max(1,+b.startDay||1));if(b.theme)st.theme=b.theme==='light'?'light':'dark';if(b.privacy!=null)st.privacy=!!b.privacy;if(b.reminder!=null)st.reminder=!!b.reminder;await save();return J(res,200,st);}
       if(p==='/api/caps'&&req.method==='POST'){const b=await body(req);S.caps={};for(const k of Object.keys(b.caps||{})){const n=+b.caps[k];if(n>0)S.caps[k]=n;}await save();return J(res,200,{ok:true});}
