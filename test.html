@@ -521,7 +521,7 @@ function cmDate(c,i){const s=cmStart(c);const a=s.split('-');const d=new Date(+a
 function cmLeft(d){if(!d)return '';const n=Math.round((new Date(d+'T12:00:00')-new Date(today()+'T12:00:00'))/864e5);return n<0?L2(' (was due)',' (فات)'):n===0?L2(' (today)',' (النهاردة)'):L2(' (in '+arD(n)+' days)',' (باقي '+arD(n)+' يوم)');}
 function cmTurns(c){return String(c.turns||'').split(',').map(s=>s.trim()).filter(Boolean);}
 function cmLine(c){const pc=paidCount(c),tot=+c.months||0;const nd=cmNextDate(c),pd=(+c.payout?cmDate(c,+c.payout-1):''),tn=cmTurns(c);
- let s=` · القسط ${fmt(c.amount)}${tot?' من '+arD(tot):''}`;
+ let s=` · القسط ${fmt(c.amount)} شهريا${tot?' · '+arD(tot)+' شهور':''}`;
  if(nd&&pc<tot)s+=` · الجاي ${fd(nd)}${cmLeft(nd)}`;
  if(pd)s+=` · قبضك ${fd(pd)}${cmLeft(pd)}`;
  if(tn.length)s+=` · الدور: ${tn.map((x,i)=>arD(i+1)+' '+esc(x)).join(' · ')}`;
