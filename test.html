@@ -85,11 +85,12 @@ nav{max-width:620px;left:50%;right:auto;width:100%;transform:translateX(-50%);bo
 </style><style id="v56css">
 .qdisp{font-size:42px;font-weight:700;text-align:center;color:var(--tx);min-height:58px;display:flex;align-items:center;justify-content:center;gap:6px}
 .qdisp small{font-size:15px;font-weight:400;color:var(--mut)}
+.qnum{direction:ltr;unicode-bidi:isolate}
 .qbar{display:flex;gap:8px;margin:0 0 8px}
 .qmic{flex:1;background:var(--g2);color:var(--g);border:1px solid var(--bd);border-radius:14px;padding:11px 0;font-family:inherit;font-size:15px;font-weight:700}
 .qrec{display:flex;gap:8px;overflow-x:auto;margin:0 0 8px}
 .qrec button{background:var(--in);border:1px solid var(--bd);color:var(--tx);border-radius:20px;padding:7px 14px;font-family:inherit;font-size:14px;font-weight:700;white-space:nowrap}
-.qkp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 10px}
+.qkp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 10px;direction:ltr}
 .qkp button{background:var(--in);border:1px solid var(--bd);color:var(--tx);border-radius:14px;padding:13px 0;font-family:inherit;font-size:22px;font-weight:700}
 .qkp button:active{background:var(--g2)}
 .qkp button.kb{color:var(--r);font-size:20px}
@@ -445,10 +446,10 @@ function arWords(s){const t=String(s).replace(/[\u064B-\u0652]/g,'').replace(/[�
  return (out.join('').replace(/\s+/g,' ').trim()+' '+total).trim();}
 function qRecentAmts(){const seen=[];const es=(S.expenses||[]).slice().sort((a,b)=>String(pk(b.date)||'').localeCompare(String(pk(a.date)||'')));for(const e of es){const v=+e.amount;if(v>0&&seen.indexOf(v)<0)seen.push(v);if(seen.length>=5)break;}return seen;}
 function quickAdd(){qcat=S.cats[0];qwho=S.me.name==='تقى'?'تقى':'زكريا';const rec=qRecentAmts();
- modal(`<h3>${L('Quick expense','مصروف سريع')}</h3><input id="a" type="hidden" value=""><div class="qdisp" id="qd">${arD(0)}</div><div class="qbar"><button class="qmic" onclick="qVoice()">🎤 ${L('Say it out loud','قولها بصوتك')}</button></div>${rec.length?`<div class="qrec">${rec.map(v=>`<button onclick="qset(${v})">${v}</button>`).join('')}</div>`:''}<div class="qkp">${['7','8','9','4','5','6','1','2','3','00','0','⌫'].map(k=>`<button class="${k==='⌫'?'kb':''}" onclick="qk('${k}')">${k}</button>`).join('')}</div><div class="qv" id="qv"></div><input id="t" placeholder="${L('What for? (optional)','على ايه؟ (اختياري)')}" oninput="autoCat()"><div class="chips" id="cc">${S.cats.map(c=>`<button class="${c===qcat?'on':''}" onclick="pickCat(this)">${esc(c)}</button>`).join('')}<button onclick="newCatCb(()=>quickAdd())">+ ${L('Category','بند')}</button></div><div class="chips">${['زكريا','تقى'].map(w=>`<button class="${w===qwho?'on':''}" onclick="pickWho(this)">دفع ${w}</button>`).join('')}</div><label>${L('Date','التاريخ')}</label>${dfield('d',today())}<button class="btn" onclick="saveQuick()">${L('Save','حفظ')}</button>`);}
+ modal(`<h3>${L('Quick expense','مصروف سريع')}</h3><input id="a" type="hidden" value=""><div class="qdisp" id="qd">${arD(0)}</div><div class="qbar"><button class="qmic" onclick="qVoice()">🎤 ${L('Say it out loud','قولها بصوتك')}</button></div>${rec.length?`<div class="qrec">${rec.map(v=>`<button onclick="qset(${v})">${v}</button>`).join('')}</div>`:''}<div class="qkp">${['1','2','3','4','5','6','7','8','9','00','0','⌫'].map(k=>`<button class="${k==='⌫'?'kb':''}" onclick="qk('${k}')">${k}</button>`).join('')}</div><div class="qv" id="qv"></div><input id="t" placeholder="${L('What for? (optional)','على ايه؟ (اختياري)')}" oninput="autoCat()"><div class="chips" id="cc">${S.cats.map(c=>`<button class="${c===qcat?'on':''}" onclick="pickCat(this)">${esc(c)}</button>`).join('')}<button onclick="newCatCb(()=>quickAdd())">+ ${L('Category','بند')}</button></div><div class="chips">${['زكريا','تقى'].map(w=>`<button class="${w===qwho?'on':''}" onclick="pickWho(this)">دفع ${w}</button>`).join('')}</div><label>${L('Date','التاريخ')}</label>${dfield('d',today())}<button class="btn" onclick="saveQuick()">${L('Save','حفظ')}</button>`);}
 function qk(k){const e=document.getElementById('a');if(!e)return;let v=String(e.value||'');if(k==='⌫')v=v.slice(0,-1);else{if(v==='0')v='';if(v.replace('.','').length<8)v+=k;}e.value=v;qdisp();}
 function qset(x){const e=document.getElementById('a');if(!e)return;e.value=String(x);qdisp();}
-function qdisp(){const d=document.getElementById('qd'),e=document.getElementById('a');if(!d||!e)return;const v=e.value;d.innerHTML=v?arD(n(v))+'<small>'+L('EGP','ج')+'</small>':arD(0);}
+function qdisp(){const d=document.getElementById('qd'),e=document.getElementById('a');if(!d||!e)return;const v=e.value;d.innerHTML=v?'<span class="qnum">'+arD(n(v))+'</span><small>'+L('EGP','ج')+'</small>':'<span class="qnum">'+arD(0)+'</span>';}
 function pickCat(b){qcat=b.dataset.ov||b.textContent;document.querySelectorAll('#cc button').forEach(x=>x.classList.toggle('on',x===b));}
 function pickWho(b){qwho=(b.dataset.ov||b.textContent).replace('دفع ','');b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));}
 function autoCat(){const g=guess(val('t'));if(g){qcat=g;document.querySelectorAll('#cc button').forEach(x=>x.classList.toggle('on',(x.dataset.ov||x.textContent)===g));}}
