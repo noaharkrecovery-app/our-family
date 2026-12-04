@@ -549,7 +549,7 @@ function hwTmrw(){const x=new Date();x.setDate(x.getDate()+1);return x.getFullYe
 function hwCard(){const t=today(),tm=hwTmrw();const hw=(S.items||[]).filter(i=>i.kind==='hw'&&!i.done&&i.date&&i.date<=tm).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
  if(!hw.length)return '';
  return `<div class="card" onclick="openSec('hw')"><h3>${I.bell} ${L2('Homework due','واجبات مستحقة')} <span class="mut" style="margin-inline-start:auto;font-weight:400">${arD(hw.length)}</span></h3>${hw.slice(0,5).map(i=>`<div class="row c"><div class="t">${esc(i.title)}<small>${esc(i.who||'')} · ${esc(i.subj||'')} · ${i.date===t?L2('today','النهاردة'):i.date<t?L2('was due','فات ميعاده'):L2('tomorrow','بكرة')}${i.rem?' · '+arD(i.rem):''}</small></div></div>`).join('')}</div>`;}
-function hwTick(){try{if(!window.S||!S.items)return;const now=new Date(),hh=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),t=today();
+function hwTick(){try{if(typeof S==='undefined'||!S||!S.items)return;const now=new Date(),hh=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),t=today();
  const due=S.items.filter(i=>i.kind==='hw'&&!i.done&&i.rem&&i.date&&i.date<=t&&String(i.rem)<=hh);
  for(const i of due){const k='hwr_'+i.id+'_'+t;try{if(localStorage.getItem(k))continue;localStorage.setItem(k,'1');}catch(_){}
   toast(L2('Homework reminder: ','تذكير واجب: ')+i.title+(i.subj?' · '+i.subj:''));
