@@ -59,8 +59,9 @@ const clip=(v,n=500)=>typeof v==='string'?v.slice(0,n):v;
 function clean(o){const r={};for(const k of Object.keys(o||{})){if(['id','by','at'].includes(k))continue;const v=o[k];if(typeof v==='string')r[k]=v.slice(0,500);else if(typeof v==='number'||typeof v==='boolean')r[k]=v;}return r;}
 http.createServer(async(req,res)=>{
   try{
-    await load();
     const u=new URL(req.url,'http://x'),p=u.pathname;
+    if(p==='/healthz'){res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'});return res.end('ok');}
+    await load();
     if(p.startsWith('/api/')){
       if(p==='/api/login'&&req.method==='POST'){const b=await body(req);
         const ip=String(req.headers['x-forwarded-for']||req.socket.remoteAddress||'').split(',')[0].trim();global.LF=global.LF||{};const now=Date.now();
