@@ -82,6 +82,19 @@ nav{max-width:620px;left:50%;right:auto;width:100%;transform:translateX(-50%);bo
 .card.fold>h3:after{content:"\2304";font-size:17px;line-height:1;color:var(--mut);transition:transform .15s ease;flex:none;transform:rotate(180deg)}
 .card.fold.closed>h3:after{transform:none}
 .card.fold.closed>*:not(h3){display:none!important}
+</style><style id="v56css">
+.qdisp{font-size:42px;font-weight:700;text-align:center;color:var(--tx);min-height:58px;display:flex;align-items:center;justify-content:center;gap:6px}
+.qdisp small{font-size:15px;font-weight:400;color:var(--mut)}
+.qbar{display:flex;gap:8px;margin:0 0 8px}
+.qmic{flex:1;background:var(--g2);color:var(--g);border:1px solid var(--bd);border-radius:14px;padding:11px 0;font-family:inherit;font-size:15px;font-weight:700}
+.qrec{display:flex;gap:8px;overflow-x:auto;margin:0 0 8px}
+.qrec button{background:var(--in);border:1px solid var(--bd);color:var(--tx);border-radius:20px;padding:7px 14px;font-family:inherit;font-size:14px;font-weight:700;white-space:nowrap}
+.qkp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 10px}
+.qkp button{background:var(--in);border:1px solid var(--bd);color:var(--tx);border-radius:14px;padding:13px 0;font-family:inherit;font-size:22px;font-weight:700}
+.qkp button:active{background:var(--g2)}
+.qkp button.kb{color:var(--r);font-size:20px}
+.qv{display:none}
+.qv.on{display:block;background:var(--g2);border:1px solid var(--bd);border-radius:14px;padding:10px;margin:0 0 8px;font-size:14px}
 </style></head><body><svg width="0" height="0" style="position:absolute"><symbol id="lmk" viewBox="0 0 100 100"><path d="M8 50 L50 14 L92 50" fill="none" stroke="#e9b44c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 42 V86 H80 V42" fill="none" stroke="#e9b44c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="68" y="20" width="8" height="16" rx="2" fill="#e9b44c"/><g transform="translate(29 38) scale(.42)"><path d="M50 90 C8 60 4 28 27 17 C40 11 48 19 50 26 C52 19 60 11 73 17 C96 28 92 60 50 90Z" fill="#3cc7c9"/></g></symbol></svg><div id="app"></div>
 <script>let LANG=localStorage.getItem('flang')||'ar';
 const L=(en,ar)=>LANG==='ar'?ar:en;
@@ -92,7 +105,7 @@ const PAIRS=[
 ['Wrong username or password','اسم المستخدم أو كلمة السر غلط'],['Too many attempts. Try again in 15 minutes.','محاولات كتير. جرب تاني بعد ١٥ دقيقة.'],
 ['🪄 Tota','🪄 توتا'],['Type or speak: paid 200 for petrol, add milk to needs...','اكتب او قول: دفعت ٢٠٠ بنزين، ضيف لبن للمحتاجين...'],
 ['🎤 Voice','🎤 صوت'],['📋 Bank message','📋 رسالة بنك'],['⬇️ Export CSV (opens in Excel / Sheets)','⬇️ تصدير CSV (يفتح في Excel / Sheets)'],['Welcome','اهلا'],
-['after commitments and planned saving','بعد الالتزامات والتحويش المخطط'],['Today!','النهاردة!'],['Our Family · v4.8','عيلتنا · نسخة 4.8'],['Our Family','عيلتنا'],['Language','اللغة'],['Arabic / English','عربي / English'],
+['after commitments and planned saving','بعد الالتزامات والتحويش المخطط'],['Today!','النهاردة!'],['Our Family · v5.6','عيلتنا · نسخة 4.8'],['Our Family','عيلتنا'],['Language','اللغة'],['Arabic / English','عربي / English'],
 ['Today','النهاردة'],['Sections','الأقسام'],['Reports','التقارير'],['Account','حسابي'],['Our Family','عيلتنا'],
 ['Money','الفلوس'],['Home','البيت'],['Family','العيلة'],['Tasks','المهام'],
 ['Spending','المصروفات'],['Savings','الادخار'],['Needs','محتاجين إيه'],['Repairs','صيانة وتصليح'],['Wishlist','العوايز'],['Doctor visits','مواعيد الدكتور'],['Reminders','متنساش'],['To-do','مهامنا'],['Prayers','الصلوات'],['Pocket money','مصروف الولاد'],['Calendar','الكالندر'],['Outings','الخروجات'],['Tasks and Plans','المهام والمواعيد'],['Five schedules in one calendar','٥ جداول في كالندر واحد'],['Trips, outings and ideas','خروجات ورحلات وأفكار'],['What actually came in, month by month','اللي دخل فعلا، شهر بشهر'],['Monthly pocket money for Tia and Yasin','مصروف تيا وياسين كل شهر'],
@@ -271,7 +284,7 @@ function render(){
  const nav=[['home','today','Today'],['secs','grid','Sections'],['rep','chart','Reports'],['me','user','Account']];
  const isOn=k=>k==='secs'?(tab==='secs'||inGrp):tab===k;
  const body=inGrp?chips+views[tab]():views[tab]();
- a.innerHTML=`<header>${inGrp?`<button class="hb" onclick="go('secs')">${LANG==='ar'?I.back:I.chev}</button>`:'<span class="hb"></span>'}<h1>${title}</h1><button class="hb" onclick="togglePriv()">${S.settings.privacy?I.eye.replace('<path','<path d="M3 3l18 18"/><path'):I.eye}</button></header><main class="v-${tab}">${body}${tab==='me'?'<div class="mut" style="text-align:center;margin:12px">Our Family · v4.8</div>':''}</main>${tab==='home'||inGrp?'<button class="fab" onclick="quickAdd()">+</button>':''}<nav>${nav.map(x=>`<button class="${isOn(x[0])?'on':''}" onclick="go('${x[0]}')"><b>${I[x[1]]}</b>${x[2]}</button>`).join('')}</nav>`;
+ a.innerHTML=`<header>${inGrp?`<button class="hb" onclick="go('secs')">${LANG==='ar'?I.back:I.chev}</button>`:'<span class="hb"></span>'}<h1>${title}</h1><button class="hb" onclick="togglePriv()">${S.settings.privacy?I.eye.replace('<path','<path d="M3 3l18 18"/><path'):I.eye}</button></header><main class="v-${tab}">${body}${tab==='me'?'<div class="mut" style="text-align:center;margin:12px">Our Family · v5.6</div>':''}</main>${tab==='home'||inGrp?'<button class="fab" onclick="quickAdd()">+</button>':''}<nav>${nav.map(x=>`<button class="${isOn(x[0])?'on':''}" onclick="go('${x[0]}')"><b>${I[x[1]]}</b>${x[2]}</button>`).join('')}</nav>`;
  tr(a);arNums(a);icoify(a);document.title=L('Our Family','عيلتنا');
 }
 function go(t){tab=t;render();scrollTo(0,0);}
@@ -412,7 +425,7 @@ async function del(coll,id){if(!confirm('متأكد من الحذف؟'))return;a
 const KW={'بقالة وخزين':/بقال|سوبر|خضار|فاكهة|لحم|فراخ|عيش|لبن|كارفور|هايبر|spinneys|metro|سلع/i,'مواصلات وبنزين':/بنزين|مواصلات|اوبر|uber|تاكسي|ميكروباص|موقف|ملاكي|كارى|سولار/i,'كهرباء':/كهرب/,'مياه':/مياه|ميه/,'غاز':/غاز|انبوب|أنبوب/,'انترنت وموبايل':/فودافون|vodafone|we |اتصالات|orange|اورنج|انترنت|كارت شحن|شحن/i,'علاج ودكتور':/دكتور|صيدل|دوا|علاج|تحليل|اشعة|مستشفى/,'أكل برا':/مطعم|كافيه|قهوة|بيتزا|برجر|ماك|كنتاكي|طلبات|talabat|توصيل/i,'مدرسة وحضانة':/مدرس|حضان|دروس|كتب|مصاريف دراس/,'هدوم':/هدوم|ملابس|جزم|حذاء|لبس/,'ترفيه':/سينما|العاب|لعب|خروج|رحلة/,'جمعية':/جمعي/};
 function guess(t){for(const [c,r] of Object.entries(KW))if(r.test(t)&&S.cats.includes(c))return c;return null;}
 function arDigits(s){return String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.').replace(/٬/g,',');}
-function parseText(t){t=arDigits(t);let m=t.match(/(?:EGP|LE|جنيه|ج\.?م|مبلغ|بمبلغ|amount)\s*:?\s*([\d,]+(?:\.\d+)?)/i)||t.match(/([\d,]+(?:\.\d+)?)\s*(?:EGP|LE|جنيه|ج\.?م|ج)/i)||t.match(/([\d,]+(?:\.\d+)?)/);const amt=m?parseFloat(m[1].replace(/,/g,'')):0;let title=t.replace(m?m[0]:'','').replace(/\s+/g,' ').trim();const mm=t.match(/(?:لدى|عند|من|at|في|فى)\s+([^\d,.\n]{3,30})/i);if(mm)title=mm[1].trim();return{amt,title:title.slice(0,60)};}
+function parseText(t){t=arDigits(arWords(t));let m=t.match(/(?:EGP|LE|جنيه|ج\.?م|مبلغ|بمبلغ|amount)\s*:?\s*([\d,]+(?:\.\d+)?)/i)||t.match(/([\d,]+(?:\.\d+)?)\s*(?:EGP|LE|جنيه|ج\.?م|ج)/i)||t.match(/([\d,]+(?:\.\d+)?)/);const amt=m?parseFloat(m[1].replace(/,/g,'')):0;let title=t.replace(m?m[0]:'','').replace(/(^|\s)(جنيه|ج\.م|ج|EGP|LE)(?=\s|$)/gi,' ').replace(/^(صرفت|دفعت|اشتريت|حطيت|سجلت|خلصت)\s+/,'').replace(/\s+/g,' ').trim();const mm=t.match(/(?:لدى|عند|من|at|في|فى)\s+([^\d,.\n]{3,30})/i);if(mm)title=mm[1].trim();return{amt,title:title.slice(0,60)};}
 let qcat=null,qwho=null;
 let catCB=null;
 async function newCat(){const n=prompt('اسم البند الجديد');if(!n||!n.trim())return;const c=n.trim();if(!S.cats.includes(c))S.cats.push(c);try{await api('cats','POST',{cats:S.cats});}catch(e){alert(e.message);}const cb=catCB;catCB=null;close();if(cb)cb(c);else render();}
@@ -420,16 +433,33 @@ function newCatCb(fn){catCB=fn;newCat();}
 async function renCat(i){const old=S.cats[i];const n=prompt('اسم البند',old);if(n===null||!n.trim())return;const c=n.trim();if(c===old)return;S.cats[i]=c;if(S.caps&&S.caps[old]!=null){S.caps[c]=S.caps[old];delete S.caps[old];}try{await api('cats','POST',{cats:S.cats});}catch(e){alert(e.message);}close();editCats();}
 async function delCat(i){const c=S.cats[i];if(!confirm('تحذف بند «'+c+'»؟ المصاريف المسجلة بيه هتتحول لبند تاني.'))return;const to=S.cats.find(x=>x!==c)||'';for(const e of S.expenses.filter(e=>e.cat===c)){try{await api('c/expenses/'+e.id,'PUT',{cat:to});}catch(_){}}S.cats.splice(i,1);if(S.caps)delete S.caps[c];try{await api('cats','POST',{cats:S.cats});}catch(e2){alert(e2.message);}close();await load();editCats();}
 function editCats(){modal(`<h3>البنود</h3><div class="mut" style="margin-bottom:8px">اكتب اسم البند، او احذفه. المصاريف بتتحول لأول بند لو حذفت.</div>${S.cats.map((c,i)=>`<div style="display:flex;gap:6px;margin-bottom:6px"><input id="ct${i}" value="${esc(c)}" style="flex:1"><button class="btn o s" onclick="renCat(${i})">تعديل</button><button class="btn d s" onclick="delCat(${i})">حذف</button></div>`).join('')}<button class="btn" onclick="newCat()">+ بند جديد</button>`);}
-function quickAdd(){qcat=S.cats[0];qwho=S.me.name==='تقى'?'تقى':'زكريا';
- modal(`<h3>مصروف سريع</h3><input id="a" class="amtin" type="number" inputmode="decimal" placeholder="0"><input id="t" placeholder="على ايه؟ (اختياري)" oninput="autoCat()"><div class="chips" id="cc">${S.cats.map(c=>`<button class="${c===qcat?'on':''}" onclick="pickCat(this)">${esc(c)}</button>`).join('')}<button onclick="newCatCb(()=>quickAdd())">+ بند</button></div><div class="chips">${['زكريا','تقى'].map(w=>`<button class="${w===qwho?'on':''}" onclick="pickWho(this)">دفع ${w}</button>`).join('')}</div>
- <div class="grid"><button class="btn o" onclick="voice()">🎤 صوت</button><button class="btn o" onclick="pasteSms()">📋 رسالة بنك</button></div><br><label>التاريخ</label>${dfield('d',today())}<button class="btn" onclick="saveQuick()">حفظ</button>`);
- setTimeout(()=>$('#a')&&$('#a').focus(),200);}
+function arD(x){return LANG==='ar'?String(x).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]):String(x);}
+const ARW={'ميه':100,'مائه':100,'ميتين':200,'ميتن':200,'مئتين':200,'تلتميه':300,'تلتمائه':300,'ربعميه':400,'ربعمائه':400,'خمسميه':500,'خمسمائه':500,'خمسمايه':500,'ستميه':600,'ستمائه':600,'سبعميه':700,'سبعمائه':700,'تمنميه':800,'تمانميه':800,'تمنمائه':800,'تسعميه':900,'تسعمائه':900,'الف':1000,'الاف':1000,'الفين':2000,'الافين':2000,
+'واحد':1,'اتنين':2,'اثنين':2,'تلاته':3,'ثلاثه':3,'اربعه':4,'خمسه':5,'سته':6,'سبعه':7,'تمانيه':8,'ثمانيه':8,'تسعه':9,'عشره':10,
+'عشرين':20,'تلاتين':30,'ثلاثين':30,'اربعين':40,'خمسين':50,'ستين':60,'سبعين':70,'تمانين':80,'ثمانين':80,'تسعين':90};
+function arWords(s){const t=String(s).replace(/[\u064B-\u0652]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+ const parts=t.match(/[^\s،,.!?؟:؛]+|[\s،,.!?؟:؛]+/g)||[];let total=0,last=0,found=false;const out=[];
+ for(const p of parts){const w=p.replace(/^و/,'');const v=ARW[w];if(v==null){out.push(p);continue;}found=true;
+  if(v>=1000&&last>0&&last<100)total+=last*(v-1);else total+=v;last=v;}
+ if(!found)return s;
+ return (out.join('').replace(/\s+/g,' ').trim()+' '+total).trim();}
+function qRecentAmts(){const seen=[];const es=(S.expenses||[]).slice().sort((a,b)=>String(pk(b.date)||'').localeCompare(String(pk(a.date)||'')));for(const e of es){const v=+e.amount;if(v>0&&seen.indexOf(v)<0)seen.push(v);if(seen.length>=5)break;}return seen;}
+function quickAdd(){qcat=S.cats[0];qwho=S.me.name==='تقى'?'تقى':'زكريا';const rec=qRecentAmts();
+ modal(`<h3>${L('Quick expense','مصروف سريع')}</h3><input id="a" type="hidden" value=""><div class="qdisp" id="qd">${arD(0)}</div><div class="qbar"><button class="qmic" onclick="qVoice()">🎤 ${L('Say it out loud','قولها بصوتك')}</button></div>${rec.length?`<div class="qrec">${rec.map(v=>`<button onclick="qset(${v})">${v}</button>`).join('')}</div>`:''}<div class="qkp">${['7','8','9','4','5','6','1','2','3','00','0','⌫'].map(k=>`<button class="${k==='⌫'?'kb':''}" onclick="qk('${k}')">${k}</button>`).join('')}</div><div class="qv" id="qv"></div><input id="t" placeholder="${L('What for? (optional)','على ايه؟ (اختياري)')}" oninput="autoCat()"><div class="chips" id="cc">${S.cats.map(c=>`<button class="${c===qcat?'on':''}" onclick="pickCat(this)">${esc(c)}</button>`).join('')}<button onclick="newCatCb(()=>quickAdd())">+ ${L('Category','بند')}</button></div><div class="chips">${['زكريا','تقى'].map(w=>`<button class="${w===qwho?'on':''}" onclick="pickWho(this)">دفع ${w}</button>`).join('')}</div><label>${L('Date','التاريخ')}</label>${dfield('d',today())}<button class="btn" onclick="saveQuick()">${L('Save','حفظ')}</button>`);}
+function qk(k){const e=document.getElementById('a');if(!e)return;let v=String(e.value||'');if(k==='⌫')v=v.slice(0,-1);else{if(v==='0')v='';if(v.replace('.','').length<8)v+=k;}e.value=v;qdisp();}
+function qset(x){const e=document.getElementById('a');if(!e)return;e.value=String(x);qdisp();}
+function qdisp(){const d=document.getElementById('qd'),e=document.getElementById('a');if(!d||!e)return;const v=e.value;d.innerHTML=v?arD(n(v))+'<small>'+L('EGP','ج')+'</small>':arD(0);}
 function pickCat(b){qcat=b.dataset.ov||b.textContent;document.querySelectorAll('#cc button').forEach(x=>x.classList.toggle('on',x===b));}
 function pickWho(b){qwho=(b.dataset.ov||b.textContent).replace('دفع ','');b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));}
 function autoCat(){const g=guess(val('t'));if(g){qcat=g;document.querySelectorAll('#cc button').forEach(x=>x.classList.toggle('on',(x.dataset.ov||x.textContent)===g));}}
-function fillFrom(txt){const p=parseText(txt);if(p.amt)$('#a').value=p.amt;if(p.title)$('#t').value=p.title;autoCat();}
-function pasteSms(){const t=prompt('الصق رسالة البنك او اكتب (مثال: دفعت ٢٠٠ جنيه بنزين)');if(t)fillFrom(t);}
-function voice(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return alert('الصوت مش شغال على المتصفح ده. اكتب او الصق الرسالة.');const r=new R();r.lang=LANG==='ar'?'ar-EG':'en-US';r.onresult=e=>fillFrom(e.results[0][0].transcript);r.onerror=()=>alert('ما قدرتش اسمع. جرب تاني.');r.start();toast('بسمعك... قول: دفعت ٢٠٠ جنيه بنزين');}
+function fillFrom(txt){const p=parseText(txt);if(p.amt)qset(p.amt);if(p.title){const t=document.getElementById('t');if(t)t.value=p.title;}autoCat();}
+function pasteSms(){const t=prompt(L('Paste the bank message or type it (example: paid 200 for petrol)','الصق رسالة البنك او اكتب (مثال: دفعت ٢٠٠ جنيه بنزين)'));if(t)fillFrom(t);}
+function qVoice(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return toast(L('Voice is not available on this browser. Type the number instead.','الصوت مش شغال على المتصفح ده. اكتب الرقم بدل ما تقول.'));const r=new R();r.lang=LANG==='ar'?'ar-EG':'en-US';r.interimResults=false;r.maxAlternatives=3;
+ r.onresult=e=>{let best=null,said='';for(let i=0;i<e.results[0].length;i++){const tx=e.results[0][i].transcript;const p=parseText(tx);if(p.amt){best=p;said=tx;break;}}if(!best||!best.amt)return toast(L('I did not catch an amount. Try again.','ما سمعتش مبلغ. جرب تاني.'));qFrom(best,said);};
+ r.onerror=()=>toast(L('I could not hear you. Try again.','ما قدرتش اسمع. جرب تاني.'));r.start();toast(L('Listening... say: paid 200 for petrol','بسمعك... قول: دفعت ٢٠٠ جنيه بنزين'));}
+function qFrom(p,txt){qset(p.amt);if(p.title){const t=document.getElementById('t');if(t)t.value=p.title;}autoCat();const v=document.getElementById('qv');if(!v)return;
+ v.className='qv on';v.innerHTML=`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="flex:1">${L('Heard:','سمعت:')} <b>${arD(n(p.amt))} ${L('EGP','ج')}</b> · ${esc(qcat)}</span><button class="btn" style="width:auto;padding:9px 16px" onclick="saveQuick()">${L('Record','سجّل')}</button></div><div class="mut" style="font-size:12px;margin-top:6px">${esc(txt)}</div>`;}
+function voice(){qVoice();}
 
 let AM=[],APEND=null,ABUSY=false;
 const ACOLL={expenses:['Expense','مصروف'],income:['Income','دخل'],items:null};
