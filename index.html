@@ -313,7 +313,7 @@ const views={
   ${alerts().map(a=>`<div class="alert ${a[0]}">${esc(a[1])}</div>`).join('')}
   ${budget}
   ${due.length?`<div class="card"><h3>${I.bell} Due soon</h3>${due.map(c=>`<div class="row c"><div class="t">${esc(c.title)}${dueTxt(c)}<small>${esc(c.owner||'')}${c.day?' · يوم '+esc(c.day):''}</small></div><div class="amt">${fmt(c.amount)}</div></div>`).join('')}</div>`:''}
-  ${wkCard()}${hwCard()}${homeCal()}<div class="card" onclick="openSec('todo')"><h3>${I.check} Tasks today <span class="mut" style="margin-inline-start:auto;font-weight:400">${L(todoDone+' of '+(todo.length+todoDone)+' done',todoDone+' من '+(todo.length+todoDone)+' خلصت')}</span></h3>${todo.slice(0,4).map(d=>`<div class="row c"><div class="t">${esc(d.title)}<small>${esc(d.who||'')}${d.from&&d.from!==d.who?' · '+(LANG==='ar'?'من ':'from ')+esc(d.from):''}</small></div></div>`).join('')||'<div class="empty">No open tasks</div>'}</div>
+  ${wkCard()}${hwCard()}${pushBar()}${homeCal()}<div class="card" onclick="openSec('todo')"><h3>${I.check} Tasks today <span class="mut" style="margin-inline-start:auto;font-weight:400">${L(todoDone+' of '+(todo.length+todoDone)+' done',todoDone+' من '+(todo.length+todoDone)+' خلصت')}</span></h3>${todo.slice(0,4).map(d=>`<div class="row c"><div class="t">${esc(d.title)}<small>${esc(d.who||'')}${d.from&&d.from!==d.who?' · '+(LANG==='ar'?'من ':'from ')+esc(d.from):''}</small></div></div>`).join('')||'<div class="empty">No open tasks</div>'}</div>
   ${(()=>{const day=(S.prayers&&S.prayers[t])||{};const c=a=>(a||[]).filter(Boolean).length;return `<div class="card" onclick="openSec('pray')"><h3>${L('Prayers today','صلوات النهاردة')} <span class="mut" style="margin-inline-start:auto;font-weight:400">${c(day[S.me.id])}/5</span></h3><div class="mut">${L('Your five prayers, saved on your account','صلواتك الخمس، محفوظة على حسابك')}</div></div>`;})()}
   ${docs.length?`<div class="card" onclick="openSec('doctor')"><h3>${I.cal} Appointments</h3>${docs.map(d=>`<div class="row c"><div class="t">${esc(d.title)}<small>${esc(d.who||'')} · ${fd(d.date)}</small></div></div>`).join('')}</div>`:''}
   ${need?`<div class="card" onclick="openSec('need')"><h3>${need} items needed</h3><div class="mut">${L('Tap to see the list','اضغط وشوف القايمة')}</div></div>`:''}
@@ -654,6 +654,28 @@ function editPw(){close();const p=prompt('كلمة السر الجديدة (6 ع
 const _R=render;render=function(){_R.apply(this,arguments);try{foldInit();}catch(e){}};
 let FOLDS={};try{FOLDS=JSON.parse(localStorage.getItem('folds')||'{}')||{};}catch(e){FOLDS={};}
 function foldInit(){const m=document.querySelector('main');if(!m)return;const v=tab+(tab==='lists'?kind:'');m.querySelectorAll('.card').forEach(c=>{const h=c.querySelector('h3');if(!h||h.parentNode!==c)return;const key=v+'|'+h.textContent.trim().slice(0,40);c.classList.add('fold');if(FOLDS[key])c.classList.add('closed');h.classList.add('h3f');h.onclick=()=>{c.classList.toggle('closed');FOLDS[key]=c.classList.contains('closed')?1:0;try{localStorage.setItem('folds',JSON.stringify(FOLDS));}catch(e){}};});}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').then(()=>navigator.serviceWorker.ready).then(r=>r.pushManager.getSubscription()).then(s=>{window.__pushOn=!!s;}).catch(()=>{});
+async function pushKey(){const r=await fetch('/api/push/key');const j=await r.json();return j.key;}
+function b64ToU8(b){const s=atob(String(b).replace(/-/g,'+').replace(/_/g,'/'));const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a;}
+async function pushOn(){try{
+ if(!('serviceWorker' in navigator)||!('PushManager' in window))return toast(LANG==='ar'?'الموبايل ده مش بيدعم إشعارات':'This phone does not support notifications');
+ if(typeof Notification==='undefined')return toast(LANG==='ar'?'الإشعارات مش متاحة هنا':'Notifications unavailable here');
+ const p=await Notification.requestPermission();
+ if(p!=='granted')return toast(LANG==='ar'?'لازم تسمح بالإشعارات من إعدادات الموبايل':'Allow notifications in phone settings');
+ const reg=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;
+ const key=await pushKey();
+ let sub=await reg.pushManager.getSubscription();
+ if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(key)});
+ const r=await api('push/sub','POST',{sub:sub.toJSON()});
+ if(r&&r.ok){window.__pushOn=true;toast(LANG==='ar'?'تم تفعيل التذكير على الموبايل':'Phone reminders on');render();}
+}catch(e){toast(String(e&&e.message||e));}}
+async function pushOff(){try{
+ const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();
+ if(sub){try{await api('push/off','POST',{endpoint:sub.endpoint});}catch(_){}await sub.unsubscribe();}
+ window.__pushOn=false;toast(LANG==='ar'?'تم إيقاف التذكير على الموبايل':'Phone reminders off');render();
+}catch(e){toast(String(e&&e.message||e));}}
+function pushBar(){if(!('serviceWorker' in navigator)||!('PushManager' in window))return '';
+ const on=!!window.__pushOn;
+ return `<div class="card"><h3>${I.bell} ${LANG==='ar'?'تذكير على الموبايل':'Phone reminder'} <span class="mut" style="margin-inline-start:auto;font-weight:400">${on?(LANG==='ar'?'مفعّل':'on'):(LANG==='ar'?'مقفول':'off')}</span></h3><div class="mut">${LANG==='ar'?'تذكير الواجبات يوصلك إشعار على الموبايل حتى لو التطبيق مقفول':'Homework reminders arrive as a phone notification even when the app is closed'}</div><button class="btn ${on?'o':''}" onclick="${on?'pushOff()':'pushOn()'}">${on?(LANG==='ar'?'إيقاف التذكير':'Turn off'):(LANG==='ar'?'فعّل التذكير':'Enable reminders')}</button></div>`;}
 load();tbInit();
 </script></body></html>
