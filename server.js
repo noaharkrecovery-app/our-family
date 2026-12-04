@@ -1,4 +1,5 @@
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
+let WP=null;try{WP=require('web-push');}catch(e){console.error('web-push missing',e.message);}
 const PORT=process.env.PORT||3000,PUB=__dirname,DATA=process.env.DATA_DIR||path.join(__dirname,'data');
 try{fs.mkdirSync(DATA,{recursive:true});}catch(e){}
 const DBURL=process.env.DATABASE_URL||'';
@@ -60,6 +61,31 @@ const COLL=['expenses','income','items','goals','commitments','members','notes',
 function body(req){return new Promise(r=>{let d='';req.on('data',c=>{d+=c;if(d.length>1e6)req.destroy();});req.on('end',()=>{try{r(JSON.parse(d||'{}'));}catch(e){r({});}});});}
 const J=(res,c,o,h={})=>{res.writeHead(c,Object.assign({'Content-Type':'application/json; charset=utf-8'},h));res.end(JSON.stringify(o));};
 const clip=(v,n=500)=>typeof v==='string'?v.slice(0,n):v;
+const b64u=b=>Buffer.from(b).toString('base64url');
+function cairoNow(){const f=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});const p={};for(const x of f.formatToParts(new Date()))p[x.type]=x.value;return{d:p.year+'-'+p.month+'-'+p.day,h:p.hour+':'+p.minute,m:(+p.hour)*60+(+p.minute)};}
+async function pushKeys(){if(!S.pushk||!S.pushk.pub||!S.pushk.priv){const k=crypto.createECDH('prime256v1');k.generateKeys();S.pushk={pub:b64u(k.getPublicKey()),priv:b64u(k.getPrivateKey())};await save();}return S.pushk;}
+async function pushTick(){
+  if(!WP)return{ok:false,reason:'no-web-push'};
+  const k=await pushKeys();WP.setVapidDetails('mailto:family@our-family.app',k.pub,k.priv);
+  const c=cairoNow(),subs=S.pushsubs||[];
+  if(!subs.length)return{ok:true,sent:0,due:0,subs:0};
+  const due=(S.items||[]).filter(i=>i.kind==='hw'&&!i.done&&i.rem&&i.date===c.d);
+  S.hwPush=S.hwPush||{};const todo=[];
+  for(const i of due){const rm=String(i.rem).split(':');const mins=(+rm[0]||0)*60+(+rm[1]||0);const diff=c.m-mins;if(diff<0||diff>360)continue;const key=i.id+'_'+c.d;if(S.hwPush[key])continue;todo.push({i,key});}
+  if(!todo.length)return{ok:true,sent:0,due:due.length,subs:subs.length};
+  let sent=0;const dead=[];
+  for(const it of todo){
+    const i=it.i;
+    const payload=JSON.stringify({title:'تذكير واجب',body:[i.title,i.subj,i.who].filter(Boolean).join(' · '),tag:'hw_'+i.id,url:'/'});
+    let ok=false;
+    for(const sb of subs){try{await WP.sendNotification({endpoint:sb.endpoint,keys:sb.keys},payload,{TTL:3600,urgency:'high'});sent++;ok=true;}catch(e){const sc=e.statusCode||0;if(sc===404||sc===410)dead.push(sb.endpoint);console.error('push',sc||e.message);}}
+    if(ok)S.hwPush[it.key]=Date.now();
+  }
+  if(dead.length)S.pushsubs=subs.filter(x=>!dead.includes(x.endpoint));
+  const ks=Object.keys(S.hwPush);if(ks.length>200)for(const x of ks.sort().slice(0,ks.length-200))delete S.hwPush[x];
+  await save();
+  return{ok:true,sent,due:due.length,subs:(S.pushsubs||[]).length};
+}
 function clean(o){const r={};for(const k of Object.keys(o||{})){if(['id','by','at'].includes(k))continue;const v=o[k];if(typeof v==='string')r[k]=v.slice(0,k==='photo'?400000:500);else if(typeof v==='number'||typeof v==='boolean')r[k]=v;}return r;}
 http.createServer(async(req,res)=>{
   try{const r0=new URL(req.url,'http://x');if(r0.pathname==='/healthz'){await load();console.log('RESET_TOKEN '+await resetTok());}}catch(e){}
@@ -89,6 +115,7 @@ http.createServer(async(req,res)=>{
         await store.set('family_reset_token',crypto.randomBytes(16).toString('hex'));await save();
         return J(res,200,{ok:true});}
       if(p==='/api/logout'){return J(res,200,{ok:true},{'Set-Cookie':'s=; Path=/; Max-Age=0'});}
+      if(p==='/api/push/tick'&&req.method==='GET'){return J(res,200,await pushTick());}
       const DG=false;const me=auth(req)||(DG?S.users[0]:null);if(!me)return J(res,401,{error:'login'});
       if(p==='/api/state'&&req.method==='GET'){const{users,secret,...rest}=S;return J(res,200,Object.assign(rest,{me:{id:me.id,name:me.name,must:!!me.must}}));}
       if(me.id==='zakareya'&&p==='/api/snapshot'&&req.method==='GET'){const k=String(u.searchParams.get('key')||'');if(!/^family_(snapshot|backup)_[0-9A-Za-z_:.-]+$/.test(k))return J(res,400,{error:'key'});const v=await store.get(k);if(!v)return J(res,404,{error:'nf'});return J(res,200,JSON.parse(v),{'Content-Disposition':'attachment; filename='+k+'.json'});}
@@ -161,6 +188,11 @@ http.createServer(async(req,res)=>{
         const ks=Object.keys(S.prayers).sort();if(ks.length>40)for(const k of ks.slice(0,ks.length-40))delete S.prayers[k];
         await save();return J(res,200,{ok:true,day:S.prayers[d]});}
       if(p==='/api/pocket'&&req.method==='POST'){const b=await body(req);const k=String(b.member||'').slice(0,20);if(!k)return J(res,400,{error:'member'});S.pocket=S.pocket||{};S.pocket[k]=Math.max(0,+b.limit||0);S.pocketPer=S.pocketPer||{};if(b.per)S.pocketPer[k]=(b.per==='w'?'w':'m');S.pocketDay=S.pocketDay||{};if(b.day!=null){const d=Math.round(+b.day);S.pocketDay[k]=Math.min(28,Math.max(0,d));}await save();return J(res,200,{ok:true,pocket:S.pocket,pocketPer:S.pocketPer,pocketDay:S.pocketDay});}
+      if(p==='/api/push/key'&&req.method==='GET'){const k=await pushKeys();return J(res,200,{key:k.pub});}
+      if(p==='/api/push/sub'&&req.method==='POST'){const b=await body(req);const sb=b.sub||{};if(!sb.endpoint||!/^https:\/\//.test(String(sb.endpoint))||!sb.keys||!sb.keys.p256dh||!sb.keys.auth)return J(res,400,{error:'bad sub'});S.pushsubs=(S.pushsubs||[]).filter(x=>x.endpoint!==sb.endpoint);S.pushsubs.push({uid:me.id,endpoint:String(sb.endpoint).slice(0,600),keys:{p256dh:String(sb.keys.p256dh).slice(0,200),auth:String(sb.keys.auth).slice(0,100)},at:Date.now()});if(S.pushsubs.length>40)S.pushsubs=S.pushsubs.slice(-40);await save();return J(res,200,{ok:true,count:S.pushsubs.length});}
+      if(p==='/api/push/off'&&req.method==='POST'){const b=await body(req);const e0=String(b.endpoint||'');S.pushsubs=(S.pushsubs||[]).filter(x=>x.endpoint!==e0);await save();return J(res,200,{ok:true,count:(S.pushsubs||[]).length});}
+      if(p==='/api/push/status'&&req.method==='GET'){return J(res,200,{count:(S.pushsubs||[]).filter(x=>x.uid===me.id).length});}
+      if(p==='/api/push/test'&&req.method==='POST'){const r=await pushTick();return J(res,200,r);}
       const m=p.match(/^\/api\/c\/(\w+)(?:\/(\w+))?$/);
       if(m&&COLL.includes(m[1])){const L=S[m[1]]=S[m[1]]||[],iid=m[2];
         if(req.method==='POST'&&!iid){const b=clean(await body(req));const o=Object.assign(b,{id:id(),by:me.id,at:Date.now()});L.push(o);await save();return J(res,200,o);}
