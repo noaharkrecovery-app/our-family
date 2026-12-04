@@ -32,6 +32,7 @@ function migrate(){
   let ch=false;
   if(!S.m42){S.m42=1;ch=true;const dead=new Set(['738917c86b','4d98d17a7e']);S.items=(S.items||[]).filter(x=>!dead.has(x.id));const e=(S.income||[]).find(x=>x.id==='f502b0f774');if(e&&e.title==='التسويق')e.title='مدير تسويق مؤسسة سفينة نوح للتعافي';}
   if(!S.prayers){S.prayers={};ch=true;}
+  if(!S.users.some(u=>u.id==='tota')&&process.env.PW_TOTA){const salt=crypto.randomBytes(8).toString('hex');S.users.push({id:'tota',username:'tota',name:'توتا',salt,hash:hash(process.env.PW_TOTA,salt),must:true});ch=true;}
   return migrate0()||ch;
 }
 function migrate0(){
