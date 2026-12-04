@@ -71,7 +71,7 @@ const PAIRS=[
 ['after commitments and planned saving','بعد الالتزامات والتحويش المخطط'],['Today!','النهاردة!'],['Our Family · v4.7','عيلتنا · نسخة 4.6'],['Our Family','عيلتنا'],['Language','اللغة'],['Arabic / English','عربي / English'],
 ['Today','النهاردة'],['Sections','الأقسام'],['Reports','التقارير'],['Account','حسابي'],['Our Family','عيلتنا'],
 ['Money','الفلوس'],['Home','البيت'],['Family','العيلة'],['Tasks','المهام'],
-['Spending','المصروفات'],['Savings','الادخار'],['Needs','محتاجين إيه'],['Repairs','صيانة وتصليح'],['Wishlist','العوايز'],['Doctor visits','مواعيد الدكتور'],['Reminders','متنساش'],['To-do','مهامنا'],['Prayers','الصلوات'],
+['Spending','المصروفات'],['Savings','الادخار'],['Needs','محتاجين إيه'],['Repairs','صيانة وتصليح'],['Wishlist','العوايز'],['Doctor visits','مواعيد الدكتور'],['Reminders','متنساش'],['To-do','مهامنا'],['Prayers','الصلوات'],['Pocket money','مصروف الولاد'],['What actually came in, month by month','اللي دخل فعلا، شهر بشهر'],['Monthly pocket money for Tia and Yasin','مصروف تيا وياسين كل شهر'],
 ['Expenses, budget and reports','المصاريف الفعلية والميزانية والتقارير'],['Dream, plan, save, get it','Dream → Plan → Save → Get it'],['Essentials the home needs','الاحتياجات الضرورية والاساسية'],['Not now, but do not forget','مش لازم نشتريها دلوقتي، نسجلها عشان متتنساش'],['Maintenance, repairs, upgrades','صيانة، تصليح، ترتيب، تغيير، شراء، تطوير'],['Doctor and treatment visits','مواعيد الدكتور والعلاج'],['Dates and occasions','مواعيد ومناسبات وتواريخ مهمة'],['Home and family tasks','مهام البيت والعيلة'],['The five daily prayers, tick when you pray','الصلوات الخمس، علّم لما تصلي'],
 ['Good morning','صباح الخير'],['Good afternoon','نهارك سعيد'],['Good evening','مساء الخير'],
 ['Left to spend today','متبقي النهاردة'],['Set budget','حدد الميزانية'],['No budget set for this month yet. Add your actual income and the app works out your daily allowance.','لسه ما حددتش ميزانية الشهر. ضيف الدخل الفعلي وأنا أحسب لك المسموح اليومي.'],
@@ -243,6 +243,7 @@ async function setpw(){try{await api('password','POST',{password:$('#np').value}
 async function logout(){await api('logout','POST');S=null;render();}
 async function togglePriv(){await api('settings','POST',{privacy:!S.settings.privacy});load();}
 function monRange(){const [y,m]=ym.split('-').map(Number);const p=n=>String(n).padStart(2,'0');const last=new Date(y,m,0).getDate();const f=d=>p(d)+'/'+p(m)+'/'+y;const s=f(1)+L(' to ',' لحد ')+f(last);return LANG==='ar'?s.replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]):s;}
+const monLbl=k=>{const a=k.split('-').map(Number);return new Date(a[0],a[1]-1,1).toLocaleDateString(LANG==='ar'?'ar-EG':'en-US',{month:'short',year:'2-digit'});};
 const mon=()=>`<div class="mon"><button onclick="shift(-1)">›</button><div style="text-align:center"><b>${monthName()}</b><div class="mut" style="font-size:12px;margin-top:2px">${monRange()}</div></div><button onclick="shift(1)">‹</button></div>`;
 function dueTxt(c){if(paidIn(c,ym))return '<span class="tag">مدفوع ✓</span>';if(!c.day)return '';const d=+c.day,t=new Date().getDate();if(ym!==pk(today()))return '';const x=d-t;return x<0?`<span class="tag r">متأخر ${-x} يوم</span>`:x===0?'<span class="tag r">النهاردة</span>':`<span class="tag">باقي ${x} يوم</span>`;}
 const views={
@@ -296,7 +297,7 @@ const views={
   return mon()+`<div class="big"><small>${L('Income this period','الدخل الفترة دي')}</small><b>${fmt(s.ic)}</b><small>${cur.length?cur.length+(LANG==='ar'?' مصدر':' sources'):L('Nothing logged yet','لسه مفيش')}</small></div>
   <div class="card"><h3>${I.wallet} ${L('Income this period','دخل الفترة')}</h3>${cur.map(i=>`<div class="row" onclick="addIncome('${i.id}')"><div class="t">${esc(i.title||'—')}<small>${fd(i.date)}</small></div><div class="amt">${fmt(i.amount)}</div></div>`).join('')||`<div class="empty">${L('Add only what was actually paid.','ضيف اللي اتقبض فعلا بس.')}</div>`}<button class="btn o" onclick="addIncome()">+ ${L('Income','دخل')}</button></div>
   ${Object.keys(by).length?`<div class="card"><h3>${L('By source','حسب المصدر')}</h3>${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="row"><div class="t">${esc(k)}</div><div class="amt">${fmt(v)}</div></div>`).join('')}</div>`:''}
-  <div class="card"><h3>${L('Last 6 months','اخر 6 شهور')}</h3>${months.map(([k,v])=>`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between"><span>${esc(k)}</span><span class="mut">${fmt(v)}</span></div><div class="bar"><i style="width:${Math.round(v/mx*100)}%"></i></div></div>`).join('')}</div>`;},
+  <div class="card"><h3>${L('Last 6 months','اخر 6 شهور')}</h3>${months.map(([k,v])=>`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between"><span>${esc(monLbl(k))}</span><span class="mut">${fmt(v)}</span></div><div class="bar"><i style="width:${Math.round(v/mx*100)}%"></i></div></div>`).join('')}</div>`;},
  pocket(){const cur=pk(today());const kids=S.members.filter(m=>['tia','yasin'].includes(m.id));const list=S.allow||[];
   const spent=k=>list.filter(a=>a.member===k&&pk(a.date)===cur).reduce((x,a)=>x+n(a.amount),0);
   const lim=k=>(S.pocket&&S.pocket[k])||0;
