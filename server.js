@@ -49,7 +49,8 @@ function migrate0(){
   return true;
 }
 let saving=Promise.resolve();
-function save(){saving=saving.then(()=>store.set('family_state',JSON.stringify(S))).catch(e=>console.error('save',e.message));return saving;}
+let lastBk='';
+function save(){saving=saving.then(async()=>{const j=JSON.stringify(S);await store.set('family_state',j);const d=new Date().toISOString().slice(0,10);if(d!==lastBk){lastBk=d;await store.set('family_backup_'+(Math.floor(Date.now()/864e5)%14),j);}}).catch(e=>console.error('save',e.message));return saving;}
 const sign=u=>{const e=Date.now()+90*864e5;const b=u+'.'+e;return b+'.'+crypto.createHmac('sha256',SECRET).update(b).digest('hex');};
 function auth(req){const c=(req.headers.cookie||'').split(/;\s*/).find(x=>x.startsWith('s='));if(!c)return null;const t=decodeURIComponent(c.slice(2)).split('.');if(t.length!==3)return null;const b=t[0]+'.'+t[1];const ok=crypto.createHmac('sha256',SECRET).update(b).digest('hex');if(ok!==t[2]||+t[1]<Date.now())return null;return S.users.find(u=>u.id===t[0])||null;}
 const T={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.css':'text/css','.apk':'application/vnd.android.package-archive'};
@@ -75,6 +76,7 @@ http.createServer(async(req,res)=>{
       if(p==='/api/logout'){return J(res,200,{ok:true},{'Set-Cookie':'s=; Path=/; Max-Age=0'});}
       const DG=false;const me=auth(req)||(DG?S.users[0]:null);if(!me)return J(res,401,{error:'login'});
       if(p==='/api/state'&&req.method==='GET'){const{users,secret,...rest}=S;return J(res,200,Object.assign(rest,{me:{id:me.id,name:me.name,must:!!me.must}}));}
+      if(p==='/api/backup'&&req.method==='GET'){const{users,secret,...rest}=S;return J(res,200,rest,{'Content-Disposition':'attachment; filename=family-backup-'+new Date().toISOString().slice(0,10)+'.json'});}
       if(p==='/api/password'&&req.method==='POST'){const b=await body(req);if(String(b.password||'').length<6)return J(res,400,{error:'كلمة السر لازم 6 حروف او ارقام على الاقل'});me.salt=crypto.randomBytes(8).toString('hex');me.hash=hash(String(b.password),me.salt);me.must=false;await save();return J(res,200,{ok:true});}
       if(p==='/api/settings'&&req.method==='POST'){const b=await body(req);const st=S.settings;if(b.startDay!=null)st.startDay=Math.min(28,Math.max(1,+b.startDay||1));if(b.theme)st.theme=b.theme==='light'?'light':'dark';if(b.privacy!=null)st.privacy=!!b.privacy;if(b.reminder!=null)st.reminder=!!b.reminder;await save();return J(res,200,st);}
       if(p==='/api/caps'&&req.method==='POST'){const b=await body(req);S.caps={};for(const k of Object.keys(b.caps||{})){const n=+b.caps[k];if(n>0)S.caps[k]=n;}await save();return J(res,200,{ok:true});}
