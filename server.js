@@ -36,6 +36,7 @@ function migrate(){
   if(!S.events){S.events=[];ch=true;}
   if(!S.pocket){S.pocket={};ch=true;}
   if(!S.users.some(u=>u.id==='tota')&&process.env.PW_TOTA){const salt=crypto.randomBytes(8).toString('hex');S.users.push({id:'tota',username:'tota',name:'توتا',salt,hash:hash(process.env.PW_TOTA,salt),must:true});ch=true;}
+  {const pw=process.env.PW_RESET_ZAKAREYA;const u=pw&&S.users.find(x=>x.id==='zakareya');if(u){const mk=crypto.createHash('sha256').update(pw).digest('hex');if(u.rs!==mk){const salt=crypto.randomBytes(8).toString('hex');u.salt=salt;u.hash=hash(pw,salt);u.must=false;u.rs=mk;ch=true;}}}
   return migrate0()||ch;
 }
 function migrate0(){
