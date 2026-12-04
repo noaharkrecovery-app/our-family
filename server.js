@@ -21,7 +21,7 @@ async function load(){
     const mk=(u,name)=>{const salt=crypto.randomBytes(8).toString('hex');const pw=process.env['PW_'+u.toUpperCase()]||'1234';return{id:u,username:u,name,salt,hash:hash(pw,salt),must:true};};
     S={users:[mk('zakareya','زكريا'),mk('touka','تقى')],secret:crypto.randomBytes(24).toString('hex'),
       members:[{id:'zakareya',name:'زكريا',role:'أب',born:'1988-11-20',photo:'/zakareya.jpg',notes:''},{id:'touka',name:'تقى',role:'أم',born:'',photo:'/touka.jpg',notes:''},{id:'tia',name:'تيا',role:'بنت',born:'',photo:'/tia.jpg',notes:''},{id:'yasin',name:'ياسين',role:'ولد',born:'',photo:'/yasin.jpg',notes:''}],
-      cats:DEFAULT_CATS,caps:{},expenses:[],income:[],items:[],goals:[],commitments:[],notes:[]};
+      cats:DEFAULT_CATS,caps:{},expenses:[],income:[],items:[],goals:[],commitments:[],notes:[],prayers:{}};
     await save();
   }
   if(migrate())await save();
@@ -31,6 +31,7 @@ async function load(){
 function migrate(){
   let ch=false;
   if(!S.m42){S.m42=1;ch=true;const dead=new Set(['738917c86b','4d98d17a7e']);S.items=(S.items||[]).filter(x=>!dead.has(x.id));const e=(S.income||[]).find(x=>x.id==='f502b0f774');if(e&&e.title==='التسويق')e.title='مدير تسويق مؤسسة سفينة نوح للتعافي';}
+  if(!S.prayers){S.prayers={};ch=true;}
   return migrate0()||ch;
 }
 function migrate0(){
@@ -123,6 +124,12 @@ http.createServer(async(req,res)=>{
         let rp=String(out.reply||'').slice(0,500).trim();if(!acts.length&&(!rp||/جهز|اتأكد|تأكيد|prepared|confirm/i.test(rp)))rp=b.lang==='en'?'I did not catch the amount or the item. Say it again?':'مفهمتش المبلغ او البند يا '+(me.name==='زكريا'?'زاك':me.name)+'. قولها تاني؟';
         return J(res,200,{reply:rp,actions:acts,dbg:DG?JSON.stringify(out).slice(0,600):undefined});
       }
+      if(p==='/api/prayer'&&req.method==='POST'){const b=await body(req);
+        const d=String(b.date||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return J(res,400,{error:'date'});
+        const i=+b.idx;if(!(i>=0&&i<5))return J(res,400,{error:'idx'});
+        S.prayers=S.prayers||{};const day=S.prayers[d]=S.prayers[d]||{};const a=day[me.id]=day[me.id]||[false,false,false,false,false];a[i]=!!b.on;
+        const ks=Object.keys(S.prayers).sort();if(ks.length>40)for(const k of ks.slice(0,ks.length-40))delete S.prayers[k];
+        await save();return J(res,200,{ok:true,day:S.prayers[d]});}
       const m=p.match(/^\/api\/c\/(\w+)(?:\/(\w+))?$/);
       if(m&&COLL.includes(m[1])){const L=S[m[1]],iid=m[2];
         if(req.method==='POST'&&!iid){const b=clean(await body(req));const o=Object.assign(b,{id:id(),by:me.id,at:Date.now()});L.push(o);await save();return J(res,200,o);}
