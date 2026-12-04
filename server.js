@@ -91,6 +91,11 @@ http.createServer(async(req,res)=>{
       if(p==='/api/logout'){return J(res,200,{ok:true},{'Set-Cookie':'s=; Path=/; Max-Age=0'});}
       const DG=false;const me=auth(req)||(DG?S.users[0]:null);if(!me)return J(res,401,{error:'login'});
       if(p==='/api/state'&&req.method==='GET'){const{users,secret,...rest}=S;return J(res,200,Object.assign(rest,{me:{id:me.id,name:me.name,must:!!me.must}}));}
+      if(me.id==='zakareya'&&p==='/api/snapshot'&&req.method==='POST'){const j=JSON.stringify(S);const k='family_snapshot_'+new Date().toISOString().replace(/[:.]/g,'-');await store.set(k,j);return J(res,200,{ok:true,key:k,bytes:j.length});}
+      if(me.id==='zakareya'&&p==='/api/wipe-money'&&req.method==='POST'){const b=await body(req);if(String(b.confirm||'')!=='WIPE-MONEY')return J(res,400,{error:'confirm'});
+        const before={expenses:(S.expenses||[]).length,income:(S.income||[]).length,commitments:(S.commitments||[]).length,goals:(S.goals||[]).length,contribs:(S.contribs||[]).length,allow:(S.allow||[]).length,pocket:Object.keys(S.pocket||{}).length};
+        S.expenses=[];S.income=[];S.commitments=[];S.goals=[];S.contribs=[];S.allow=[];S.pocket={};
+        await save();return J(res,200,{ok:true,cleared:before,kept:{members:(S.members||[]).length,users:(S.users||[]).length,items:(S.items||[]).length,events:(S.events||[]).length,notes:(S.notes||[]).length}});}
       if(p==='/api/backup'&&req.method==='GET'){
         if(u.searchParams.get('list')==='1'){const out=[];for(let i=0;i<14;i++){const v=await store.get('family_backup_'+i);if(v)out.push({slot:i,day:(JSON.parse(v).bkDay||''),bytes:v.length});}return J(res,200,{count:out.length,slots:out});}const{users,secret,...rest}=S;return J(res,200,rest,{'Content-Disposition':'attachment; filename=family-backup-'+new Date().toISOString().slice(0,10)+'.json'});}
       if(p==='/api/password'&&req.method==='POST'){const b=await body(req);if(String(b.password||'').length<6)return J(res,400,{error:'كلمة السر لازم 6 حروف او ارقام على الاقل'});me.salt=crypto.randomBytes(8).toString('hex');me.hash=hash(String(b.password),me.salt);me.must=false;await save();return J(res,200,{ok:true});}
@@ -150,7 +155,7 @@ http.createServer(async(req,res)=>{
       if(p==='/api/prayer'&&req.method==='POST'){const b=await body(req);
         const d=String(b.date||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return J(res,400,{error:'date'});
         const i=+b.idx;if(!(i>=0&&i<5))return J(res,400,{error:'idx'});
-        S.prayers=S.prayers||{};const day=S.prayers[d]=S.prayers[d]||{};const a=day[me.id]=day[me.id]||[false,false,false,false,false];a[i]=!!b.on;
+        const who=(me.id==='zakareya'&&b.member&&S.members.some(m=>m.id===String(b.member)))?String(b.member):me.id;S.prayers=S.prayers||{};const day=S.prayers[d]=S.prayers[d]||{};const a=day[who]=day[who]||[false,false,false,false,false];a[i]=!!b.on;
         const ks=Object.keys(S.prayers).sort();if(ks.length>40)for(const k of ks.slice(0,ks.length-40))delete S.prayers[k];
         await save();return J(res,200,{ok:true,day:S.prayers[d]});}
       if(p==='/api/pocket'&&req.method==='POST'){const b=await body(req);const k=String(b.member||'').slice(0,20);if(!k)return J(res,400,{error:'member'});S.pocket=S.pocket||{};S.pocket[k]=Math.max(0,+b.limit||0);await save();return J(res,200,{ok:true,pocket:S.pocket});}
