@@ -313,7 +313,7 @@ const views={
   ${alerts().map(a=>`<div class="alert ${a[0]}">${esc(a[1])}</div>`).join('')}
   ${budget}
   ${due.length?`<div class="card"><h3>${I.bell} Due soon</h3>${due.map(c=>`<div class="row c"><div class="t">${esc(c.title)}${dueTxt(c)}<small>${esc(c.owner||'')}${c.day?' · يوم '+esc(c.day):''}</small></div><div class="amt">${fmt(c.amount)}</div></div>`).join('')}</div>`:''}
-  ${hwCard()}${homeCal()}<div class="card" onclick="openSec('todo')"><h3>${I.check} Tasks today <span class="mut" style="margin-inline-start:auto;font-weight:400">${L(todoDone+' of '+(todo.length+todoDone)+' done',todoDone+' من '+(todo.length+todoDone)+' خلصت')}</span></h3>${todo.slice(0,4).map(d=>`<div class="row c"><div class="t">${esc(d.title)}<small>${esc(d.who||'')}${d.from&&d.from!==d.who?' · '+(LANG==='ar'?'من ':'from ')+esc(d.from):''}</small></div></div>`).join('')||'<div class="empty">No open tasks</div>'}</div>
+  ${wkCard()}${hwCard()}${homeCal()}<div class="card" onclick="openSec('todo')"><h3>${I.check} Tasks today <span class="mut" style="margin-inline-start:auto;font-weight:400">${L(todoDone+' of '+(todo.length+todoDone)+' done',todoDone+' من '+(todo.length+todoDone)+' خلصت')}</span></h3>${todo.slice(0,4).map(d=>`<div class="row c"><div class="t">${esc(d.title)}<small>${esc(d.who||'')}${d.from&&d.from!==d.who?' · '+(LANG==='ar'?'من ':'from ')+esc(d.from):''}</small></div></div>`).join('')||'<div class="empty">No open tasks</div>'}</div>
   ${(()=>{const day=(S.prayers&&S.prayers[t])||{};const c=a=>(a||[]).filter(Boolean).length;return `<div class="card" onclick="openSec('pray')"><h3>${L('Prayers today','صلوات النهاردة')} <span class="mut" style="margin-inline-start:auto;font-weight:400">${c(day[S.me.id])}/5</span></h3><div class="mut">${L('Your five prayers, saved on your account','صلواتك الخمس، محفوظة على حسابك')}</div></div>`;})()}
   ${docs.length?`<div class="card" onclick="openSec('doctor')"><h3>${I.cal} Appointments</h3>${docs.map(d=>`<div class="row c"><div class="t">${esc(d.title)}<small>${esc(d.who||'')} · ${fd(d.date)}</small></div></div>`).join('')}</div>`:''}
   ${need?`<div class="card" onclick="openSec('need')"><h3>${need} items needed</h3><div class="mut">${L('Tap to see the list','اضغط وشوف القايمة')}</div></div>`:''}
@@ -391,7 +391,7 @@ async function wishToGoal(id){const i=S.items.find(x=>x.id===id);if(!confirm('ت
 async function achieve(id){const g=S.goals.find(x=>x.id===id);const p=prompt('اتصرف كام فعلا على «'+g.title+'»؟ (يتسجل في المصروفات)',gs(g)||g.target||'');if(p===null)return;if(+p>0)await api('c/expenses','POST',{amount:+p,title:g.title,cat:S.cats.includes('ترفيه')?'ترفيه':S.cats[0],who:S.me.name,date:today()});await api('c/goals/'+id,'PUT',{done:true});load();}
 const sg=c=>(c.kind==='wd'?-1:1)*n(c.amount);
 const gs=g=>S.contribs.filter(c=>c.goal===g.id).reduce((a,c)=>a+sg(c),0);
-const isAdmin=()=>!!(window.S&&S.me&&S.me.id==='zakareya');
+const isAdmin=()=>!!(typeof S!=='undefined'&&S&&S.me&&S.me.id==='zakareya');
 const dfmt=v=>{try{return fd(v)||'';}catch(e){return v||'';}};
 function dfield(id,val,ph){const v=val||'';const p=ph||L('Pick a date','اختار التاريخ');return `<div class="df"><span id="${id}_l">${dfmt(v)||p}</span><input id="${id}" type="date" value="${v}" onchange="dfSync('${id}','${p}')"><div class="dchip"><b onclick="dfToday('${id}','${p}')">${LANG==='ar'?'النهاردة':'Today'}</b><b onclick="dfClear('${id}','${p}')">✕</b></div></div>`;}
 function dfSync(id,p){const el=document.getElementById(id),l=document.getElementById(id+'_l');if(!el||!l)return;l.textContent=dfmt(el.value)||p;arNums(l);}
@@ -569,6 +569,38 @@ function memPick(inp){const f=inp.files&&inp.files[0];if(!f)return;const rd=new 
 function memOpen(id){const m=(S.items||[]).find(x=>x.id===id);if(!m)return;const can=(S.me.id==='zakareya')||m.by===S.me.id;
  modal(`<h3>${esc(m.title||L2('A memory','ذكرى'))}</h3><img src="${m.photo}" style="width:100%;border-radius:14px;display:block"><div class="mut" style="margin:9px 0">${byName(m.by)?L2('added by ','ضافها ')+esc(byName(m.by))+' · ':''}${fd(m.date||'')}</div>${can?`<button class="btn d" onclick="memDel('${m.id}')">${L2('Delete the photo','امسح الصورة')}</button>`:''}`);}
 async function memDel(id){if(!confirm(L2('Delete this photo for everyone?','تمسح الصورة دي للكل؟')))return;try{await api('c/items/'+id,'DELETE');close();await load();render();toast(L2('Deleted','اتمسحت'));}catch(e){alert(e.message);}}
+function canSummary(){return !!(typeof S!=='undefined'&&S&&S.me&&(S.me.id==='zakareya'||S.me.id==='touka'));}
+function wkStats(){const from=wkFrom(),to=today();const inW=d=>d&&d>=from&&d<=to;
+ const ex=(S.expenses||[]).filter(e=>inW(pk(e.date)));const sp=ex.reduce((a,e)=>a+n(e.amount),0);
+ const inc=(S.income||[]).filter(i=>inW(pk(i.date))).reduce((a,i)=>a+n(i.amount),0);
+ const byCat={};for(const e of ex)byCat[e.cat]=(byCat[e.cat]||0)+n(e.amount);
+ let top='',topV=0;for(const k in byCat)if(byCat[k]>topV){top=k;topV=byCat[k];}
+ const budget=0;
+ const openTasks=(S.items||[]).filter(i=>i.kind==='todo'&&!i.done).length;
+ const hwDue=(S.items||[]).filter(i=>i.kind==='hw'&&!i.done).length;
+ const nx=(()=>{const x=new Date();x.setDate(x.getDate()+7);const lim=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+  return (S.events||[]).filter(e=>e.date&&e.date>=today()&&e.date<=lim).length;})();
+ const al=(S.allow||[]).filter(a=>inW(pk(a.date))).reduce((x,a)=>x+n(a.amount),0);
+ return {from:from,to:to,sp:sp,inc:inc,top:top,topV:topV,budget:budget,openTasks:openTasks,hwDue:hwDue,nx:nx,al:al};}
+function wkCard(){if(!canSummary())return '';const s=wkStats();const p=s.budget?Math.min(100,Math.round(s.sp/s.budget*100)):0;
+ return `<div class="card"><h3>${I.chart||''} ${L2('This week','ملخص الأسبوع')} <span class="mut" style="margin-inline-start:auto;font-weight:400">${fd(s.from)} – ${fd(s.to)}</span></h3>
+ <div class="row c"><div class="t">${L2('Spent','صرفنا')}<small>${L2('this week','الأسبوع ده')}</small></div><div class="amt">${fmt(s.sp)}</div></div>
+ ${s.top?`<div class="row c"><div class="t">${L2('Biggest','أعلى بند')}<small>${esc(s.top)}</small></div><div class="amt">${fmt(s.topV)}</div></div>`:''}
+ ${s.inc?`<div class="row c"><div class="t">${L2('Came in','دخل وصل')}</div><div class="amt">${fmt(s.inc)}</div></div>`:''}
+ ${s.al?`<div class="row c"><div class="t">${L2('Pocket money','مصروف الولاد')}</div><div class="amt">${fmt(s.al)}</div></div>`:''}
+ <div class="row c"><div class="t">${L2('Open tasks','مهام مفتوحة')}</div><div class="amt">${arD(s.openTasks)}</div></div>
+ <div class="row c"><div class="t">${L2('Homework due','واجبات مستحقة')}</div><div class="amt">${arD(s.hwDue)}</div></div>
+ <div class="row c"><div class="t">${L2('Appointments in the next 7 days','مواعيد في ٧ أيام')}</div><div class="amt">${arD(s.nx)}</div></div>
+ <button class="btn o" style="margin-top:8px" onclick="wkShare()">${L2('Send the summary','ابعت الملخص')}</button></div>`;}
+function wkText(){const s=wkStats();const L3=(en,ar)=>LANG==='ar'?ar:en;
+ return L3('Our week ','أسبوعنا ')+fd(s.from)+' – '+fd(s.to)+'\n'+
+  L3('Spent: ','صرفنا: ')+fmt(s.sp)+(s.budget?L3(' of ',' من ')+fmt(s.budget):'')+'\n'+
+  (s.top?L3('Biggest: ','أعلى بند: ')+s.top+' '+fmt(s.topV)+'\n':'')+
+  (s.inc?L3('Came in: ','دخل وصل: ')+fmt(s.inc)+'\n':'')+
+  L3('Open tasks: ','مهام مفتوحة: ')+s.openTasks+'\n'+
+  L3('Homework due: ','واجبات مستحقة: ')+s.hwDue+'\n'+
+  L3('Appointments in 7 days: ','مواعيد في ٧ أيام: ')+s.nx+'\n— '+L3('from our family app','من تطبيق عيلتنا');}
+function wkShare(){const txt=wkText();try{navigator.clipboard.writeText(txt).then(()=>toast(L2('Copied, paste it in WhatsApp','اتنسخ، الصقه في واتساب'))).catch(()=>prompt(L2('Copy the summary','انسخ الملخص'),txt));}catch(e){prompt(L2('Copy the summary','انسخ الملخص'),txt);}}
 function byName(id){const m=(S.members||[]).find(x=>x.id===id);return m?m.name:'';}
 function needBar(){const it=S.items.filter(i=>i.kind==='need'&&!i.done);const tot=it.reduce((a,i)=>a+n(i.amount),0);
  return `<div class="card" style="padding:11px"><div style="display:flex;gap:8px;align-items:center"><input id="nq" placeholder="${L2('Add something to buy','ضيف حاجة للقايمة')}" style="flex:1" onkeydown="if(event.key==='Enter')needQuick()"><button class="btn o" style="width:auto;padding:10px 15px" onclick="needQuick()">+</button></div><div style="display:flex;gap:8px;align-items:center;margin-top:9px"><div style="flex:1;font-size:13px;color:var(--mut)">${arD(it.length)} ${L2('left','حاجة باقية')}${tot?' · '+L2('about ','تقديري ')+fmt(tot):''}</div><button class="btn o s" style="width:auto" onclick="needShare()">${L2('Share the list','شارك القايمة')}</button></div></div>`;}
