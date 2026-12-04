@@ -226,7 +226,7 @@ function render(){
  document.body.dataset.th=TH;document.body.classList.toggle('dark',TH==='classic'&&(!S||!S.settings||S.settings.theme!=='light')||TH==='luxe'||TH==='ark');
  if(!S){a.innerHTML=`<div class="login"><svg viewBox="0 0 64 64" style="width:92px;height:92px;display:block;margin:0 auto 10px"><use href="#lmk"/></svg><h2>عيلتنا</h2><button class="btn o" style="width:auto;padding:6px 16px;margin:0 auto 10px" onclick="setLang(LANG==='ar'?'en':'ar')">${LANG==='ar'?'English':'العربية'}</button><input id="u" placeholder="اسم المستخدم" autocapitalize="none" autocomplete="username"><input id="p" type="password" placeholder="كلمة السر" autocomplete="current-password"><button class="btn" onclick="login()">دخول</button><p id="le" style="color:var(--r)"></p></div>`;tr(a);arNums(a);return;}
  if(S.me.must){a.innerHTML=`<div class="login"><h2>اهلا ${esc(S.me.name)} 👋</h2><p>اختار كلمة سر جديدة لك (6 على الاقل)</p><input id="np" type="password" placeholder="كلمة السر الجديدة" autocomplete="new-password"><button class="btn" onclick="setpw()">حفظ</button><p id="le" style="color:var(--r)"></p></div>`;tr(a);arNums(a);return;}
- const sub=tab==='lists'?kind:tab;const inGrp=['spend','save','lists','pray'].includes(tab);const g=inGrp?grpOf(sub):null;
+ const sub=tab==='lists'?kind:tab;const inGrp=['spend','save','lists','pray','income','pocket'].includes(tab);const g=inGrp?grpOf(sub):null;
  const mark='<svg class="lm" viewBox="0 0 100 100"><use href="#lmk"/></svg>';
  const T={home:mark+'<span>Our Family</span>',secs:mark+'<span>Sections</span>',rep:mark+'<span>Reports</span>',me:mark+'<span>Account</span>'};
  const title=inGrp?'<span>'+esc(g?g[1]:'')+'</span>':T[tab];
