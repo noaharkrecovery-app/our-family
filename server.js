@@ -56,7 +56,7 @@ function save(){saving=saving.then(async()=>{const j=JSON.stringify(S);await sto
 const sign=u=>{const e=Date.now()+365*864e5;const b=u+'.'+e;return b+'.'+crypto.createHmac('sha256',SECRET).update(b).digest('hex');};
 function auth(req){const c=(req.headers.cookie||'').split(/;\s*/).find(x=>x.startsWith('s='));if(!c)return null;const t=decodeURIComponent(c.slice(2)).split('.');if(t.length!==3)return null;const b=t[0]+'.'+t[1];const ok=crypto.createHmac('sha256',SECRET).update(b).digest('hex');if(ok!==t[2]||+t[1]<Date.now())return null;return S.users.find(u=>u.id===t[0])||null;}
 const T={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.css':'text/css','.apk':'application/vnd.android.package-archive'};
-const COLL=['expenses','income','items','goals','commitments','members','notes','contribs','allow','events'];
+const COLL=['expenses','income','items','goals','commitments','members','notes','contribs','allow','events','sources'];
 function body(req){return new Promise(r=>{let d='';req.on('data',c=>{d+=c;if(d.length>1e6)req.destroy();});req.on('end',()=>{try{r(JSON.parse(d||'{}'));}catch(e){r({});}});});}
 const J=(res,c,o,h={})=>{res.writeHead(c,Object.assign({'Content-Type':'application/json; charset=utf-8'},h));res.end(JSON.stringify(o));};
 const clip=(v,n=500)=>typeof v==='string'?v.slice(0,n):v;
