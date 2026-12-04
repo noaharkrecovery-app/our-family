@@ -77,6 +77,11 @@ main.v-lists,main.v-spend,main.v-save,main.v-pray,main.v-income,main.v-pocket,ma
 nav{max-width:620px;left:50%;right:auto;width:100%;transform:translateX(-50%);border-radius:18px 18px 0 0;border:1px solid var(--ln);border-bottom:0}
 }
 @media(min-width:1600px){main{max-width:1320px}main.v-lists,main.v-spend,main.v-save,main.v-pray,main.v-income,main.v-pocket,main.v-out,main.v-me,main.v-rep{max-width:900px}}
+</style><style>
+.card.fold>h3{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card.fold>h3:after{content:"\2304";font-size:17px;line-height:1;color:var(--mut);transition:transform .15s ease;flex:none}
+.card.fold.closed>h3:after{transform:rotate(180deg)}
+.card.fold.closed>*:not(h3){display:none!important}
 </style></head><body><svg width="0" height="0" style="position:absolute"><symbol id="lmk" viewBox="0 0 100 100"><path d="M8 50 L50 14 L92 50" fill="none" stroke="#e9b44c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 42 V86 H80 V42" fill="none" stroke="#e9b44c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="68" y="20" width="8" height="16" rx="2" fill="#e9b44c"/><g transform="translate(29 38) scale(.42)"><path d="M50 90 C8 60 4 28 27 17 C40 11 48 19 50 26 C52 19 60 11 73 17 C96 28 92 60 50 90Z" fill="#3cc7c9"/></g></symbol></svg><div id="app"></div>
 <script>let LANG=localStorage.getItem('flang')||'ar';
 const L=(en,ar)=>LANG==='ar'?ar:en;
@@ -488,6 +493,9 @@ function exportCsv(){const rows=[[L('Date','التاريخ'),L('Amount','الم�
 function settings(){const st=S.settings;modal(`<h3>ملخص الفترة</h3>${summary().map(x=>`<p style="margin:4px 0">${esc(x)}</p>`).join('')}<button class="btn o" onclick="exportCsv()">⬇️ تصدير CSV (يفتح في Excel / Sheets)</button><h3 style="margin-top:16px">الاعدادات</h3><label>شكل الأيقونات</label><select onchange="setIs(this.value)">${ISETS.map(x=>`<option value="${x[0]}" ${IS===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select><button class="btn o" style="margin:8px 0" onclick="close();editCats()">إدارة البنود (فئات المصاريف)</button><label>الألوان</label><select onchange="setTh(this.value)">${THEMES.map(x=>`<option value="${x[0]}" ${TH===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select><label>الشكل (للثيم الحالي)</label><select id="th"><option value="dark" ${st.theme==='dark'?'selected':''}>غامق</option><option value="light" ${st.theme==='light'?'selected':''}>فاتح</option></select><label>تذكير بالليل لو ما سجلتش حاجة</label><select id="rm"><option value="1" ${st.reminder?'selected':''}>شغال</option><option value="0" ${!st.reminder?'selected':''}>مقفول</option></select><button class="btn" onclick="saveSet()">حفظ</button><br><br><button class="btn o" onclick="editPw()">تغيير كلمة السر</button><br><br><button class="btn d" onclick="close();logout()">تسجيل خروج</button>`);}
 async function saveSet(){await api('settings','POST',{theme:val('th'),reminder:val('rm')==='1'});close();const k=pk(today());ym=null;await load();}
 function editPw(){close();const p=prompt('كلمة السر الجديدة (6 على الاقل)');if(p)api('password','POST',{password:p}).then(()=>alert('تم')).catch(e=>alert(e.message));}
+const _R=render;render=function(){_R.apply(this,arguments);try{foldInit();}catch(e){}};
+let FOLDS={};try{FOLDS=JSON.parse(localStorage.getItem('folds')||'{}')||{};}catch(e){FOLDS={};}
+function foldInit(){const m=document.querySelector('main');if(!m)return;const v=tab+(tab==='lists'?kind:'');m.querySelectorAll('.card').forEach(c=>{const h=c.querySelector('h3');if(!h||h.parentNode!==c)return;const key=v+'|'+h.textContent.trim().slice(0,40);c.classList.add('fold');if(FOLDS[key])c.classList.add('closed');h.classList.add('h3f');h.onclick=()=>{c.classList.toggle('closed');FOLDS[key]=c.classList.contains('closed')?1:0;try{localStorage.setItem('folds',JSON.stringify(FOLDS));}catch(e){}};});}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js');
 load();tbInit();
 </script></body></html>
