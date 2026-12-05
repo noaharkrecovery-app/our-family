@@ -122,7 +122,9 @@ function kidsCard(){
   var h='<div class="card"><h2>👧👦 الأطفال</h2><p class="lead">إنت وتقي اللي بتضيفوا الواجبات والأمنيات من هنا، والأطفال بيشوفوا شاشاتهم لوحدهم على التابلت. النجوم بتتحسب من لوحة كل طفل.</p>';
   KIDS2.forEach(function(k){
     h+='<div class="task" style="flex-wrap:wrap;gap:10px"><span style="font-size:26px">'+k.e+'</span><b style="font-size:17px">'+k.id+'</b><span class="small" style="margin-inline-start:auto">'+weekStars(k.id)+' نجمة الأسبوع ده</span></div>';
-    h+='<div class="row2" style="margin:0 0 10px"><button class="chip" onclick="openForm(\''+k.id+'\')">+ واجب</button><button class="chip" onclick="openWish(\''+k.id+'\')">+ أمنية</button><a class="chip" href="/kids.html?k='+k.key+'" target="_blank" style="text-decoration:none">افتح شاشة '+k.id+'</a></div>';
+    h+='<div class="row2" style="margin:0 0 10px"><button class="chip" onclick="openForm(\''+k.id+'\')">+ واجب</button><button class="chip" onclick="openWish(\''+k.id+'\')">+ أمنية</button><a class="chip" href="/kids.html?k='+k.key+'&preview=1" target="_blank" style="text-decoration:none">👁 معاينة شاشة '+k.id+'</a></div>';
+    var dr=(KV.kidDraft||[]).filter(function(d){return d.who===k.id;});
+    if(dr.length){h+='<div style="background:#eef7ff;border-radius:14px;padding:10px;margin-bottom:10px"><div class="small" style="font-weight:800;margin-bottom:6px">مسودة لسه مش ظاهرة عند '+k.id+' ('+dr.length+')</div>'+dr.map(function(d){return '<div class="task" style="margin:0 0 6px;padding:8px 10px"><span>'+(d.pic||'📌')+'</span><b>'+d.title+'</b><span class="small" style="margin-inline-start:auto">'+(d.kind==='hw'?'واجب':'أمنية')+'</span></div>';}).join('')+'<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn" onclick="publishKid(\''+k.id+'\')">انشر لـ'+k.id+'</button><button class="btn o" onclick="clearDraft(\''+k.id+'\')">امسح المسودة</button></div></div>';}
     if(OPEN==='hw:'+k.id){
       h+='<div style="background:#fbf9f4;border-radius:14px;padding:12px;margin-bottom:10px">'+
         '<input id="kt" placeholder="الواجب" style="width:100%;border:1px solid #e6e1d6;border-radius:10px;padding:9px;font-family:inherit;margin-bottom:8px">'+
@@ -146,12 +148,25 @@ function openWish(id){OPEN='wish:'+id;render();}
 function addHw(name){
   var t=document.getElementById('kt'),su=document.getElementById('ks'),d=document.getElementById('kd'),r=document.getElementById('kr');
   if(!t||!t.value.trim()){toast('اكتب اسم الواجب');return;}
-  fetch('/api/c/items',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({kind:'hw',title:t.value.trim(),subj:su.value,who:name,date:d.value||'',rem:r.value||'',done:false})})
-   .then(function(x){return x.json();}).then(function(){OPEN='';toast('اتحفظ الواجب');render();}).catch(function(){toast('مش اتحفظ');});
+  var it={id:'d'+Date.now(),kind:'hw',who:name,title:t.value.trim(),subj:su.value,date:d.value||'',rem:r.value||''};
+  KV.kidDraft=(KV.kidDraft||[]).concat([it]);
+  kvSet('kidDraft',KV.kidDraft).then(function(){OPEN='';toast('اتحفظ كمسودة — اعمل معاينة وانشر');render();}).catch(function(){toast('مش اتحفظ');});
 }
 function addWish(name,title,pic){
-  fetch('/api/c/items',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({kind:'wish',title:title,pic:pic,who:name})})
-   .then(function(x){return x.json();}).then(function(){toast('اتضافت الأمنية');render();}).catch(function(){toast('مش اتحفظت');});
+  var it={id:'d'+Date.now(),kind:'wish',who:name,title:title,pic:pic};
+  KV.kidDraft=(KV.kidDraft||[]).concat([it]);
+  kvSet('kidDraft',KV.kidDraft).then(function(){OPEN='';toast('اتحفظت كمسودة — اعمل معاينة وانشر');render();}).catch(function(){toast('مش اتحفظت');});
+}
+function publishKid(name){
+  var dr=(KV.kidDraft||[]).filter(function(d){return d.who===name;});
+  if(!dr.length){toast('مفيش مسودة');return;}
+  Promise.all(dr.map(function(d){return fetch('/api/c/items',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({kind:d.kind,title:d.title,subj:d.subj||'',pic:d.pic||'',who:d.who,date:d.date||'',rem:d.rem||'',done:false})}).then(function(r){return r.ok;});}))
+   .then(function(){KV.kidDraft=(KV.kidDraft||[]).filter(function(d){return d.who!==name;});return kvSet('kidDraft',KV.kidDraft);})
+   .then(function(){toast('اتنشرت لـ'+name);render();}).catch(function(){toast('مش اتنشرت');});
+}
+function clearDraft(name){
+  KV.kidDraft=(KV.kidDraft||[]).filter(function(d){return d.who!==name;});
+  kvSet('kidDraft',KV.kidDraft).then(function(){render();toast('اتمسحت المسودة');});
 }
 function pledge(w){KV.charter=KV.charter||{};KV.charter[w]=today();kvSet('charter',KV.charter).then(function(){render();toast('اتحفظ');});}
 function setWho(w){WHO=w;render();}
@@ -160,13 +175,13 @@ function toggleRem(){var r=KV.reviewReminder||{on:false,h:'21:30'};r.on=!r.on;KV
 function setR7(i,v){KV.reset7=KV.reset7||[];KV.reset7[i]=v;kvSet('reset7',KV.reset7).then(function(){render();});}
 function setRw(i,f,v){KV.kidRewards=KV.kidRewards||[[3,'قصة أو لعبة مع بابا'],[5,'نشاط خاص مع ماما أو بابا'],[10,'خروجة أو نشاط تختاره']];KV.kidRewards[i][f]=f===0?(+v||0):v;}
 function saveRw(){kvSet('kidRewards',KV.kidRewards).then(function(){toast('اتحفظت المكافآت');});}
-if(DEMO){KV={charter:{zakareya:today()},reset7:[true,true,true,false,false,false,false],kidRewards:null,kidStars:{'تيا':{},'ياسين':{}},review:{d:today(),zakareya:['اتكلمت بسرعة قبل ما أسمعه','كنت ممكن أستنى شوية وأسمع الأول','قعدت مع ياسين نلعب شوية لوحدنا']},reviewReminder:{on:true,h:'21:30'}};
+if(DEMO){KV={charter:{zakareya:today()},reset7:[true,true,true,false,false,false,false],kidRewards:null,kidStars:{'تيا':{},'ياسين':{}},kidDraft:[],review:{d:today(),zakareya:['اتكلمت بسرعة قبل ما أسمعه','كنت ممكن أستنى شوية وأسمع الأول','قعدت مع ياسين نلعب شوية لوحدنا']},reviewReminder:{on:true,h:'21:30'}};
  var b=document.createElement('div');b.textContent='نسخة تجريبية';b.style.cssText='position:fixed;top:8px;left:8px;background:#111;color:#fff;font-size:13px;font-weight:800;padding:5px 10px;border-radius:10px;opacity:.75;z-index:100';document.body.appendChild(b);render();}
 else fetch('/api/state',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
   if(!j||!j.me||['zakareya','touka'].indexOf(j.me.id)<0){document.getElementById('wrap').innerHTML='<div class="card"><h2>الصفحة دي للوالدين</h2><p class="lead">سجّل دخول زكريا أو تقى الأول.</p></div>';return;}
   S=j;WHO=j.me.id==='touka'?'touka':'zakareya';
-  return Promise.all(['charter','reset7','kidRewards','review','reviewReminder','kidStars'].map(kvGet)).then(function(a){
-    KV={charter:a[0]||{},reset7:a[1]||[],kidRewards:a[2]||null,review:a[3]||null,reviewReminder:a[4]||null,kidStars:a[5]||{}};
+  return Promise.all(['charter','reset7','kidRewards','review','reviewReminder','kidStars','kidDraft'].map(kvGet)).then(function(a){
+    KV={charter:a[0]||{},reset7:a[1]||[],kidRewards:a[2]||null,review:a[3]||null,reviewReminder:a[4]||null,kidStars:a[5]||{},kidDraft:a[6]||[]};
     render();
   });
 }).catch(function(){});
