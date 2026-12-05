@@ -82,6 +82,7 @@ var KIDS={
 };
 var WISHES=[['🧸','لعبة'],['🍭','حلويات'],['🎡','رحلة'],['📚','كتاب'],['🚲','دراجة'],['🍦','آيس كريم'],['🎨','ألوان'],['⚽','كورة'],['🎵','أغاني']];
 var S=null,K=null,SCREEN='home',BUSY=false,LK='ar',VOICES=[];var DEMO=null;
+var PREVIEW=/[?&]preview/.test(location.search);
 if(/[?&]demo/.test(location.search)){DEMO={items:[
  {id:'d1',kind:'hw',who:'تيا',title:'واجب العربي',subj:'عربي',done:false},
  {id:'d2',kind:'hw',who:'تيا',title:'رسمة عن البحر',subj:'فنون',done:false},
@@ -133,15 +134,19 @@ function dayStars(n,d){var a=board(n)[dkey(d)]||[];return a.length;}
 function weekTotal(n){return weekDays().reduce(function(s,d){return s+dayStars(n,d);},0);}
 function hasBeh(n,d,id){var a=board(n)[dkey(d)]||[];return a.indexOf(id)>=0;}
 function rewards(){return KREW&&KREW.length?KREW:[[3,'قصة أو لعبة مع بابا'],[5,'نشاط خاص مع ماما أو بابا'],[10,'خروجة أو نشاط تختاره']];}
-function saveStars(){fetch('/api/kv',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({k:'kidStars',v:KSTARS})}).catch(function(){});}
+function saveStars(){if(PREVIEW)return;fetch('/api/kv',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({k:'kidStars',v:KSTARS})}).catch(function(){});}
 function seedDemo(){var t=new Date();function dk(o){var x=new Date(t.getTime());x.setDate(t.getDate()-o);return dkey(x);}
  KSTARS={'تيا':{},'ياسين':{}};
  KSTARS['تيا'][dk(0)]=['👂','🧸'];KSTARS['تيا'][dk(1)]=['👂','🗣️','🤝'];KSTARS['تيا'][dk(2)]=['⏳'];KSTARS['تيا'][dk(3)]=['👂'];
  KSTARS['ياسين'][dk(0)]=['👂'];KSTARS['ياسين'][dk(1)]=['🧸','🤝'];KSTARS['ياسين'][dk(2)]=['👂','⏳'];KSTARS['ياسين'][dk(3)]=['👂','🗣️'];KSTARS['ياسين'][dk(4)]=['⏳'];KSTARS['ياسين'][dk(5)]=['🤝'];KSTARS['ياسين'][dk(6)]=['👂'];}
-function loadKv(){if(DEMO){seedDemo();return Promise.resolve();}return Promise.all([
-  fetch('/api/kv?k=kidStars',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),
-  fetch('/api/kv?k=kidRewards',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;})
-]).then(function(a){if(a[0]&&a[0].v)KSTARS=a[0].v;if(a[1]&&a[1].v)KREW=a[1].v;});}
+function loadKv(){if(DEMO){seedDemo();return Promise.resolve();}
+ KSTARS=KSTARS||{};
+ var keys=['kidStars','kidRewards'];if(PREVIEW)keys.push('kidDraft');
+ return Promise.all(keys.map(function(k){return fetch('/api/kv?k='+k,{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});})).then(function(a){
+  if(a[0]&&a[0].v)KSTARS=a[0].v;
+  if(a[1]&&a[1].v)KREW=a[1].v;
+  if(PREVIEW&&a[2]&&a[2].v&&S&&S.items){a[2].v.forEach(function(d){var has=S.items.some(function(x){return x.id===d.id;});if(!has)S.items.push({id:d.id,kind:d.kind,who:d.who,title:d.title,subj:d.subj,pic:d.pic,date:d.date,rem:d.rem,done:false,draft:true});});}
+ });}
 function toggleBeh(id,ev){
   if(!K)return;
   var d=weekDays()[KDAY==null?dayIdx(new Date()):KDAY];
@@ -222,6 +227,7 @@ function done(id,ev){
   var x=ev&&ev.clientX?ev.clientX:window.innerWidth/2,y=ev&&ev.clientY?ev.clientY:window.innerHeight/2;
   burst(x,y,'⭐');beep([660,880,1046]);say(kid().praise);
   if(DEMO){var it=(S.items||[]).filter(function(i){return i.id===id;})[0];if(it)it.done=true;BUSY=false;SCREEN='hw';render();return;}
+  if(PREVIEW){BUSY=false;SCREEN='hw';render();return;}
   fetch('/api/c/items/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({done:true,doneBy:kid().name,doneAt:Date.now()})})
     .then(function(){return load();}).then(function(){BUSY=false;SCREEN='hw';render();}).catch(function(){BUSY=false;});
 }
@@ -229,12 +235,13 @@ function wish(title,pic,ev){
   if(BUSY)return;BUSY=true;
   var x=ev&&ev.clientX?ev.clientX:window.innerWidth/2,y=ev&&ev.clientY?ev.clientY:window.innerHeight/2;
   burst(x,y,'✨');beep([700,930]);
-  if(DEMO){S.items.push({id:'w'+Date.now(),kind:'wish',who:kid().name,title:title,pic:pic,done:false});BUSY=false;SCREEN='wish';render();return;}
+  if(DEMO||PREVIEW){S.items.push({id:'w'+Date.now(),kind:'wish',who:kid().name,title:title,pic:pic,done:false});BUSY=false;SCREEN='wish';render();return;}
   fetch('/api/c/items',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({kind:'wish',title:title,pic:pic,who:kid().name})})
     .then(function(){return load();}).then(function(){BUSY=false;SCREEN='wish';render();}).catch(function(){BUSY=false;});
 }
 var QK=(location.search.match(/[?&]k=(tia|yasin)/)||[])[1];if(QK)K=QK;
 var QS=(location.search.match(/[?&]s=(hw|stars|wish|home)/)||[])[1];if(QS)SCREEN=QS;
+if(PREVIEW){var pb=document.createElement('div');pb.textContent='معاينة — التغييرات مش بتتحفظ';pb.style.cssText='position:fixed;bottom:8px;left:50%;transform:translateX(-50%);background:#111;color:#fff;font-size:12px;font-weight:800;padding:5px 12px;border-radius:12px;opacity:.8;z-index:100';document.body.appendChild(pb);}
 load().then(function(j){if(!j){render();return;}return loadKv().then(function(){render();});}).catch(function(){render();});
 </script>
 <button class="exit" onclick="location.href='/test.html'" title="بابا وماما">⌂</button>
