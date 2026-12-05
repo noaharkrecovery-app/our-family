@@ -104,7 +104,7 @@ function render(){
    '<div class="card"><h2>📅 خطة ٧ أيام</h2><p class="lead">مش مطلوب تبدأوا كل حاجة مرة واحدة. خطوة كل يوم.</p>'+
      RESET.map(function(t,i){return '<label class="task"><input type="checkbox" '+(r7[i]?'checked':'')+' onchange="setR7('+i+',this.checked)"><span>'+t+'</span></label>';}).join('')+
      '<div class="small">التقدم: '+done+'/7</div><div class="bar"><i style="width:'+Math.round(done/7*100)+'%"></i></div></div>'+
-   '<div class="card"><h2>⭐ مكافآت النجوم</h2><p class="lead">بتظهر في لوحة نجوم كل طفل. عدّلها زي ما تحب.</p>'+
+   '<div class="card" id="rwcard"><h2>⭐ مكافآت النجوم</h2><p class="lead">بتظهر في لوحة نجوم كل طفل. عدّلها زي ما تحب.</p>'+
      rw.map(function(r,i){return '<div class="rw"><input type="number" value="'+r[0]+'" onchange="setRw('+i+',0,this.value)"><input type="text" value="'+esc(r[1])+'" onchange="setRw('+i+',1,this.value)"></div>';}).join('')+
      '<button class="btn o" onclick="saveRw()">حفظ المكافآت</button></div>'+
    '<div class="card"><h2>🫂 إمتى نطلب مساعدة مختصة؟</h2><div class="note">لو الغضب بيتكرر، أو حسّيت إنك بتفقد السيطرة وبتأذي الطفل، أو الطفل نفسه بيخاف أو بيتغير سلوكه بشكل واضح — ساعتها أخصائي نفسي للأطفال أو متخصص في الإرشاد الأسري مش رفاهية، ده جزء من المسؤولية. السؤال ده مش علامة ضعف.</div></div>';
@@ -182,6 +182,7 @@ if(DEMO){KV={charter:{zakareya:today()},reset7:[true,true,true,false,false,false
 else fetch('/api/state',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
   if(!j||!j.me||['zakareya','touka'].indexOf(j.me.id)<0){document.getElementById('wrap').innerHTML='<div class="card"><h2>الصفحة دي للوالدين</h2><p class="lead">سجّل دخول زكريا أو تقى الأول.</p></div>';return;}
   S=j;WHO=j.me.id==='touka'?'touka':'zakareya';
+  kvGet('appOpts').then(function(o){var on=!!(o&&o.v&&o.v.rewardShop);var el=document.getElementById('rwcard');if(el&&!on)el.style.display='none';});
   return Promise.all(['charter','reset7','kidRewards','review','reviewReminder','kidStars','kidDraft'].map(kvGet)).then(function(a){
     KV={charter:a[0]||{},reset7:a[1]||[],kidRewards:a[2]||null,review:a[3]||null,reviewReminder:a[4]||null,kidStars:a[5]||{},kidDraft:a[6]||[]};
     render();
