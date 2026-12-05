@@ -26,7 +26,9 @@ h1{font-size:22px;margin:6px 0 12px}
 h2{font-size:17px;margin:0 0 10px}
 .row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border:0}
-.row .t{flex:1;font-weight:800}
+.row .t{flex:1;min-width:0;font-weight:800;background:transparent}
+.row .tag{flex:0 0 auto}
+.row .amt{white-space:nowrap;flex:0 0 auto}
 .row .s{font-size:13px;color:var(--mut);font-weight:700}
 .amt{font-weight:900}
 .neg{color:#d0392f}
@@ -100,7 +102,8 @@ var DEMO=/[?&]demo/.test(location.search);
 var D={entries:[]},KIND='expense',W='zakaria',T='touka',loaded=false;
 
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
-function egp(n){var s=(Math.round(n*100)/100).toString();return s.replace(/\B(?=(\d{3})+(?!\d))/g,',')+' ج';}
+function ar(s){var d='٠١٢٣٤٥٦٧٨٩';return String(s).replace(/[0-9]/g,function(x){return d[+x];});}
+function egp(n){var s=(Math.round(Math.abs(n)*100)/100).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'٬');return ar(s)+' ج';}
 function toast(m){var t=document.getElementById('ts');t.textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on');},1800);}
 
 function kvGet(k){return fetch('/api/kv?k='+k,{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}
@@ -119,7 +122,7 @@ function render(){
   document.getElementById('bt').textContent=egp(bt);
   var L=D.entries.slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');}).slice(0,40);
   document.getElementById('list').innerHTML=L.length?L.map(function(e){
-    var sign=e.kind==='income'?'+':(e.kind==='expense'?'-':'⇄');
+    var sign=e.kind==='income'?'+ ':(e.kind==='expense'?'− ':'⇄ ');
     var cls=e.kind==='income'?'pos':(e.kind==='expense'?'neg':'');
     var who=e.kind==='transfer'?(WNAME[e.wallet]+' ← '+WNAME[e.to]):WNAME[e.wallet];
     var tagcls=e.wallet==='touka'?'tag t':'tag';
