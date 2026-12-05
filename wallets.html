@@ -68,6 +68,7 @@ h2{font-size:17px;margin:0 0 10px}
   <button onclick="open1('transfer')">⇄ تحويل</button>
 </div>
 
+<div class="card" id="reccard" style="display:none"><h2>🔄 دخل شهري متكرر</h2><div id="recs"></div></div>
 <div class="card"><h2>آخر الحركات</h2><div id="list"><div class="s">بيحمّل…</div></div></div>
 
 <div class="sheet" id="sh"><div class="in">
@@ -115,11 +116,14 @@ function bal(w){var b=0;D.entries.forEach(function(e){
   else if(e.kind==='transfer'){if(e.wallet===w)b-=e.amount;if(e.to===w)b+=e.amount;}
 });return b;}
 
+function setDay(id,v){var d=parseInt(v,10)||1;d=Math.max(1,Math.min(31,d));D.entries.forEach(function(e){if(e.id===id){e.day=d;var dt=new Date();e.date=dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2)+'-'+('0'+d).slice(-2);}});kvSet('wallets',D).then(function(){render();toast('اتغير اليوم لـ'+ar(d));});}
+function renderRec(){var r=D.entries.filter(function(e){return e.recur==='monthly';});var c=document.getElementById('reccard');c.style.display=r.length?'block':'none';document.getElementById('recs').innerHTML=r.map(function(e){return '<div class="row"><span class="tag '+(e.wallet==='touka'?'t':'')+'">'+WNAME[e.wallet]+'</span><div class="t">'+e.note+'<div class="s">كل شهر · يوم <input type="number" min="1" max="31" value="'+(e.day||1)+'" style="width:64px;border:1px solid var(--line);border-radius:8px;padding:2px 6px;font-family:inherit" onchange="setDay(\''+e.id+'\',this.value)"></div></div><div class="amt pos">+ '+egp(e.amount)+'</div></div>';}).join('');}
 function render(){
   var bz=bal('zakaria'),bt=bal('touka');
   document.getElementById('tot').textContent=egp(bz+bt);
   document.getElementById('bz').textContent=egp(bz);
   document.getElementById('bt').textContent=egp(bt);
+  renderRec();
   var L=D.entries.slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');}).slice(0,40);
   document.getElementById('list').innerHTML=L.length?L.map(function(e){
     var sign=e.kind==='income'?'+ ':(e.kind==='expense'?'− ':'⇄ ');
@@ -180,6 +184,7 @@ if(DEMO){
     {id:'b16',kind:'expense',wallet:'touka',amount:650,cat:'هدوم',date:'2026-12-05',note:'بوكسرات وشرابات'},
     {id:'b17',kind:'expense',wallet:'touka',amount:200,cat:'أكل برا',date:'2026-12-05',note:'جاد'},
     {id:'b18',kind:'expense',wallet:'touka',amount:435,cat:'سوبر ماركت',date:'2026-12-05',note:'جبنات من المنوفي'},
+    {id:'b97',kind:'income',wallet:'touka',amount:10000,cat:'دخل',date:'2026-12-01',note:'تحويل بابا الشهري',recur:'monthly',day:1},
     {id:'b99',kind:'transfer',wallet:'touka',to:'zakaria',amount:1000,cat:'تحويل',date:'2026-12-01',note:'تحويل من محفظة تقى لزكريا'}
   ]};
   render();
