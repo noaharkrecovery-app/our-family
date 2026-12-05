@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>المحافظ — عيلتنا</title>
+<style>
+:root{--bg:#f3f8fd;--card:#fff;--ink:#1f2733;--mut:#7d8794;--line:#e6eef7;--zak:#2f8fe0;--tou:#ff5fa2;--ok:#28c07a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"SF Arabic","Segoe UI",system-ui,-apple-system,sans-serif;padding:14px 14px 90px}
+h1{font-size:22px;margin:6px 0 12px}
+.card{background:var(--card);border-radius:22px;padding:16px;box-shadow:0 8px 24px rgba(31,39,51,.07);margin-bottom:14px}
+.total{text-align:center}
+.total .n{font-size:40px;font-weight:900;letter-spacing:-1px}
+.total .l{color:var(--mut);font-weight:800;font-size:14px}
+.wallets{display:flex;gap:12px}
+.w{flex:1;border-radius:20px;padding:14px;background:#fff;box-shadow:0 8px 24px rgba(31,39,51,.07)}
+.w .who{font-weight:900;font-size:16px;display:flex;align-items:center;gap:6px}
+.w .bal{font-size:24px;font-weight:900;margin-top:6px}
+.w.z{border-top:5px solid var(--zak)}
+.w.t{border-top:5px solid var(--tou)}
+.acts{display:flex;gap:10px;margin:12px 0}
+.acts button{flex:1;border:0;border-radius:18px;padding:14px 8px;font-size:16px;font-weight:900;font-family:inherit;background:#eaf4ff;color:#1a5f9e;cursor:pointer}
+.acts button.p{background:#ffe9f3;color:#b03472}
+.acts button.g{background:#e8f8ee;color:#1d7a4e}
+h2{font-size:17px;margin:0 0 10px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row .t{flex:1;min-width:0;font-weight:800;background:transparent}
+.row .tag{flex:0 0 auto}
+.row .amt{white-space:nowrap;flex:0 0 auto}
+.row .s{font-size:13px;color:var(--mut);font-weight:700}
+.amt{font-weight:900}
+.neg{color:#d0392f}
+.pos{color:#1d7a4e}
+.tag{font-size:12px;font-weight:900;padding:3px 8px;border-radius:10px;background:#eef4ff;color:#2f6fae}
+.tag.t{background:#ffe9f3;color:#b03472}
+.sheet{position:fixed;inset:0;background:rgba(20,28,40,.45);display:none;align-items:flex-end;z-index:50}
+.sheet.on{display:flex}
+.sheet .in{background:#fff;width:100%;border-radius:24px 24px 0 0;padding:18px;max-height:92vh;overflow:auto}
+.sheet label{display:block;font-size:13px;font-weight:800;color:var(--mut);margin:10px 0 4px}
+.sheet input,.sheet select,.sheet textarea{width:100%;border:1px solid var(--line);border-radius:14px;padding:12px;font-family:inherit;font-size:16px;background:#fbfdff}
+.pick{display:flex;gap:8px;margin-top:6px}
+.pick button{flex:1;border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px;font-weight:900;font-family:inherit;font-size:15px;cursor:pointer}
+.pick button.on{border-color:var(--zak);background:#eaf4ff}
+.pick button.on.t{border-color:var(--tou);background:#ffe9f3}
+.save{width:100%;border:0;border-radius:18px;padding:16px;font-size:18px;font-weight:900;font-family:inherit;background:var(--ok);color:#fff;margin-top:16px;cursor:pointer}
+.cancel{width:100%;border:0;background:transparent;color:var(--mut);font-weight:800;font-family:inherit;padding:12px;cursor:pointer}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1f2733;color:#fff;padding:12px 20px;border-radius:16px;font-weight:800;opacity:0;transition:.25s;z-index:80}
+.toast.on{opacity:1}
+.badge{position:fixed;top:8px;left:8px;background:#111;color:#fff;font-size:13px;font-weight:800;padding:5px 10px;border-radius:10px;opacity:.75;z-index:100}
+</style>
+</head>
+<body>
+<div class="badge" id="demoBadge" style="display:none">نسخة تجريبية</div>
+<h1>المحافظ 💰</h1>
+
+<div class="card" id="impcard" style="display:none;border:2px dashed #9cc4e8"><h2>دفعة ديسمبر جاهزة</h2><div class="s" style="margin-bottom:10px">٢٢ حركة: دخل تقى ٨٬٠٠٠، دخل زكريا ٦٬٠٠٠، تحويل الحاج إبراهيم ١٠٬٠٠٠، تحويل ١٬٠٠٠ لتقى، و١٨ مصروف من محفظة تقى من ١/١٢ لـ٥/١٢.</div><button class="save" onclick="doImport()">استيراد الدفعة دلوقتي</button></div>
+<div class="card total"><div class="l">إجمالي الفلوس في المحفظتين</div><div class="n" id="tot">—</div></div>
+
+<div class="wallets">
+  <div class="w z"><div class="who">🧔 محفظة زكريا</div><div class="bal" id="bz">—</div></div>
+  <div class="w t"><div class="who">👩 محفظة تقى</div><div class="bal" id="bt">—</div></div>
+</div>
+
+<div class="card total" style="background:#eaf6ee;border:1px solid #bfe3c9"><div class="l">🏦 البنك — متحوّش، مش من المتاح</div><div class="n" id="bb">—</div><div class="s" style="margin-top:6px">الفلوس دي متحوشة مش بتتحسب في المتاح للصرف.</div><button class="save" style="width:auto;padding:10px 16px;margin-top:10px;background:#2f8f5b" onclick="bankIn()">حوّل للبنك</button></div>
+
+<div class="acts">
+  <button class="g" onclick="open1('income')">+ دخل</button>
+  <button class="p" onclick="open1('expense')">+ مصروف</button>
+  <button onclick="open1('transfer')">⇄ تحويل</button>
+</div>
+
+<div class="card" id="reccard" style="display:none"><h2>🔄 دخل شهري متكرر</h2><div id="recs"></div></div>
+<div class="card"><h2>ميزانية البنود — الشهر ده</h2><div id="buds"><div class="s">بيحمّل…</div></div></div>
+<div class="card"><h2>آخر الحركات</h2><div id="list"><div class="s">بيحمّل…</div></div></div>
+
+<div class="sheet" id="sh"><div class="in">
+  <h2 id="sht">إضافة</h2>
+  <label id="lb1">المبلغ (ج)</label>
+  <input id="amt" type="number" inputmode="decimal" placeholder="0">
+  <div id="catw"><label>البند</label><select id="cat"></select></div>
+  <div id="walw"><label id="wlb">المحفظة</label>
+    <div class="pick" id="wpick">
+      <button data-w="zakaria" onclick="pickW('zakaria')">🧔 زكريا</button>
+      <button data-w="touka" onclick="pickW('touka')">👩 تقى</button>
+    </div>
+  </div>
+  <div id="tow" style="display:none"><label>إلى محفظة</label>
+    <div class="pick" id="tpick">
+      <button data-w="zakaria" onclick="pickT('zakaria')">🧔 زكريا</button>
+      <button data-w="touka" onclick="pickT('touka')">👩 تقى</button>
+    </div>
+  </div>
+  <label>التاريخ</label><input id="dt" type="date">
+  <label>ملاحظة</label><input id="nt" placeholder="مثال: بقالة الأسبوع">
+  <button class="save" onclick="save1()">حفظ</button>
+  <button class="cancel" onclick="close1()">إلغاء</button>
+</div></div>
+
+<div class="toast" id="ts"></div>
+
+<script>
+var CATS=['سوبر ماركت','مؤونة وخزين البيت','هدايا ومناسبات','كهرباء','مياه','غاز','انترنت وموبايل','مواصلات وبنزين','مدرسة وحضانة','علاج ودكتور','أكل برا','هدوم','البيت وصيانة','جمعية','اشتراكات وأقساط','ترفيه','تحويش','أخرى'];
+var WNAME={zakaria:'زكريا',touka:'تقى',bank:'البنك'};
+var CAPS={};
+var DEMO=/[?&]demo/.test(location.search);
+if(DEMO){var _db=document.getElementById('demoBadge');if(_db)_db.style.display='';}
+var BATCH=[
+    {id:'b0',kind:'income',wallet:'touka',amount:8000,cat:'دخل',date:'2026-12-01',note:'راتب تقى — مدرسة'},
+    {id:'b98',kind:'income',wallet:'zakaria',amount:6000,cat:'دخل',date:'2026-12-03',note:'راتب زكريا — تسويق'},
+    {id:'b1',kind:'expense',wallet:'touka',amount:280,cat:'أكل برا',date:'2026-12-01',note:'J Smash'},
+    {id:'b2',kind:'expense',wallet:'touka',amount:150,cat:'سوبر ماركت',date:'2026-12-01',note:'سوبر ماركت'},
+    {id:'b3',kind:'expense',wallet:'touka',amount:150,cat:'سوبر ماركت',date:'2026-12-01',note:'سوبر ماركت'},
+    {id:'b4',kind:'expense',wallet:'touka',amount:400,cat:'مؤونة وخزين البيت',date:'2026-12-01',note:'خزين للبيت'},
+    {id:'b5',kind:'expense',wallet:'touka',amount:150,cat:'سوبر ماركت',date:'2026-12-02',note:'سوبر ماركت'},
+    {id:'b6',kind:'expense',wallet:'touka',amount:200,cat:'مواصلات وبنزين',date:'2026-12-02',note:'سواق للجمباز'},
+    {id:'b7',kind:'expense',wallet:'touka',amount:350,cat:'البيت وصيانة',date:'2026-12-02',note:'زينب نظافة البيت'},
+    {id:'b8',kind:'expense',wallet:'touka',amount:400,cat:'سوبر ماركت',date:'2026-12-03',note:'كارفور'},
+    {id:'b9',kind:'expense',wallet:'touka',amount:300,cat:'هدايا ومناسبات',date:'2026-12-03',note:'هدية بنت نور لعيد ميلادها'},
+    {id:'b10',kind:'expense',wallet:'touka',amount:400,cat:'البيت وصيانة',date:'2026-12-03',note:'مكوجي'},
+    {id:'b11',kind:'expense',wallet:'touka',amount:840,cat:'علاج ودكتور',date:'2026-12-03',note:'فيتامينات للاولاد'},
+    {id:'b12',kind:'expense',wallet:'touka',amount:540,cat:'انترنت وموبايل',date:'2026-12-04',note:'انترنت'},
+    {id:'b13',kind:'expense',wallet:'touka',amount:800,cat:'مؤونة وخزين البيت',date:'2026-12-04',note:'فتح الله'},
+    {id:'b14',kind:'expense',wallet:'touka',amount:380,cat:'أخرى',date:'2026-12-04',note:'deodorant'},
+    {id:'b15',kind:'expense',wallet:'touka',amount:100,cat:'مواصلات وبنزين',date:'2026-12-04',note:'مواصلات'},
+    {id:'b16',kind:'expense',wallet:'touka',amount:650,cat:'هدوم',date:'2026-12-05',note:'بوكسرات وشرابات'},
+    {id:'b17',kind:'expense',wallet:'touka',amount:200,cat:'أكل برا',date:'2026-12-05',note:'جاد'},
+    {id:'b18',kind:'expense',wallet:'touka',amount:435,cat:'سوبر ماركت',date:'2026-12-05',note:'جبنات من المنوفي'},
+    {id:'b97',kind:'income',wallet:'touka',amount:10000,cat:'دخل',date:'2026-12-01',note:'تحويل من الحاج إبراهيم',recur:'monthly',day:1},
+    {id:'b99',kind:'transfer',wallet:'touka',to:'zakaria',amount:1000,cat:'تحويل',date:'2026-12-01',note:'تحويل من محفظة تقى لزكريا'}
+];
+var D={entries:[]},KIND='expense',W='zakaria',T='touka',loaded=false;
+
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function ar(s){var d='٠١٢٣٤٥٦٧٨٩';return String(s).replace(/[0-9]/g,function(x){return d[+x];});}
+function egp(n){var s=(Math.round(Math.abs(n)*100)/100).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'٬');return ar(s)+' ج';}
+function toast(m){var t=document.getElementById('ts');t.textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on');},1800);}
+
+function kvGet(k){return fetch('/api/kv?k='+k,{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}
+function kvSet(k,v){if(DEMO){return Promise.resolve({ok:true});}return fetch('/api/kv',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({k:k,v:v})}).then(function(r){return r.json();}).then(function(j){if(!j||!j.ok)throw new Error((j&&j.error)||'err');return j;});}
+
+function bal(w){var b=0;D.entries.forEach(function(e){
+  if(e.kind==='income'&&e.wallet===w)b+=e.amount;
+  else if(e.kind==='expense'&&e.wallet===w)b-=e.amount;
+  else if(e.kind==='transfer'){if(e.wallet===w)b-=e.amount;if(e.to===w)b+=e.amount;}
+});return b;}
+
+function bankIn(){
+  var a=parseFloat(prompt('كام تحوّل للبنك؟','0'));
+  if(!a||a<=0){toast('اكتب مبلغ صحيح');return;}
+  var w=confirm('من محفظة زكريا؟ (اضغط إلغاء لو من محفظة تقى)')?'zakaria':'touka';
+  if(a>bal(w)){toast('المبلغ أكبر من المتاح في المحفظة');return;}
+  D.entries.push({id:'bk'+Date.now(),kind:'transfer',wallet:w,to:'bank',amount:a,cat:'تحويل',date:today(),note:'تحويش في البنك'});
+  kvSet('wallets',D).then(function(){render();toast('اتحوّل للبنك');}).catch(function(x){toast('مش اتحفظت: '+x.message);});
+}
+function renderBud(){
+  var m=today().slice(0,7),sp={};
+  D.entries.forEach(function(e){if(e.kind==='expense'&&String(e.date||'').slice(0,7)===m){sp[e.cat]=(sp[e.cat]||0)+e.amount;}});
+  var keys=Object.keys(CAPS).filter(function(k){return CAPS[k]>0;});
+  if(!keys.length){document.getElementById('buds').innerHTML='<div class="s">لسه مفيش ميزانية محددة لكل بند. حدّدها من التطبيق في «الميزانية» وهيظهر هنا المستخدم والباقي.</div>';return;}
+  document.getElementById('buds').innerHTML=keys.map(function(k){var c=CAPS[k],u=sp[k]||0,p=Math.min(100,Math.round(u/c*100)),left=Math.max(0,c-u);
+    var col=p>=100?'#e05b6d':(p>=80?'#e0a33b':'#3fb3a0');
+    return '<div class="row"><div class="t">'+k+'<div class="s">'+egp(u)+' من '+egp(c)+'</div><div style="height:7px;background:#eef2f7;border-radius:6px;margin-top:6px;overflow:hidden"><div style="height:7px;border-radius:6px;width:'+p+'%;background:'+col+'"></div></div></div><div class="amt">'+(left>0?'باقي '+egp(left):'خلص')+'</div></div>';}).join('');
+}
+function setDay(id,v){var d=parseInt(v,10)||1;d=Math.max(1,Math.min(31,d));D.entries.forEach(function(e){if(e.id===id){e.day=d;var dt=new Date();e.date=dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2)+'-'+('0'+d).slice(-2);}});kvSet('wallets',D).then(function(){render();toast('اتغير اليوم لـ'+ar(d));});}
+function renderRec(){var r=D.entries.filter(function(e){return e.recur==='monthly';});var c=document.getElementById('reccard');c.style.display=r.length?'block':'none';document.getElementById('recs').innerHTML=r.map(function(e){return '<div class="row"><span class="tag '+(e.wallet==='touka'?'t':'')+'">'+WNAME[e.wallet]+'</span><div class="t">'+e.note+'<div class="s">كل شهر · يوم <input type="number" min="1" max="31" value="'+(e.day||1)+'" style="width:64px;border:1px solid var(--line);border-radius:8px;padding:2px 6px;font-family:inherit" onchange="setDay(\''+e.id+'\',this.value)"></div></div><div class="amt pos">+ '+egp(e.amount)+'</div></div>';}).join('');}
+function render(){
+  var bz=bal('zakaria'),bt=bal('touka');
+  document.getElementById('tot').textContent=egp(bz+bt);
+  document.getElementById('bz').textContent=egp(bz);
+  document.getElementById('bt').textContent=egp(bt);
+  var _bb=document.getElementById('bb');if(_bb)_bb.textContent=egp(bal('bank'));
+  renderBud();
+  renderRec();
+  var L=D.entries.slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');}).slice(0,40);
+  document.getElementById('list').innerHTML=L.length?L.map(function(e){
+    var sign=e.kind==='income'?'+ ':(e.kind==='expense'?'− ':'⇄ ');
+    var cls=e.kind==='income'?'pos':(e.kind==='expense'?'neg':'');
+    var who=e.kind==='transfer'?(WNAME[e.wallet]+' ← '+WNAME[e.to]):WNAME[e.wallet];
+    var tagcls=e.wallet==='touka'?'tag t':'tag';
+    return '<div class="row"><span class="'+tagcls+'">'+who+'</span><div class="t">'+(e.kind==='transfer'?'تحويل':(e.cat||'—'))+
+      (e.note||e.date?'<div class="s">'+(e.note||'')+(e.date?' · '+ar(e.date.slice(8,10))+'/'+ar(e.date.slice(5,7)):'')+'</div>':'')+'</div><div class="amt '+cls+'">'+sign+egp(e.amount)+'</div></div>';
+  }).join(''):'<div class="s">مفيش حركات لسه. اضغط + مصروف أو + دخل.</div>';
+}
+
+function open1(k){KIND=k;var t={income:'إضافة دخل',expense:'إضافة مصروف',transfer:'تحويل بين المحفظتين'}[k];
+  document.getElementById('sht').textContent=t;
+  document.getElementById('catw').style.display=k==='expense'?'block':'none';
+  document.getElementById('walw').style.display=k==='transfer'?'none':'block';
+  document.getElementById('tow').style.display=k==='transfer'?'block':'none';
+  document.getElementById('wlb').textContent=k==='income'?'دخل لمحفظة':'المصروف من محفظة';
+  document.getElementById('amt').value='';document.getElementById('nt').value='';document.getElementById('dt').value=today();
+  pickW(W);pickT(T);
+  document.getElementById('sh').classList.add('on');
+}
+function close1(){document.getElementById('sh').classList.remove('on');}
+function pickW(w){W=w;[].forEach.call(document.querySelectorAll('#wpick button'),function(b){b.classList.toggle('on',b.getAttribute('data-w')===w);b.classList.toggle('t',b.getAttribute('data-w')==='touka');});}
+function pickT(w){T=w;[].forEach.call(document.querySelectorAll('#tpick button'),function(b){b.classList.toggle('on',b.getAttribute('data-w')===w);b.classList.toggle('t',b.getAttribute('data-w')==='touka');});}
+
+function doImport(){if(!confirm('استيراد ٢٢ حركة لشهر ديسمبر في المحافظ؟'))return;BATCH.forEach(function(e){D.entries.push(Object.assign({},e));});kvSet('wallets',D).then(function(){document.getElementById('impcard').style.display='none';render();toast('اتستوردت الدفعة');}).catch(function(x){toast('مش اتحفظت: '+x.message);});}
+function save1(){
+  var a=parseFloat(document.getElementById('amt').value);
+  if(!a||a<=0){toast('اكتب مبلغ صحيح');return;}
+  var e={id:'w'+Date.now(),kind:KIND,amount:a,date:document.getElementById('dt').value||today(),note:document.getElementById('nt').value.trim()};
+  if(KIND==='expense'){e.wallet=W;e.cat=document.getElementById('cat').value;}
+  else if(KIND==='income'){e.wallet=W;e.cat='دخل';}
+  else{e.wallet=W;e.to=T;e.cat='تحويل';if(W===T){toast('اختار محفظتين مختلفتين');return;}}
+  D.entries.push(e);
+  kvSet('wallets',D).then(function(){close1();render();toast('اتحفظت');}).catch(function(x){toast('مش اتحفظت: '+x.message);});
+}
+
+document.getElementById('cat').innerHTML=CATS.map(function(c){return '<option>'+c+'</option>';}).join('');
+
+if(DEMO){
+  D={entries:BATCH.slice()};
+  CAPS={'سوبر ماركت':2000,'مؤونة وخزين البيت':1500,'أكل برا':800,'مواصلات وبنزين':600,'هدوم':1000,'علاج ودكتور':900};
+  render();
+}else{
+  fetch('/api/state',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+    if(!j||!j.me){document.body.innerHTML='<div class="card"><h2>سجّل دخول الأول</h2><p>افتح التطبيق وسجّل دخول، وبعدين ارجع هنا.</p></div>';return;}
+    CAPS=j.caps||{};
+    return kvGet('wallets').then(function(v){if(v&&v.v&&v.v.entries)D=v.v;render();if(!D.entries.length){document.getElementById('impcard').style.display='block';}});
+  }).catch(function(){});
+}
+</script>
+</body>
+</html>
