@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#ffd9ec">
+<title>عالم الأطفال</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+body{background:#fff;overflow-x:hidden;user-select:none}
+#app{min-height:100vh;display:flex;flex-direction:column;transition:background .3s}
+.bar{display:flex;align-items:center;gap:14px;padding:18px 20px 6px}
+.who{font-size:34px;font-weight:900;letter-spacing:-.5px}
+.mascot{font-size:60px;line-height:1;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10px) rotate(4deg)}}
+.grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px 18px 26px;align-content:start}
+.tile{border:0;border-radius:34px;background:#fff;box-shadow:0 8px 0 rgba(0,0,0,.07),0 18px 34px rgba(0,0,0,.10);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:30vh;font-family:inherit;cursor:pointer;transition:transform .12s ease;padding:10px}
+.tile:active{transform:scale(.955)}
+.tile .big{font-size:74px;line-height:1}
+.tile .lbl{font-size:26px;font-weight:900;color:#2a2a33}
+.tile.wide{grid-column:1/-1;min-height:22vh;flex-direction:row;gap:24px}
+.tile .sub{font-size:20px;font-weight:800;color:#8b8b96}
+.row{display:flex;align-items:center;gap:16px;background:#fff;border-radius:30px;padding:14px 18px;margin:12px 18px;box-shadow:0 6px 0 rgba(0,0,0,.06),0 12px 24px rgba(0,0,0,.08)}
+.row .pic{font-size:52px;line-height:1}
+.row .tt{flex:1;font-size:26px;font-weight:900;color:#2a2a33}
+.row .tt small{display:block;font-size:17px;font-weight:700;color:#8b8b96;margin-top:4px}
+.tickbtn{border:0;width:86px;height:86px;border-radius:50%;font-size:40px;color:#fff;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.15);font-family:inherit}
+.tickbtn:active{transform:scale(.94)}
+.back{border:0;background:#fff;border-radius:26px;width:64px;height:64px;font-size:30px;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.08);font-family:inherit}
+.empty{text-align:center;font-size:30px;font-weight:900;color:#5b5b66;padding:40px 20px}
+.empty .e{display:block;font-size:96px;margin-bottom:12px;animation:bob 2s ease-in-out infinite}
+.h1{font-size:34px;font-weight:900;margin:6px 20px 2px;color:#2a2a33}
+.stars{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;font-size:64px;padding:20px}
+.count{text-align:center;font-size:44px;font-weight:900;color:#2a2a33}
+.picks{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;padding:16px 18px 30px}
+.pick{border:0;border-radius:30px;background:#fff;padding:18px 8px;font-family:inherit;cursor:pointer;box-shadow:0 8px 0 rgba(0,0,0,.07),0 14px 26px rgba(0,0,0,.09)}
+.pick:active{transform:scale(.95)}
+.pick .e{font-size:58px;display:block}
+.pick .n{font-size:20px;font-weight:900;color:#2a2a33;margin-top:6px}
+.exit{position:fixed;inset-inline-start:10px;bottom:10px;border:0;background:rgba(255,255,255,.75);border-radius:16px;width:44px;height:44px;font-size:20px;color:#9a9aa5;cursor:pointer}
+.burst{position:fixed;pointer-events:none;font-size:40px;animation:fly .9s ease-out forwards;z-index:99}
+@keyframes fly{0%{opacity:1;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.4)}}
+.note{text-align:center;color:#9a9aa5;font-size:16px;padding:0 24px 24px;line-height:1.6}
+@media(min-width:820px){.grid{grid-template-columns:1fr 1fr 1fr}.tile{min-height:34vh}.tile.wide{grid-column:1/-1;min-height:20vh}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var KIDS={
+  tia:{name:'تيا',emoji:'🦄',bg:'linear-gradient(165deg,#ffe1f0 0%,#fff6fb 55%,#e9fbfa 100%)',accent:'#ff5fa2',accent2:'#35c5c0',praise:'أحسنت يا تيا',hint:'يلا نلعب ونتعلم'},
+  yasin:{name:'ياسين',emoji:'🦁',bg:'linear-gradient(165deg,#d6ecff 0%,#f3f9ff 55%,#fff3dc 100%)',accent:'#2f8fe0',accent2:'#ffb020',praise:'برافو يا ياسين',hint:'يلا نلعب ونتعلم'}
+};
+var WISHES=[['🧸','لعبة'],['🍭','حلويات'],['🎡','رحلة'],['📚','كتاب'],['🚲','دراجة'],['🍦','آيس كريم'],['🎨','ألوان'],['⚽','كورة'],['🎵','أغاني']];
+var S=null,K=null,SCREEN='home',BUSY=false;var DEMO=null;
+if(/[?&]demo/.test(location.search)){DEMO={items:[
+ {id:'d1',kind:'hw',who:'تيا',title:'واجب العربي',subj:'عربي',done:false},
+ {id:'d2',kind:'hw',who:'تيا',title:'رسمة عن البحر',subj:'فنون',done:false},
+ {id:'d3',kind:'hw',who:'ياسين',title:'ألوان الحروف',subj:'حروف',done:false},
+ {id:'d4',kind:'hw',who:'تيا',title:'جمع الأرقام',subj:'حساب',done:true},
+ {id:'d5',kind:'hw',who:'ياسين',title:'أغنية الحروف',subj:'حروف',done:true},
+ {id:'w1',kind:'wish',who:'تيا',title:'لعبة',pic:'🧸',done:false},
+ {id:'w2',kind:'wish',who:'ياسين',title:'دراجة',pic:'🚲',done:true}
+],me:{id:'zakareya',name:'زكريا'}};}
+
+var A=document.getElementById('app');
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});}
+function say(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='ar-EG';u.rate=.95;u.pitch=1.25;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+var AC=null;
+function beep(seq){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();var t0=AC.currentTime;seq.forEach(function(f,i){var o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t0+i*0.11);g.gain.exponentialRampToValueAtTime(.25,t0+i*0.11+0.02);g.gain.exponentialRampToValueAtTime(.0001,t0+i*0.11+0.20);o.connect(g);g.connect(AC.destination);o.start(t0+i*0.11);o.stop(t0+i*0.11+0.22);});}catch(e){}}
+function burst(x,y,emoji){for(var i=0;i<10;i++){var d=document.createElement('div');d.className='burst';d.textContent=emoji;d.style.left=x+'px';d.style.top=y+'px';d.style.setProperty('--dx',(Math.random()*260-130)+'px');d.style.setProperty('--dy',(-Math.random()*240-40)+'px');document.body.appendChild(d);(function(el){setTimeout(function(){el.remove();},950);})(d);}}
+function load(){if(DEMO){S=DEMO;return Promise.resolve(DEMO);}return fetch('/api/state',{credentials:'same-origin'}).then(function(r){if(r.status===401)return null;return r.json();}).then(function(j){S=j;return j;});}
+function kid(){return KIDS[K];}
+function mine(kind){return (S.items||[]).filter(function(i){return i.kind===kind&&i.who===kid().name;});}
+function stars(){var d=mine('hw').filter(function(i){return i.done;}).length;var w=mine('wish').filter(function(i){return i.done;}).length;return d+w;}
+function paint(){document.body.style.background=K?kid().bg:'#f6f7fb';document.querySelector('meta[name=theme-color]').setAttribute('content',K?(K==='tia'?'#ffe1f0':'#d6ecff'):'#f6f7fb');}
+function render(){
+  paint();
+  if(!S){A.innerHTML='<div class="empty"><span class="e">🔒</span>افتح التطبيق وسجّل دخول الأول، وبعدين ارجع هنا.</div>';return;}
+  if(!K){
+    A.innerHTML='<div class="bar"><div class="mascot">🌈</div><div class="who">مين معانا؟</div></div><div class="grid">'+
+      Object.keys(KIDS).map(function(k){var x=KIDS[k];return '<button class="tile" onclick="pick(\''+k+'\')"><span class="big">'+x.emoji+'</span><span class="lbl">'+x.name+'</span></button>';}).join('')+
+      '</div>';
+    return;
+  }
+  if(SCREEN==='home'){
+    var hw=mine('hw').filter(function(i){return !i.done;});
+    var ws=mine('wish');
+    A.innerHTML='<div class="bar"><button class="back" onclick="pick(null)">↩</button><div class="mascot">'+kid().emoji+'</div><div class="who">'+kid().name+'<div class="sub" style="font-size:16px;font-weight:700;color:#8b8b96">'+kid().hint+'</div></div></div>'+
+      '<div class="grid">'+
+      '<button class="tile" onclick="go(\'hw\')" style="box-shadow:0 8px 0 '+kid().accent+'55,0 18px 34px rgba(0,0,0,.10)"><span class="big">📚</span><span class="lbl">واجباتي</span><span class="sub">'+hw.length+' مستنيين</span></button>'+
+      '<button class="tile" onclick="go(\'stars\')" style="box-shadow:0 8px 0 '+kid().accent2+'55,0 18px 34px rgba(0,0,0,.10)"><span class="big">⭐</span><span class="lbl">نجومي</span><span class="sub">'+stars()+' نجمة</span></button>'+
+      '<button class="tile wide" onclick="go(\'wish\')"><span class="big">🎁</span><span class="lbl">أمنياتي</span><span class="sub">'+ws.length+' أمنية</span></button>'+
+      '</div>';
+    return;
+  }
+  if(SCREEN==='hw'){
+    var list=mine('hw').filter(function(i){return !i.done;});
+    A.innerHTML='<div class="bar"><button class="back" onclick="go(\'home\')">↩</button><div class="who">واجباتي</div></div>'+
+      (list.length?list.map(function(i){
+        return '<div class="row"><span class="pic">📖</span><div class="tt">'+esc(i.title||'واجب')+(i.subj?'<small>'+esc(i.subj)+'</small>':'')+'</div><button class="tickbtn" style="background:'+kid().accent+'" onclick="done(\''+i.id+'\',event)">✓</button></div>';
+      }).join(''):'<div class="empty"><span class="e">🎉</span>خلصت كل حاجة!<div class="note">مفيش واجبات مستنية دلوقتي.</div></div>');
+    return;
+  }
+  if(SCREEN==='stars'){
+    var n=stars(),st='';
+    for(var i=0;i<Math.min(n,12);i++)st+='⭐';
+    A.innerHTML='<div class="bar"><button class="back" onclick="go(\'home\')">↩</button><div class="who">نجومي</div></div>'+
+      '<div class="count">'+n+' نجمة</div><div class="stars">'+(st||'✨')+'</div>'+
+      '<div class="note">كل واجب تخلصه بيكسبك نجمة، وكل أمنية تتحقق بيكسبك نجمة كمان.</div>';
+    return;
+  }
+  if(SCREEN==='wish'){
+    var mineW=mine('wish');
+    A.innerHTML='<div class="bar"><button class="back" onclick="go(\'home\')">↩</button><div class="who">أمنياتي</div></div>'+
+      (mineW.length?'<div class="picks">'+mineW.map(function(w){return '<div class="pick" style="background:'+(w.done?'#eafaf0':'#fff')+'"><span class="e">'+(w.done?'🎉':(w.pic||'🎁'))+'</span><span class="n">'+esc(w.title)+'</span></div>';}).join('')+'</div>':'')+
+      '<div class="h1">عايز إيه؟</div><div class="picks">'+WISHES.map(function(w){return '<button class="pick" onclick="wish(\''+w[1]+'\',\''+w[0]+'\',event)"><span class="e">'+w[0]+'</span><span class="n">'+w[1]+'</span></button>';}).join('')+'</div>'+
+      '<div class="note">اضغط على الصورة اللي تعجبك، وبابا وماما هيشوفوها في التطبيق.</div>';
+    return;
+  }
+}
+function pick(k){K=k;SCREEN='home';beep([520,660]);render();}
+function go(s){SCREEN=s;beep([600]);render();}
+function done(id,ev){
+  if(BUSY)return;BUSY=true;
+  var x=ev&&ev.clientX?ev.clientX:window.innerWidth/2,y=ev&&ev.clientY?ev.clientY:window.innerHeight/2;
+  burst(x,y,'⭐');beep([660,880,1046]);say(kid().praise);
+  if(DEMO){var it=(S.items||[]).filter(function(i){return i.id===id;})[0];if(it)it.done=true;BUSY=false;SCREEN='hw';render();return;}
+  fetch('/api/c/items/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({done:true,doneBy:kid().name,doneAt:Date.now()})})
+    .then(function(){return load();}).then(function(){BUSY=false;SCREEN='hw';render();}).catch(function(){BUSY=false;});
+}
+function wish(title,pic,ev){
+  if(BUSY)return;BUSY=true;
+  var x=ev&&ev.clientX?ev.clientX:window.innerWidth/2,y=ev&&ev.clientY?ev.clientY:window.innerHeight/2;
+  burst(x,y,'✨');beep([700,930]);
+  if(DEMO){S.items.push({id:'w'+Date.now(),kind:'wish',who:kid().name,title:title,pic:pic,done:false});BUSY=false;SCREEN='wish';say('هنحاول نحققها');render();return;}
+  fetch('/api/c/items',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({kind:'wish',title:title,pic:pic,who:kid().name})})
+    .then(function(){return load();}).then(function(){BUSY=false;SCREEN='wish';say('هنحاول نحققها');render();}).catch(function(){BUSY=false;});
+}
+load().then(function(j){if(!j){render();return;}render();}).catch(function(){render();});
+</script>
+<button class="exit" onclick="location.href='/test.html'" title="بابا وماما">⌂</button>
+</body>
+</html>
