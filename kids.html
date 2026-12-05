@@ -304,6 +304,11 @@ function wish(title,pic,ev){
     .then(function(){return load();}).then(function(){BUSY=false;SCREEN='wish';render();}).catch(function(){BUSY=false;});
 }
 var QK=(location.search.match(/[?&]k=(tia|yasin)/)||[])[1];if(QK)K=QK;
+/* kid lock: ?k=tia&lock=1 remembers this child so the tablet always opens his screen; ?unlock=1 clears it */
+var LOCK=null;try{LOCK=localStorage.getItem('kidlock');}catch(e){}
+if(/[?&]unlock/.test(location.search)){try{localStorage.removeItem('kidlock');}catch(e){}LOCK=null;}
+else if(/[?&]lock=1/.test(location.search)&&QK){try{localStorage.setItem('kidlock',QK);}catch(e){}LOCK=QK;}
+else if(!QK&&LOCK){K=LOCK;}
 var QS=(location.search.match(/[?&]s=(hw|stars|wish|home)/)||[])[1];if(QS)SCREEN=QS;
 if(PREVIEW){var pb=document.createElement('div');pb.textContent='معاينة — التغييرات مش بتتحفظ';pb.style.cssText='position:fixed;bottom:8px;left:50%;transform:translateX(-50%);background:#111;color:#fff;font-size:12px;font-weight:800;padding:5px 12px;border-radius:12px;opacity:.8;z-index:100';document.body.appendChild(pb);}
 load().then(function(j){if(!j){render();return;}return loadKv().then(function(){render();});}).catch(function(){render();});
