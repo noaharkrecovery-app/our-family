@@ -52,7 +52,7 @@ h2{font-size:17px;margin:0 0 10px}
 </style>
 </head>
 <body>
-<div class="badge">نسخة تجريبية</div>
+<div class="badge" id="demoBadge" style="display:none">نسخة تجريبية</div>
 <h1>المحافظ 💰</h1>
 
 <div class="card" id="impcard" style="display:none;border:2px dashed #9cc4e8"><h2>دفعة ديسمبر جاهزة</h2><div class="s" style="margin-bottom:10px">٢٢ حركة: دخل تقى ٨٬٠٠٠، دخل زكريا ٦٬٠٠٠، تحويل الحاج إبراهيم ١٠٬٠٠٠، تحويل ١٬٠٠٠ لتقى، و١٨ مصروف من محفظة تقى من ١/١٢ لـ٥/١٢.</div><button class="save" onclick="doImport()">استيراد الدفعة دلوقتي</button></div>
@@ -101,6 +101,7 @@ h2{font-size:17px;margin:0 0 10px}
 var CATS=['سوبر ماركت','مؤونة وخزين البيت','هدايا ومناسبات','كهرباء','مياه','غاز','انترنت وموبايل','مواصلات وبنزين','مدرسة وحضانة','علاج ودكتور','أكل برا','هدوم','البيت وصيانة','جمعية','اشتراكات وأقساط','ترفيه','تحويش','أخرى'];
 var WNAME={zakaria:'زكريا',touka:'تقى'};
 var DEMO=/[?&]demo/.test(location.search);
+if(DEMO){var _db=document.getElementById('demoBadge');if(_db)_db.style.display='';}
 var BATCH=[
     {id:'b0',kind:'income',wallet:'touka',amount:8000,cat:'دخل',date:'2026-12-01',note:'راتب تقى — مدرسة'},
     {id:'b98',kind:'income',wallet:'zakaria',amount:6000,cat:'دخل',date:'2026-12-03',note:'راتب زكريا — تسويق'},
