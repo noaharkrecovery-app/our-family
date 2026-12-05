@@ -68,23 +68,43 @@ async function pushTick(){
   if(!WP)return{ok:false,reason:'no-web-push'};
   const k=await pushKeys();WP.setVapidDetails('mailto:family@our-family.app',k.pub,k.priv);
   const c=cairoNow(),subs=S.pushsubs||[];
-  if(!subs.length)return{ok:true,sent:0,due:0,subs:0};
-  const due=(S.items||[]).filter(i=>i.kind==='hw'&&!i.done&&i.rem&&i.date===c.d);
-  S.hwPush=S.hwPush||{};const todo=[];
-  for(const i of due){const rm=String(i.rem).split(':');const mins=(+rm[0]||0)*60+(+rm[1]||0);const diff=c.m-mins;if(diff<0||diff>360)continue;const key=i.id+'_'+c.d;if(S.hwPush[key])continue;todo.push({i,key});}
-  if(!todo.length)return{ok:true,sent:0,due:due.length,subs:subs.length};
+  S.hwPush=S.hwPush||{};
+  const out=[];
+  for(const i of (S.items||[])){
+    if(i.kind!=='hw'||i.done||!i.rem||i.date!==c.d)continue;
+    const rm=String(i.rem).split(':');const mins=(+rm[0]||0)*60+(+rm[1]||0);const diff=c.m-mins;
+    if(diff<0||diff>360)continue;
+    out.push({key:i.id+'_'+c.d,title:'تذكير واجب',body:[i.title,i.subj,i.who].filter(Boolean).join(' · '),tag:'hw_'+i.id});
+  }
+  const day=+c.d.slice(8,10);
+  for(const cm of (S.commitments||[])){
+    if(!+cm.day||+cm.day!==day)continue;
+    const key='cm_'+cm.id+'_'+c.d;if(S.hwPush[key])continue;
+    if(c.m<9*60)continue;
+    out.push({key:key,title:'التزام مستحق النهاردة',body:[cm.title,cm.amount?Math.round(cm.amount)+' ج':''].filter(Boolean).join(' · '),tag:'cm_'+cm.id});
+  }
+  for(const ev of (S.events||[])){
+    if(ev.date!==c.d)continue;
+    const key='ev_'+ev.id+'_'+c.d;if(S.hwPush[key])continue;
+    let diff;
+    if(ev.time){const p=String(ev.time).split(':');diff=((+p[0]||0)*60+(+p[1]||0))-c.m;}
+    else diff=c.m-(9*60);
+    if(diff<0||diff>360)continue;
+    out.push({key:key,title:'موعد النهاردة',body:[ev.title||ev.cat,ev.time,ev.who].filter(Boolean).join(' · '),tag:'ev_'+ev.id});
+  }
+  const todo=out.filter(function(o){return !S.hwPush[o.key];});
+  if(!todo.length||!subs.length){return{ok:true,sent:0,due:out.length,subs:subs.length};}
   let sent=0;const dead=[];
-  for(const it of todo){
-    const i=it.i;
-    const payload=JSON.stringify({title:'تذكير واجب',body:[i.title,i.subj,i.who].filter(Boolean).join(' · '),tag:'hw_'+i.id,url:'/'});
+  for(const o of todo){
+    const payload=JSON.stringify({title:o.title,body:o.body,tag:o.tag,url:'/'});
     let ok=false;
     for(const sb of subs){try{await WP.sendNotification({endpoint:sb.endpoint,keys:sb.keys},payload,{TTL:3600,urgency:'high'});sent++;ok=true;}catch(e){const sc=e.statusCode||0;if(sc===404||sc===410)dead.push(sb.endpoint);console.error('push',sc||e.message);}}
-    if(ok)S.hwPush[it.key]=Date.now();
+    if(ok)S.hwPush[o.key]=Date.now();
   }
   if(dead.length)S.pushsubs=subs.filter(x=>!dead.includes(x.endpoint));
-  const ks=Object.keys(S.hwPush);if(ks.length>200)for(const x of ks.sort().slice(0,ks.length-200))delete S.hwPush[x];
+  const ks=Object.keys(S.hwPush);if(ks.length>400)for(const x of ks.sort().slice(0,ks.length-400))delete S.hwPush[x];
   await save();
-  return{ok:true,sent,due:due.length,subs:(S.pushsubs||[]).length};
+  return{ok:true,sent:sent,due:out.length,subs:(S.pushsubs||[]).length};
 }
 function clean(o){const r={};for(const k of Object.keys(o||{})){if(['id','by','at'].includes(k))continue;const v=o[k];if(typeof v==='string')r[k]=v.slice(0,k==='photo'?400000:500);else if(typeof v==='number'||typeof v==='boolean')r[k]=v;}return r;}
 http.createServer(async(req,res)=>{
