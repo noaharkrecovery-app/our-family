@@ -1,11 +1,1 @@
-name: hw-push
-on:
-  schedule:
-    - cron: '*/10 3-20 * * *'
-  workflow_dispatch: {}
-jobs:
-  tick:
-    runs-on: ubuntu-latest
-    steps:
-      - name: ping reminder tick
-        run: curl -sS -m 90 "https://our-family-zamg.onrender.com/api/push/tick"
+
