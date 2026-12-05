@@ -116,7 +116,7 @@ if(/[?&]demo/.test(location.search)){DEMO={items:[
 var A=document.getElementById('app');
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});}
 var ACACHE={},CUR=null;
-function clipURL(n){var k=LK+'_'+n;try{if(window.KIDAUDIO&&KIDAUDIO[k])return KIDAUDIO[k];}catch(e){}return '/audio/'+k+'.mp3';}
+function clipURL(n){try{if(window.KIDAUDIO){if(KIDAUDIO[n])return KIDAUDIO[n];var k=LK+'_'+n;if(KIDAUDIO[k])return KIDAUDIO[k];}}catch(e){}return '/audio/'+n+'.mp3';}
 var ONE=null,UNLOCKED=false,LASTCLIP=null;
 var SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQAAAAA=';
 function unlockAudio(){try{ONE=ONE||new Audio();if(!ONE.src||ONE.src.indexOf('data:audio/wav')===0){ONE.src=SILENT;}var p=ONE.play();if(p&&p.then){p.then(function(){UNLOCKED=true;}).catch(function(){});}else{UNLOCKED=true;}}catch(e){}
