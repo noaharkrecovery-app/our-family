@@ -109,6 +109,8 @@ function render(){
      '<button class="btn o" onclick="saveRw()">حفظ المكافآت</button></div>'+
    '<div class="card"><h2>🫂 إمتى نطلب مساعدة مختصة؟</h2><div class="note">لو الغضب بيتكرر، أو حسّيت إنك بتفقد السيطرة وبتأذي الطفل، أو الطفل نفسه بيخاف أو بيتغير سلوكه بشكل واضح — ساعتها أخصائي نفسي للأطفال أو متخصص في الإرشاد الأسري مش رفاهية، ده جزء من المسؤولية. السؤال ده مش علامة ضعف.</div></div>';
 }
+var VOICED=['واجب العربي','رسمة عن البحر'];
+function hasVoice(t){return VOICED.indexOf((t||'').trim())>=0;}
 var KIDS2=[{id:'تيا',key:'tia',e:'🦄'},{id:'ياسين',key:'yasin',e:'🦁'}];
 var SUBS=['عربي','حساب','إنجليزي','علوم','دين','فنون','مهارات','حروف'];
 var WISH9=[['🧸','لعبة'],['🍭','حلويات'],['🎡','رحلة'],['📚','كتاب'],['🚲','دراجة'],['🍦','آيس كريم'],['🎨','ألوان'],['⚽','كرة'],['🎵','أغاني']];
@@ -124,7 +126,7 @@ function kidsCard(){
     h+='<div class="task" style="flex-wrap:wrap;gap:10px"><span style="font-size:26px">'+k.e+'</span><b style="font-size:17px">'+k.id+'</b><span class="small" style="margin-inline-start:auto">'+weekStars(k.id)+' نجمة الأسبوع ده</span></div>';
     h+='<div class="row2" style="margin:0 0 10px"><button class="chip" onclick="openForm(\''+k.id+'\')">+ واجب</button><button class="chip" onclick="openWish(\''+k.id+'\')">+ أمنية</button><a class="chip" href="/kids.html?k='+k.key+'&preview=1" target="_blank" style="text-decoration:none">👁 معاينة شاشة '+k.id+'</a></div>';
     var dr=(KV.kidDraft||[]).filter(function(d){return d.who===k.id;});
-    if(dr.length){h+='<div style="background:#eef7ff;border-radius:14px;padding:10px;margin-bottom:10px"><div class="small" style="font-weight:800;margin-bottom:6px">مسودة لسه مش ظاهرة عند '+k.id+' ('+dr.length+')</div>'+dr.map(function(d){return '<div class="task" style="margin:0 0 6px;padding:8px 10px"><span>'+(d.pic||'📌')+'</span><b>'+d.title+'</b><span class="small" style="margin-inline-start:auto">'+(d.kind==='hw'?'واجب':'أمنية')+'</span></div>';}).join('')+'<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn" onclick="publishKid(\''+k.id+'\')">انشر لـ'+k.id+'</button><button class="btn o" onclick="clearDraft(\''+k.id+'\')">امسح المسودة</button></div></div>';}
+    if(dr.length){h+='<div style="background:#eef7ff;border-radius:14px;padding:10px;margin-bottom:10px"><div class="small" style="font-weight:800;margin-bottom:6px">مسودة لسه مش ظاهرة عند '+k.id+' ('+dr.length+')</div>'+dr.map(function(d){return '<div class="task" style="margin:0 0 6px;padding:8px 10px"><span>'+(d.pic||'📌')+'</span><b>'+d.title+'</b><span class="small" style="margin-inline-start:auto">'+(d.kind==='hw'?'واجب':'أمنية')+'</span></div>';}).join('')+'<div class="small" style="margin:6px 0 0;color:#a06a00">🎙 أصوات ناقصة: '+dr.filter(function(d){return !hasVoice(d.title);}).map(function(d){return '«'+d.title+'»';}).join('، ')+'</div>'+'<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn" onclick="publishKid(\''+k.id+'\')">انشر لـ'+k.id+'</button><button class="btn o" onclick="clearDraft(\''+k.id+'\')">امسح المسودة</button></div></div>';}
     if(OPEN==='hw:'+k.id){
       h+='<div style="background:#fbf9f4;border-radius:14px;padding:12px;margin-bottom:10px">'+
         '<input id="kt" placeholder="الواجب" style="width:100%;border:1px solid #e6e1d6;border-radius:10px;padding:9px;font-family:inherit;margin-bottom:8px">'+
