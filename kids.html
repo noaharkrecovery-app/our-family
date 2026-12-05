@@ -74,7 +74,8 @@ function load(){if(DEMO){S=DEMO;return Promise.resolve(DEMO);}return fetch('/api
 function kid(){return KIDS[K];}
 function mine(kind){return (S.items||[]).filter(function(i){return i.kind===kind&&i.who===kid().name;});}
 function stars(){var d=mine('hw').filter(function(i){return i.done;}).length;var w=mine('wish').filter(function(i){return i.done;}).length;return d+w;}
-function paint(){document.body.style.background=K?kid().bg:'#f6f7fb';document.querySelector('meta[name=theme-color]').setAttribute('content',K?(K==='tia'?'#ffe1f0':'#d6ecff'):'#f6f7fb');}
+function badge(){if(!DEMO)return;if(document.getElementById('dbg'))return;var d=document.createElement('div');d.id='dbg';d.textContent='نسخة تجريبية';d.style.cssText='position:fixed;top:8px;left:8px;background:#111;color:#fff;font-size:13px;font-weight:800;padding:5px 10px;border-radius:10px;opacity:.75;z-index:100';document.body.appendChild(d);}
+function paint(){badge();document.body.style.background=K?kid().bg:'#f6f7fb';document.querySelector('meta[name=theme-color]').setAttribute('content',K?(K==='tia'?'#ffe1f0':'#d6ecff'):'#f6f7fb');}
 function render(){
   paint();
   if(!S){A.innerHTML='<div class="empty"><span class="e">🔒</span>افتح التطبيق وسجّل دخول الأول، وبعدين ارجع هنا.</div>';return;}
