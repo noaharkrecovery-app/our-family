@@ -127,7 +127,7 @@ function render(){
     var who=e.kind==='transfer'?(WNAME[e.wallet]+' ← '+WNAME[e.to]):WNAME[e.wallet];
     var tagcls=e.wallet==='touka'?'tag t':'tag';
     return '<div class="row"><span class="'+tagcls+'">'+who+'</span><div class="t">'+(e.kind==='transfer'?'تحويل':(e.cat||'—'))+
-      (e.note?'<div class="s">'+e.note+'</div>':'')+'</div><div class="amt '+cls+'">'+sign+egp(e.amount)+'</div></div>';
+      (e.note||e.date?'<div class="s">'+(e.note||'')+(e.date?' · '+ar(e.date.slice(8,10))+'/'+ar(e.date.slice(5,7)):'')+'</div>':'')+'</div><div class="amt '+cls+'">'+sign+egp(e.amount)+'</div></div>';
   }).join(''):'<div class="s">مفيش حركات لسه. اضغط + مصروف أو + دخل.</div>';
 }
 
@@ -160,27 +160,27 @@ document.getElementById('cat').innerHTML=CATS.map(function(c){return '<option>'+
 
 if(DEMO){
   D={entries:[
-    {id:'b0',kind:'income',wallet:'touka',amount:8000,cat:'دخل',date:'',note:'شغل المدرسة — ديسمبر'},
-    {id:'b98',kind:'income',wallet:'zakaria',amount:6000,cat:'دخل',date:'',note:'شغل ماركتنج — ديسمبر'},
-    {id:'b1',kind:'expense',wallet:'touka',amount:280,cat:'أكل برا',date:'',note:'J Smash'},
-    {id:'b2',kind:'expense',wallet:'touka',amount:150,cat:'سوبر ماركت',date:'',note:'سوبر ماركت'},
-    {id:'b3',kind:'expense',wallet:'touka',amount:150,cat:'سوبر ماركت',date:'',note:'سوبر ماركت'},
-    {id:'b4',kind:'expense',wallet:'touka',amount:400,cat:'مؤونة وخزين البيت',date:'',note:'خزين للبيت'},
-    {id:'b5',kind:'expense',wallet:'touka',amount:150,cat:'سوبر ماركت',date:'',note:'سوبر ماركت'},
-    {id:'b6',kind:'expense',wallet:'touka',amount:200,cat:'مواصلات وبنزين',date:'',note:'سواق للجمباز'},
-    {id:'b7',kind:'expense',wallet:'touka',amount:350,cat:'البيت وصيانة',date:'',note:'زينب نظافة البيت'},
-    {id:'b8',kind:'expense',wallet:'touka',amount:400,cat:'سوبر ماركت',date:'',note:'كارفور'},
-    {id:'b9',kind:'expense',wallet:'touka',amount:300,cat:'أخرى',date:'',note:'هدية بنت نور لعيد ميلادها'},
-    {id:'b10',kind:'expense',wallet:'touka',amount:400,cat:'البيت وصيانة',date:'',note:'مكوجي'},
-    {id:'b11',kind:'expense',wallet:'touka',amount:840,cat:'علاج ودكتور',date:'',note:'فيتامينات للاولاد'},
-    {id:'b12',kind:'expense',wallet:'touka',amount:540,cat:'انترنت وموبايل',date:'',note:'انترنت'},
-    {id:'b13',kind:'expense',wallet:'touka',amount:800,cat:'مؤونة وخزين البيت',date:'',note:'فتح الله'},
-    {id:'b14',kind:'expense',wallet:'touka',amount:380,cat:'أخرى',date:'',note:'deodorant'},
-    {id:'b15',kind:'expense',wallet:'touka',amount:100,cat:'مواصلات وبنزين',date:'',note:'مواصلات'},
-    {id:'b16',kind:'expense',wallet:'touka',amount:650,cat:'هدوم',date:'',note:'بوكسرات وشرابات'},
-    {id:'b17',kind:'expense',wallet:'touka',amount:200,cat:'أكل برا',date:'',note:'جاد'},
-    {id:'b18',kind:'expense',wallet:'touka',amount:435,cat:'سوبر ماركت',date:'',note:'جبنات من المنوفي'},
-    {id:'b99',kind:'transfer',wallet:'touka',to:'zakaria',amount:1000,cat:'تحويل',date:'',note:'تحويل من محفظة تقى لزكريا'}
+    {id:'b0',kind:'income',wallet:'touka',amount:8000,cat:'دخل',date:'2026-12-01',note:'شغل المدرسة — ديسمبر'},
+    {id:'b98',kind:'income',wallet:'zakaria',amount:6000,cat:'دخل',date:'2026-12-03',note:'شغل ماركتنج — ديسمبر'},
+    {id:'b1',kind:'expense',wallet:'touka',amount:280,cat:'أكل برا',date:'2026-12-01',note:'J Smash'},
+    {id:'b2',kind:'expense',wallet:'touka',amount:150,cat:'سوبر ماركت',date:'2026-12-01',note:'سوبر ماركت'},
+    {id:'b3',kind:'expense',wallet:'touka',amount:150,cat:'سوبر ماركت',date:'2026-12-01',note:'سوبر ماركت'},
+    {id:'b4',kind:'expense',wallet:'touka',amount:400,cat:'مؤونة وخزين البيت',date:'2026-12-01',note:'خزين للبيت'},
+    {id:'b5',kind:'expense',wallet:'touka',amount:150,cat:'سوبر ماركت',date:'2026-12-02',note:'سوبر ماركت'},
+    {id:'b6',kind:'expense',wallet:'touka',amount:200,cat:'مواصلات وبنزين',date:'2026-12-02',note:'سواق للجمباز'},
+    {id:'b7',kind:'expense',wallet:'touka',amount:350,cat:'البيت وصيانة',date:'2026-12-02',note:'زينب نظافة البيت'},
+    {id:'b8',kind:'expense',wallet:'touka',amount:400,cat:'سوبر ماركت',date:'2026-12-03',note:'كارفور'},
+    {id:'b9',kind:'expense',wallet:'touka',amount:300,cat:'أخرى',date:'2026-12-03',note:'هدية بنت نور لعيد ميلادها'},
+    {id:'b10',kind:'expense',wallet:'touka',amount:400,cat:'البيت وصيانة',date:'2026-12-03',note:'مكوجي'},
+    {id:'b11',kind:'expense',wallet:'touka',amount:840,cat:'علاج ودكتور',date:'2026-12-03',note:'فيتامينات للاولاد'},
+    {id:'b12',kind:'expense',wallet:'touka',amount:540,cat:'انترنت وموبايل',date:'2026-12-04',note:'انترنت'},
+    {id:'b13',kind:'expense',wallet:'touka',amount:800,cat:'مؤونة وخزين البيت',date:'2026-12-04',note:'فتح الله'},
+    {id:'b14',kind:'expense',wallet:'touka',amount:380,cat:'أخرى',date:'2026-12-04',note:'deodorant'},
+    {id:'b15',kind:'expense',wallet:'touka',amount:100,cat:'مواصلات وبنزين',date:'2026-12-04',note:'مواصلات'},
+    {id:'b16',kind:'expense',wallet:'touka',amount:650,cat:'هدوم',date:'2026-12-05',note:'بوكسرات وشرابات'},
+    {id:'b17',kind:'expense',wallet:'touka',amount:200,cat:'أكل برا',date:'2026-12-05',note:'جاد'},
+    {id:'b18',kind:'expense',wallet:'touka',amount:435,cat:'سوبر ماركت',date:'2026-12-05',note:'جبنات من المنوفي'},
+    {id:'b99',kind:'transfer',wallet:'touka',to:'zakaria',amount:1000,cat:'تحويل',date:'2026-12-01',note:'تحويل من محفظة تقى لزكريا'}
   ]};
   render();
 }else{
