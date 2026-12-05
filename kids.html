@@ -81,7 +81,7 @@ var KIDS={
   yasin:{name:'ياسين',emoji:'🦁',bg:'linear-gradient(165deg,#d6ecff 0%,#f3f9ff 55%,#fff3dc 100%)',accent:'#2f8fe0',accent2:'#ffb020',praise:'برافو يا ياسين',hint:'يلا نلعب ونتعلم'}
 };
 var WISHES=[['🧸','لعبة'],['🍭','حلويات'],['🎡','رحلة'],['📚','كتاب'],['🚲','دراجة'],['🍦','آيس كريم'],['🎨','ألوان'],['⚽','كورة'],['🎵','أغاني']];
-var S=null,K=null,SCREEN='home',BUSY=false,LK='ar',VOICES=[];var DEMO=null;
+var WHOSAID=false;var S=null,K=null,SCREEN='home',BUSY=false,LK='ar',VOICES=[];var DEMO=null;
 var PREVIEW=/[?&]preview/.test(location.search);
 if(/[?&]demo/.test(location.search)){DEMO={items:[
  {id:'d1',kind:'hw',who:'تيا',title:'واجب العربي',subj:'عربي',done:false},
@@ -169,7 +169,9 @@ function render(){
   if(!K){
     A.innerHTML='<div class="bar"><div class="mascot">🌈</div><div class="who">مين معانا؟</div></div><div class="grid">'+
       Object.keys(KIDS).map(function(k){var x=KIDS[k];return '<button class="tile" onclick="pick(\''+k+'\')"><span class="big">'+x.emoji+'</span><span class="lbl">'+x.name+'</span></button>';}).join('')+
-      '</div>';
+      '</div>'+
+      '<div style="padding:0 18px"><button class="speakall" onclick="play(\'who\')">🔊 '+(LK==='ar'?'اسمع السؤال':'Listen')+'</button></div>';
+    if(!WHOSAID){WHOSAID=true;setTimeout(function(){try{play('who');}catch(e){}},400);}
     return;
   }
   if(SCREEN==='home'){
