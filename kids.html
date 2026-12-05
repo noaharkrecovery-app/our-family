@@ -177,7 +177,7 @@ function load(){if(DEMO){S=DEMO;return Promise.resolve(DEMO);}return fetch('/api
 function kid(){return KIDS[K];}
 function mine(kind){return (S.items||[]).filter(function(i){return i.kind===kind&&i.who===kid().name;});}
 function stars(){var d=mine('hw').filter(function(i){return i.done;}).length;var w=mine('wish').filter(function(i){return i.done;}).length;return d+w;}
-var KSTARS={},KREW=null,KDAY=null;
+var KSTARS={},KREW=null,KDAY=null,REWON=false;
 var BEH=[['👂','سمع الكلام من غير تكرار'],['🗣️','قال بكلامه مش بإيده'],['⏳','استنى دوره'],['🧸','رتب لعبه'],['🤝','ساعد أخوه']];
 var DAYS=['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
 var DAYS_S=['سبت','أحد','اثن','ثلا','أرب','خمي','جمع'];
@@ -216,6 +216,7 @@ function seedDemo(){var t=new Date();function dk(o){var x=new Date(t.getTime());
 function loadKv(){if(DEMO){seedDemo();return Promise.resolve();}
  KSTARS=KSTARS||{};
  var keys=['kidStars','kidRewards'];if(PREVIEW)keys.push('kidDraft');
+ kvGet('appOpts').then(function(o){REWON=!!(o&&o.v&&o.v.rewardShop);try{render();}catch(e){}});
  return Promise.all(keys.map(function(k){return fetch('/api/kv?k='+k,{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});})).then(function(a){
   if(a[0]&&a[0].v)KSTARS=a[0].v;
   if(a[1]&&a[1].v)KREW=a[1].v;
@@ -313,10 +314,10 @@ function render(){
     var nextRw=rewards().filter(function(r){return tot<+r[0];})[0];
     A.innerHTML='<div class="bar"><button class="back" onclick="go(\'home\')">↩</button><div class="who">لوحة النجوم</div><button class="langbtn" onclick="setLang(LK===\'ar\'?\'en\':\'ar\',event)">'+(LK==='ar'?'ع':'EN')+'</button></div>'+
       '<div class="count">'+tot+' نجمة الأسبوع ده</div>'+
-      (nextRw?'<div class="note" style="padding-bottom:0">فاضل '+((+nextRw[0])-tot)+' نجمة وتوصل: '+esc(nextRw[1])+'</div>':'<div class="note" style="padding-bottom:0">وصلتوا كل المكافآت 🎉</div>')+
+      (REWON&&nextRw?'<div class="note" style="padding-bottom:0">فاضل '+((+nextRw[0])-tot)+' نجمة وتوصل: '+esc(nextRw[1])+'</div>':'<div class="note" style="padding-bottom:0">وصلتوا كل المكافآت 🎉</div>')+
       '<div class="daytabs">'+tabs+'</div>'+
       rows+
-      '<div class="h1">المكافآت</div><div class="rwrap">'+rw+'</div>'+
+      (REWON?'<div class="h1">المكافآت</div><div class="rwrap">'+rw+'</div>':'')+
       '<div class="note">النجوم بتتجمع طول الأسبوع، ومش بنشيل نجمة أبدًا. كل طفل لوحته لوحده.</div>';
     return;
   }
