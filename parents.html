@@ -84,6 +84,7 @@ function render(){
   var done=r7.filter(Boolean).length;
   document.getElementById('wrap').innerHTML=
    '<h1>مساحة الوالدين</h1><p class="sub">الصفحة دي لزكريا وتقي بس، والأطفال مش بيشوفوها. كل حاجة هنا اختيارية وبتتحفظ لوحدها.</p>'+
+   kidsCard()+
    '<div class="card"><h2>🤝 ميثاق الوالدين</h2><p class="lead">خمسة وعود بينّا، مش قواعد على الولاد.</p>'+
      CHARTER.map(function(t,i){return '<div class="pledge"><span class="n">'+(i+1)+'</span><div>'+t+'</div></div>';}).join('')+
      '<div class="row2">'+['zakareya','touka'].map(function(w){var k=w==='zakareya'?'زكريا':'تقى';var on=!!ch[w];
@@ -108,6 +109,50 @@ function render(){
      '<button class="btn o" onclick="saveRw()">حفظ المكافآت</button></div>'+
    '<div class="card"><h2>🫂 إمتى نطلب مساعدة مختصة؟</h2><div class="note">لو الغضب بيتكرر، أو حسّيت إنك بتفقد السيطرة وبتأذي الطفل، أو الطفل نفسه بيخاف أو بيتغير سلوكه بشكل واضح — ساعتها أخصائي نفسي للأطفال أو متخصص في الإرشاد الأسري مش رفاهية، ده جزء من المسؤولية. السؤال ده مش علامة ضعف.</div></div>';
 }
+var KIDS2=[{id:'تيا',key:'tia',e:'🦄'},{id:'ياسين',key:'yasin',e:'🦁'}];
+var SUBS=['عربي','حساب','إنجليزي','علوم','دين','فنون','مهارات','حروف'];
+var WISH9=[['🧸','لعبة'],['🍭','حلويات'],['🎡','رحلة'],['📚','كتاب'],['🚲','دراجة'],['🍦','آيس كريم'],['🎨','ألوان'],['⚽','كرة'],['🎵','أغاني']];
+var OPEN='';
+function weekStars(name){
+  var st=KV.kidStars||{},b=st[name]||{},t=new Date(),i=(t.getDay()+1)%7,tot=0;
+  for(var j=0;j<7;j++){var x=new Date(t.getTime());x.setDate(t.getDate()-i+j);var k=x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2);tot+=(b[k]||[]).length;}
+  return tot;
+}
+function kidsCard(){
+  var h='<div class="card"><h2>👧👦 الأطفال</h2><p class="lead">إنت وتقي اللي بتضيفوا الواجبات والأمنيات من هنا، والأطفال بيشوفوا شاشاتهم لوحدهم على التابلت. النجوم بتتحسب من لوحة كل طفل.</p>';
+  KIDS2.forEach(function(k){
+    h+='<div class="task" style="flex-wrap:wrap;gap:10px"><span style="font-size:26px">'+k.e+'</span><b style="font-size:17px">'+k.id+'</b><span class="small" style="margin-inline-start:auto">'+weekStars(k.id)+' نجمة الأسبوع ده</span></div>';
+    h+='<div class="row2" style="margin:0 0 10px"><button class="chip" onclick="openForm(\''+k.id+'\')">+ واجب</button><button class="chip" onclick="openWish(\''+k.id+'\')">+ أمنية</button><a class="chip" href="/kids.html?k='+k.key+'" target="_blank" style="text-decoration:none">افتح شاشة '+k.id+'</a></div>';
+    if(OPEN==='hw:'+k.id){
+      h+='<div style="background:#fbf9f4;border-radius:14px;padding:12px;margin-bottom:10px">'+
+        '<input id="kt" placeholder="الواجب" style="width:100%;border:1px solid #e6e1d6;border-radius:10px;padding:9px;font-family:inherit;margin-bottom:8px">'+
+        '<div style="display:flex;gap:8px;margin-bottom:8px"><select id="ks" style="flex:1;border:1px solid #e6e1d6;border-radius:10px;padding:9px;font-family:inherit">'+SUBS.map(function(x){return '<option>'+x+'</option>';}).join('')+'</select>'+
+        '<input id="kd" type="date" style="flex:1;border:1px solid #e6e1d6;border-radius:10px;padding:9px;font-family:inherit">'+
+        '<input id="kr" type="time" style="flex:1;border:1px solid #e6e1d6;border-radius:10px;padding:9px;font-family:inherit"></div>'+
+        '<button class="btn" onclick="addHw(\''+k.id+'\')">حفظ الواجب</button> <button class="btn o" onclick="openForm(\'\')">إلغاء</button>'+
+        '<div class="small" style="margin-top:6px">التذكير على الموبايل بيوصل في ميعاد الوقت اللي تختاره.</div></div>';
+    }
+    if(OPEN==='wish:'+k.id){
+      h+='<div style="background:#fbf9f4;border-radius:14px;padding:12px;margin-bottom:10px"><div class="small" style="margin-bottom:8px">اختار من الصور، والطفل يشوفها في شاشته:</div><div class="row2">'+
+        WISH9.map(function(w){return '<button class="chip" onclick="addWish(\''+k.id+'\',\''+w[1]+'\',\''+w[0]+'\')">'+w[0]+' '+w[1]+'</button>';}).join('')+'</div>'+
+        '<button class="btn o" style="margin-top:8px" onclick="openForm(\'\')">قفل</button></div>';
+    }
+  });
+  h+='<div class="note">الواجبات والأمنيات اللي بتضيفها هنا هي نفسها اللي في التطبيق الأساسي، مفيش نسخة تانية.</div></div>';
+  return h;
+}
+function openForm(v){OPEN=v;render();}
+function openWish(id){OPEN='wish:'+id;render();}
+function addHw(name){
+  var t=document.getElementById('kt'),su=document.getElementById('ks'),d=document.getElementById('kd'),r=document.getElementById('kr');
+  if(!t||!t.value.trim()){toast('اكتب اسم الواجب');return;}
+  fetch('/api/c/items',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({kind:'hw',title:t.value.trim(),subj:su.value,who:name,date:d.value||'',rem:r.value||'',done:false})})
+   .then(function(x){return x.json();}).then(function(){OPEN='';toast('اتحفظ الواجب');render();}).catch(function(){toast('مش اتحفظ');});
+}
+function addWish(name,title,pic){
+  fetch('/api/c/items',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({kind:'wish',title:title,pic:pic,who:name})})
+   .then(function(x){return x.json();}).then(function(){toast('اتضافت الأمنية');render();}).catch(function(){toast('مش اتحفظت');});
+}
 function pledge(w){KV.charter=KV.charter||{};KV.charter[w]=today();kvSet('charter',KV.charter).then(function(){render();toast('اتحفظ');});}
 function setWho(w){WHO=w;render();}
 function saveReview(){var o={d:today()};o[WHO]=[0,1,2].map(function(i){var e=document.getElementById('rv'+i);return e?e.value:'';});KV.review=o;kvSet('review',o).then(function(){toast('اتحفظت مراجعة النهاردة');});}
@@ -115,13 +160,13 @@ function toggleRem(){var r=KV.reviewReminder||{on:false,h:'21:30'};r.on=!r.on;KV
 function setR7(i,v){KV.reset7=KV.reset7||[];KV.reset7[i]=v;kvSet('reset7',KV.reset7).then(function(){render();});}
 function setRw(i,f,v){KV.kidRewards=KV.kidRewards||[[3,'قصة أو لعبة مع بابا'],[5,'نشاط خاص مع ماما أو بابا'],[10,'خروجة أو نشاط تختاره']];KV.kidRewards[i][f]=f===0?(+v||0):v;}
 function saveRw(){kvSet('kidRewards',KV.kidRewards).then(function(){toast('اتحفظت المكافآت');});}
-if(DEMO){KV={charter:{zakareya:today()},reset7:[true,true,true,false,false,false,false],kidRewards:null,review:{d:today(),zakareya:['اتكلمت بسرعة قبل ما أسمعه','كنت ممكن أستنى شوية وأسمع الأول','قعدت مع ياسين نلعب شوية لوحدنا']},reviewReminder:{on:true,h:'21:30'}};
+if(DEMO){KV={charter:{zakareya:today()},reset7:[true,true,true,false,false,false,false],kidRewards:null,kidStars:{'تيا':{},'ياسين':{}},review:{d:today(),zakareya:['اتكلمت بسرعة قبل ما أسمعه','كنت ممكن أستنى شوية وأسمع الأول','قعدت مع ياسين نلعب شوية لوحدنا']},reviewReminder:{on:true,h:'21:30'}};
  var b=document.createElement('div');b.textContent='نسخة تجريبية';b.style.cssText='position:fixed;top:8px;left:8px;background:#111;color:#fff;font-size:13px;font-weight:800;padding:5px 10px;border-radius:10px;opacity:.75;z-index:100';document.body.appendChild(b);render();}
 else fetch('/api/state',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
   if(!j||!j.me||['zakareya','touka'].indexOf(j.me.id)<0){document.getElementById('wrap').innerHTML='<div class="card"><h2>الصفحة دي للوالدين</h2><p class="lead">سجّل دخول زكريا أو تقى الأول.</p></div>';return;}
   S=j;WHO=j.me.id==='touka'?'touka':'zakareya';
-  return Promise.all(['charter','reset7','kidRewards','review','reviewReminder'].map(kvGet)).then(function(a){
-    KV={charter:a[0]||{},reset7:a[1]||[],kidRewards:a[2]||null,review:a[3]||null,reviewReminder:a[4]||null};
+  return Promise.all(['charter','reset7','kidRewards','review','reviewReminder','kidStars'].map(kvGet)).then(function(a){
+    KV={charter:a[0]||{},reset7:a[1]||[],kidRewards:a[2]||null,review:a[3]||null,reviewReminder:a[4]||null,kidStars:a[5]||{}};
     render();
   });
 }).catch(function(){});
