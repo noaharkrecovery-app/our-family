@@ -112,6 +112,7 @@ function stars(){var d=mine('hw').filter(function(i){return i.done;}).length;var
 var KSTARS={},KREW=null,KDAY=null;
 var BEH=[['👂','سمع الكلام من غير تكرار'],['🗣️','قال بكلامه مش بإيده'],['⏳','استنى دوره'],['🧸','رتب لعبه'],['🤝','ساعد أخوه']];
 var DAYS=['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
+var DAYS_S=['سبت','أحد','اثن','ثلا','أرب','خمي','جمع'];
 function dkey(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function dayIdx(d){return (d.getDay()+1)%7;}
 function weekDays(){var t=new Date(),i=dayIdx(t),out=[];for(var j=0;j<7;j++){var x=new Date(t.getTime());x.setDate(t.getDate()-i+j);out.push(x);}return out;}
@@ -176,7 +177,7 @@ function render(){
   }
   if(SCREEN==='stars'){
     var n=kid().name,days=weekDays(),di=(KDAY==null?dayIdx(new Date()):KDAY),d=days[di],tot=weekTotal(n);
-    var tabs=days.map(function(x,i){var c=dayStars(n,x);return '<button class="daytab '+(i===di?'on':'')+'" onclick="setDay('+i+',event)"><span class="dn">'+DAYS[i].slice(0,3)+'</span><span class="dc">'+(c?'⭐'+c:'')+'</span></button>';}).join('');
+    var tabs=days.map(function(x,i){var c=dayStars(n,x);return '<button class="daytab '+(i===di?'on':'')+'" onclick="setDay('+i+',event)"><span class="dn">'+DAYS_S[i]+'</span><span class="dc">'+(c?'⭐'+c:'')+'</span></button>';}).join('');
     var rows=BEH.map(function(b){var on=hasBeh(n,d,b[0]);
       return '<div class="row"><span class="pic">'+b[0]+'</span><div class="tt" style="font-size:22px">'+b[1]+'</div>'+
         '<button class="spk" onclick="sayItemText(\''+b[1]+'\',event)">🔊</button>'+
