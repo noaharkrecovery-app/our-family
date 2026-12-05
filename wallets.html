@@ -186,7 +186,17 @@ function render(){
   document.getElementById('bt').textContent=egp(bt);
   var _bb=document.getElementById('bb');if(_bb)_bb.textContent=egp(bal('bank'));
   var g=document.getElementById('bgoal'),tgt=(OPTS&&OPTS.bankTarget)||0;
-  if(g){if(tgt>0){var p2=Math.min(100,Math.round(bal('bank')/tgt*100));g.innerHTML='<div class="bankgoal"><span>الهدف '+egp(tgt)+'</span><span>'+ar(p2)+'٪</span></div><div class="bankbar"><i style="width:'+p2+'%"></i></div>';}else g.innerHTML='';}
+  if(g){
+    if(OPTS.bankGoal&&tgt>0){
+      var p2=Math.min(100,Math.round(bal('bank')/tgt*100)),need=Math.max(0,tgt-bal('bank')),st='';
+      if(OPTS.bankDate){var days=Math.ceil((new Date(OPTS.bankDate+'T00:00:00')-new Date())/864e5);
+        if(need<=0)st='وصلت للهدف';
+        else if(days<0)st='فات الميعاد، فاضل '+egp(need);
+        else st='محتاج تحوّش '+egp(Math.round(need/Math.max(1,days)))+' في اليوم عشان تبقى في الميعاد';}
+      else st='فاضل '+egp(need);
+      g.innerHTML='<div class="bankgoal"><span>الهدف '+egp(tgt)+(OPTS.bankDate?' · لحد '+ar(OPTS.bankDate.slice(8,10))+'/'+ar(OPTS.bankDate.slice(5,7)):'')+'</span><span>'+ar(p2)+'٪</span></div><div class="bankbar"><i style="width:'+p2+'%"></i></div><div class="bankgoal" style="margin-top:6px;opacity:.95"><span>'+st+'</span></div>';
+    } else g.innerHTML='';
+  }
   renderBud();
   renderRec();
   var L=D.entries.slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');}).slice(0,40);
