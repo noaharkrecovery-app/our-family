@@ -314,7 +314,7 @@ function render(){
     var nextRw=rewards().filter(function(r){return tot<+r[0];})[0];
     A.innerHTML='<div class="bar"><button class="back" onclick="go(\'home\')">↩</button><div class="who">لوحة النجوم</div><button class="langbtn" onclick="setLang(LK===\'ar\'?\'en\':\'ar\',event)">'+(LK==='ar'?'ع':'EN')+'</button></div>'+
       '<div class="count">'+tot+' نجمة الأسبوع ده</div>'+
-      (REWON&&nextRw?'<div class="note" style="padding-bottom:0">فاضل '+((+nextRw[0])-tot)+' نجمة وتوصل: '+esc(nextRw[1])+'</div>':'<div class="note" style="padding-bottom:0">وصلتوا كل المكافآت 🎉</div>')+
+      (REWON?(nextRw?'<div class="note" style="padding-bottom:0">فاضل '+((+nextRw[0])-tot)+' نجمة وتوصل: '+esc(nextRw[1])+'</div>':'<div class="note" style="padding-bottom:0">وصلتوا كل المكافآت 🎉</div>'):'')+
       '<div class="daytabs">'+tabs+'</div>'+
       rows+
       (REWON?'<div class="h1">المكافآت</div><div class="rwrap">'+rw+'</div>':'')+
