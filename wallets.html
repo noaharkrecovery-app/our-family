@@ -48,6 +48,20 @@ h2{font-size:17px;margin:0 0 10px}
 .cancel{width:100%;border:0;background:transparent;color:var(--mut);font-weight:800;font-family:inherit;padding:12px;cursor:pointer}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1f2733;color:#fff;padding:12px 20px;border-radius:16px;font-weight:800;opacity:0;transition:.25s;z-index:80}
 .toast.on{opacity:1}
+.bankcard{position:relative;overflow:hidden;border:0!important;background:linear-gradient(150deg,#0d3f31 0%,#12634a 55%,#1a8a64 100%);color:#fff;box-shadow:0 12px 26px #0d3f3138;padding:18px 18px 16px}
+.bankcard:before{content:"";position:absolute;width:240px;height:240px;border-radius:50%;background:#ffffff12;top:-110px;left:-70px}
+.bankcard:after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;background:#ffffff0d;bottom:-80px;right:-40px}
+.bankcard>*{position:relative}
+.banktop{display:flex;align-items:center;gap:10px}
+.bankic{width:40px;height:40px;border-radius:13px;background:#ffffff1f;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+.banklbl{font-weight:800;font-size:15px;line-height:1.3}
+.banksub{font-size:12px;opacity:.82;margin-top:1px}
+.bankamt{font-size:36px;font-weight:900;margin:12px 0 0;letter-spacing:.5px}
+.bankamt small{font-size:16px;font-weight:800;opacity:.85;margin-inline-start:6px}
+.bankgoal{font-size:12.5px;opacity:.9;margin-top:8px;display:flex;justify-content:space-between}
+.bankbar{height:8px;border-radius:8px;background:#ffffff2e;overflow:hidden;margin-top:6px}
+.bankbar i{display:block;height:8px;border-radius:8px;background:linear-gradient(90deg,#ffd166,#ffe6a8)}
+.bankbtn{margin-top:16px;width:100%;border:0;border-radius:15px;padding:13px;font-family:inherit;font-weight:800;font-size:15px;background:#fff;color:#0d3f31;box-shadow:0 4px 12px #0002}
 .badge{position:fixed;top:8px;left:8px;background:#111;color:#fff;font-size:13px;font-weight:800;padding:5px 10px;border-radius:10px;opacity:.75;z-index:100}
 </style>
 </head>
@@ -63,6 +77,8 @@ h2{font-size:17px;margin:0 0 10px}
   <div class="w t"><div class="who">👩 محفظة تقى</div><div class="bal" id="bt">—</div></div>
 </div>
 
+<div class="card bankcard"><div class="banktop"><span class="bankic">🏦</span><div><div class="banklbl">البنك</div><div class="banksub">متحوّش — مش من ضمن المتاح للصرف</div></div></div><div class="bankamt" id="bb">—</div><div id="bgoal"></div><button class="bankbtn" onclick="bankIn()">حوّل للبنك</button></div>
+
 <div class="acts">
   <button class="g" onclick="open1('income')">+ دخل</button>
   <button class="p" onclick="open1('expense')">+ مصروف</button>
@@ -70,6 +86,7 @@ h2{font-size:17px;margin:0 0 10px}
 </div>
 
 <div class="card" id="reccard" style="display:none"><h2>🔄 دخل شهري متكرر</h2><div id="recs"></div></div>
+<div class="card"><h2>ميزانية البنود — الشهر ده</h2><div id="buds"><div class="s">بيحمّل…</div></div></div>
 <div class="card"><h2>آخر الحركات</h2><div id="list"><div class="s">بيحمّل…</div></div></div>
 
 <div class="sheet" id="sh"><div class="in">
@@ -99,7 +116,8 @@ h2{font-size:17px;margin:0 0 10px}
 
 <script>
 var CATS=['سوبر ماركت','مؤونة وخزين البيت','هدايا ومناسبات','كهرباء','مياه','غاز','انترنت وموبايل','مواصلات وبنزين','مدرسة وحضانة','علاج ودكتور','أكل برا','هدوم','البيت وصيانة','جمعية','اشتراكات وأقساط','ترفيه','تحويش','أخرى'];
-var WNAME={zakaria:'زكريا',touka:'تقى'};
+var WNAME={zakaria:'زكريا',touka:'تقى',bank:'البنك'};
+var CAPS={},OPTS={};
 var DEMO=/[?&]demo/.test(location.search);
 if(DEMO){var _db=document.getElementById('demoBadge');if(_db)_db.style.display='';}
 var BATCH=[
@@ -142,6 +160,23 @@ function bal(w){var b=0;D.entries.forEach(function(e){
   else if(e.kind==='transfer'){if(e.wallet===w)b-=e.amount;if(e.to===w)b+=e.amount;}
 });return b;}
 
+function bankIn(){
+  var a=parseFloat(prompt('كام تحوّل للبنك؟','0'));
+  if(!a||a<=0){toast('اكتب مبلغ صحيح');return;}
+  var w=confirm('من محفظة زكريا؟ (اضغط إلغاء لو من محفظة تقى)')?'zakaria':'touka';
+  if(a>bal(w)){toast('المبلغ أكبر من المتاح في المحفظة');return;}
+  D.entries.push({id:'bk'+Date.now(),kind:'transfer',wallet:w,to:'bank',amount:a,cat:'تحويل',date:today(),note:'تحويش في البنك'});
+  kvSet('wallets',D).then(function(){render();toast('اتحوّل للبنك');}).catch(function(x){toast('مش اتحفظت: '+x.message);});
+}
+function renderBud(){
+  var m=today().slice(0,7),sp={};
+  D.entries.forEach(function(e){if(e.kind==='expense'&&String(e.date||'').slice(0,7)===m){sp[e.cat]=(sp[e.cat]||0)+e.amount;}});
+  var keys=Object.keys(CAPS).filter(function(k){return CAPS[k]>0;});
+  if(!keys.length){document.getElementById('buds').innerHTML='<div class="s">لسه مفيش ميزانية محددة لكل بند. حدّدها من التطبيق في «الميزانية» وهيظهر هنا المستخدم والباقي.</div>';return;}
+  document.getElementById('buds').innerHTML=keys.map(function(k){var c=CAPS[k],u=sp[k]||0,p=Math.min(100,Math.round(u/c*100)),left=Math.max(0,c-u);
+    var col=p>=100?'#e05b6d':(p>=80?'#e0a33b':'#3fb3a0');
+    return '<div class="row"><div class="t">'+k+'<div class="s">'+egp(u)+' من '+egp(c)+'</div><div style="height:7px;background:#eef2f7;border-radius:6px;margin-top:6px;overflow:hidden"><div style="height:7px;border-radius:6px;width:'+p+'%;background:'+col+'"></div></div></div><div class="amt">'+(left>0?'باقي '+egp(left):'خلص')+'</div></div>';}).join('');
+}
 function setDay(id,v){var d=parseInt(v,10)||1;d=Math.max(1,Math.min(31,d));D.entries.forEach(function(e){if(e.id===id){e.day=d;var dt=new Date();e.date=dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2)+'-'+('0'+d).slice(-2);}});kvSet('wallets',D).then(function(){render();toast('اتغير اليوم لـ'+ar(d));});}
 function renderRec(){var r=D.entries.filter(function(e){return e.recur==='monthly';});var c=document.getElementById('reccard');c.style.display=r.length?'block':'none';document.getElementById('recs').innerHTML=r.map(function(e){return '<div class="row"><span class="tag '+(e.wallet==='touka'?'t':'')+'">'+WNAME[e.wallet]+'</span><div class="t">'+e.note+'<div class="s">كل شهر · يوم <input type="number" min="1" max="31" value="'+(e.day||1)+'" style="width:64px;border:1px solid var(--line);border-radius:8px;padding:2px 6px;font-family:inherit" onchange="setDay(\''+e.id+'\',this.value)"></div></div><div class="amt pos">+ '+egp(e.amount)+'</div></div>';}).join('');}
 function render(){
@@ -149,6 +184,10 @@ function render(){
   document.getElementById('tot').textContent=egp(bz+bt);
   document.getElementById('bz').textContent=egp(bz);
   document.getElementById('bt').textContent=egp(bt);
+  var _bb=document.getElementById('bb');if(_bb)_bb.textContent=egp(bal('bank'));
+  var g=document.getElementById('bgoal'),tgt=(OPTS&&OPTS.bankTarget)||0;
+  if(g){if(tgt>0){var p2=Math.min(100,Math.round(bal('bank')/tgt*100));g.innerHTML='<div class="bankgoal"><span>الهدف '+egp(tgt)+'</span><span>'+ar(p2)+'٪</span></div><div class="bankbar"><i style="width:'+p2+'%"></i></div>';}else g.innerHTML='';}
+  renderBud();
   renderRec();
   var L=D.entries.slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');}).slice(0,40);
   document.getElementById('list').innerHTML=L.length?L.map(function(e){
@@ -191,10 +230,13 @@ document.getElementById('cat').innerHTML=CATS.map(function(c){return '<option>'+
 
 if(DEMO){
   D={entries:BATCH.slice()};
+  CAPS={'سوبر ماركت':2000,'مؤونة وخزين البيت':1500,'أكل برا':800,'مواصلات وبنزين':600,'هدوم':1000,'علاج ودكتور':900};
   render();
 }else{
   fetch('/api/state',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
     if(!j||!j.me){document.body.innerHTML='<div class="card"><h2>سجّل دخول الأول</h2><p>افتح التطبيق وسجّل دخول، وبعدين ارجع هنا.</p></div>';return;}
+    CAPS=j.caps||{};
+    kvGet('appOpts').then(function(o){OPTS=(o&&o.v)||{};render();});
     return kvGet('wallets').then(function(v){if(v&&v.v&&v.v.entries)D=v.v;render();if(!D.entries.length){document.getElementById('impcard').style.display='block';}});
   }).catch(function(){});
 }
