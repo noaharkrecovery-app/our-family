@@ -143,7 +143,7 @@ function kidsCard(){
   h+='<div class="note">الواجبات والأمنيات اللي بتضيفها هنا هي نفسها اللي في التطبيق الأساسي، مفيش نسخة تانية.</div></div>';
   return h;
 }
-function openForm(v){OPEN=v;render();}
+function openForm(v){OPEN=v?('hw:'+v):'';render();}
 function openWish(id){OPEN='wish:'+id;render();}
 function addHw(name){
   var t=document.getElementById('kt'),su=document.getElementById('ks'),d=document.getElementById('kd'),r=document.getElementById('kr');
