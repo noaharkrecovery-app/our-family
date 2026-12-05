@@ -121,7 +121,11 @@ function weekTotal(n){return weekDays().reduce(function(s,d){return s+dayStars(n
 function hasBeh(n,d,id){var a=board(n)[dkey(d)]||[];return a.indexOf(id)>=0;}
 function rewards(){return KREW&&KREW.length?KREW:[[3,'قصة أو لعبة مع بابا'],[5,'نشاط خاص مع ماما أو بابا'],[10,'خروجة أو نشاط تختاره']];}
 function saveStars(){fetch('/api/kv',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({k:'kidStars',v:KSTARS})}).catch(function(){});}
-function loadKv(){return Promise.all([
+function seedDemo(){var t=new Date();function dk(o){var x=new Date(t.getTime());x.setDate(t.getDate()-o);return dkey(x);}
+ KSTARS={'تيا':{},'ياسين':{}};
+ KSTARS['تيا'][dk(0)]=['👂','🧸'];KSTARS['تيا'][dk(1)]=['👂','🗣️','🤝'];KSTARS['تيا'][dk(2)]=['⏳'];KSTARS['تيا'][dk(3)]=['👂'];
+ KSTARS['ياسين'][dk(0)]=['👂'];KSTARS['ياسين'][dk(1)]=['🧸','🤝'];KSTARS['ياسين'][dk(2)]=['👂','⏳'];KSTARS['ياسين'][dk(3)]=['👂','🗣️'];KSTARS['ياسين'][dk(4)]=['⏳'];KSTARS['ياسين'][dk(5)]=['🤝'];KSTARS['ياسين'][dk(6)]=['👂'];}
+function loadKv(){if(DEMO){seedDemo();return Promise.resolve();}return Promise.all([
   fetch('/api/kv?k=kidStars',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),
   fetch('/api/kv?k=kidRewards',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;})
 ]).then(function(a){if(a[0]&&a[0].v)KSTARS=a[0].v;if(a[1]&&a[1].v)KREW=a[1].v;});}
