@@ -79,6 +79,7 @@ body{background:#fff;overflow-x:hidden;user-select:none}
 <script src="/audio6.js"></script>
 <script src="/audio7.js"></script>
 <script src="/audio8.js"></script>
+<script src="/audio9.js"></script>
 <script>
 var KIDS={
   tia:{name:'تيا',emoji:'🦄',bg:'linear-gradient(165deg,#ffe1f0 0%,#fff6fb 55%,#e9fbfa 100%)',accent:'#ff5fa2',accent2:'#35c5c0',praise:'أحسنت يا تيا',hint:'يلا نلعب ونتعلم'},
@@ -152,6 +153,8 @@ function play(n){
   return a;
 }
 function preload(list){/* clips ship inside /audio.js as data URIs, so they are ready instantly */}
+var HWCLIP={'واجب العربي':'ar_hw_arabic','رسمة عن البحر':'ar_hw_sea'};
+function clipForItem(it){if(!it)return null;try{if(it.aud&&window.KIDAUDIO&&KIDAUDIO[it.aud])return it.aud;}catch(e){}var t=(it.title||'').trim();return HWCLIP[t]||null;}
 function taskClips(){var t=(TASKS[K]||[]).map(function(x){return 'ar_task_'+x.id;}).concat((TASKS[K]||[]).map(function(x){return 'ar_done_'+x.id;}));return t;}
 var GATE=false;
 function soundGate(){try{if(localStorage.getItem('soundok'))return;}catch(e){}
@@ -163,7 +166,7 @@ function kidClips(){var p=K==='yasin'?'praise_yasin':'praise_tia',h=K==='yasin'?
 function playSeq(list){var i=0;(function next(){if(i>=list.length)return;var a=play(list[i++]);if(!a)return;a.onended=function(){setTimeout(next,120);};})();}
 function say(t,lang){/* recorded clips only, never the device voice */}
 function sayItemText(n,ev){if(ev)ev.stopPropagation();play(n);}
-function sayItem(id,ev){if(ev)ev.stopPropagation();var it=(S.items||[]).filter(function(i){return i.id===id;})[0];if(!it||!it.aud)return;play(it.aud);}
+function sayItem(id,ev){if(ev)ev.stopPropagation();var it=(S.items||[]).filter(function(i){return i.id===id;})[0];var c=clipForItem(it);if(!c){if(ev&&ev.target)ev.target.style.display='none';return;}play(c);}
 function sayAll(ev){if(ev)ev.stopPropagation();play('listen');setTimeout(function(){playSeq(['b1','b2','b3','b4','b5']);},900);}
 function langPill(){return '<button class="langbtn" onclick="setLang(LK===\'ar\'?\'en\':\'ar\',event)"><span class="'+(LK==='ar'?'on':'')+'">ع</span><span class="'+(LK==='en'?'on':'')+'">EN</span></button>';}
 function setLang(l,ev){if(ev)ev.stopPropagation();LK=l;preload(kidClips());render();if(K)play(K==='yasin'?'hello_yasin':'hello_tia');}
@@ -265,7 +268,7 @@ function render(){
     A.innerHTML='<div class="bar"><button class="back" onclick="go(\'home\')">↩</button><div class="who">واجباتي</div><button class="langbtn" onclick="setLang(LK===\'ar\'?\'en\':\'ar\',event)">'+(LK==='ar'?'ع':'EN')+'</button></div>'+
       (list.length?'<div style="padding:0 18px"><button class="speakall" onclick="sayAll(event)">🔊 '+(LK==='ar'?'اسمع كل حاجة':'Listen to all')+'</button></div>':'')+
       (list.length?list.map(function(i){
-        return '<div class="row"><span class="pic">📖</span><div class="tt">'+esc(i.title||'واجب')+(i.subj?'<small>'+esc(i.subj)+'</small>':'')+'</div><button class="spk" onclick="sayItem(\''+i.id+'\',event)">🔊</button><button class="tickbtn" style="background:'+kid().accent+'" onclick="done(\''+i.id+'\',event)">✓</button></div>';
+        return '<div class="row"><span class="pic">📖</span><div class="tt">'+esc(i.title||'واجب')+(i.subj?'<small>'+esc(i.subj)+'</small>':'')+'</div><button class="spk" onclick="sayItem(\''+i.id+'\',event)">🔊</button>)<button class="tickbtn" style="background:'+kid().accent+'" onclick="done(\''+i.id+'\',event)">✓</button></div>';
       }).join(''):'<div class="empty"><span class="e">🎉</span>خلصت كل حاجة!<div class="note">مفيش واجبات مستنية دلوقتي.</div></div>');
     return;
   }
