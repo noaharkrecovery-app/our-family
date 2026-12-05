@@ -254,6 +254,11 @@ const active=c=>!(+c.months>0&&paidCount(c)>=+c.months);
 const wkFrom=()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+1)%7));return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());};
 /* ---- wallet money layer: one ledger shared with wallets.html ---- */
 let WK=null,qwallet='zakaria';
+let OPT={dailyNum:false,billRes:false,bankGoal:false,bankTarget:0,weeklyBudget:false};
+async function optLoad(){try{const r=await fetch('/api/kv?k=appOpts',{credentials:'same-origin'});if(r.ok){const j=await r.json();if(j&&j.v)OPT=Object.assign(OPT,j.v);}}catch(e){}}
+function optSet(k,v){OPT[k]=v;fetch('/api/kv',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({k:'appOpts',v:OPT})}).catch(function(){});render();}
+function optCard(){const O=[['dailyNum','Show “left to spend today”','إظهار «متبقي النهاردة»'],['billRes','Reserve money for bills','حجز فلوس الفواتير'],['bankGoal','Bank goal','هدف البنك'],['weeklyBudget','Weekly budget instead of monthly','ميزانية أسبوعية بدل شهرية']];
+ return `<div class="card"><h3>${I.gear} ${L('Optional features','خصائص اختيارية')}</h3><div class="mut" style="font-size:12.5px;margin-bottom:8px">${L('All off until you turn them on.','كلها مقفولة لحد ما تفتحها بنفسك.')}</div>${O.map(function(o){return `<div class="row" onclick="optSet('${o[0]}',${'!'}OPT.${o[0]})"><div class="t">${L(o[1],o[2])}<small>${OPT[o[0]]?L('On','مفعّل'):L('Off','مقفول')}</small></div><span class="cv">${OPT[o[0]]?'✓':''}</span></div>`;}).join('')}${OPT.bankGoal?`<div class="row"><div class="t">${L('Bank target','هدف البنك')}<small>${fmt(OPT.bankTarget||0)}</small></div><button class="btn o" style="width:auto;padding:8px 12px" onclick="var v=prompt('هدف البنك؟','${OPT.bankTarget||0}');if(v!=null){optSet('bankTarget',+v||0);}">${L('Set','حدّد')}</button></div>`:''}</div>`;}
 async function wLoad(){try{const r=await fetch('/api/kv?k=wallets',{credentials:'same-origin'});if(!r.ok){WK={entries:[]};return WK;}const j=await r.json();WK=(j&&j.v&&Array.isArray(j.v.entries))?j.v:{entries:[]};}catch(e){WK={entries:[]};}return WK;}
 function wDef(){return (S&&S.me&&S.me.name==='تقى')?'touka':'zakaria';}
 function wName(w){return w==='touka'?L('Touka','تقى'):L('Zakareya','زكريا');}
@@ -269,7 +274,7 @@ function walletCard(){if(!WK)return '';const t=wBal('zakaria')+wBal('touka'),ws=
  <div class="row c"><div class="t">${wName('zakaria')}<small>${L('wallet','محفظة')}</small></div><div class="amt">${fmt(wBal('zakaria'))}</div></div>
  <div class="row c"><div class="t">${wName('touka')}<small>${L('wallet','محفظة')}</small></div><div class="amt">${fmt(wBal('touka'))}</div></div>
  <div class="row c"><div class="t">${L('Spent this week','صرفنا الأسبوع ده')}</div><div class="amt">${fmt(ws)}</div></div>
- <div class="row c" style="border-top:1px dashed var(--ln);margin-top:6px;padding-top:6px"><div class="t">${L('Bank (set aside, not spendable)','البنك (متُحوّش، مش من المتاح)')}</div><div class="amt">${fmt(bankBal())}</div></div></div>`;}
+ <div class="row c" style="border-top:1px dashed var(--ln);margin-top:6px;padding-top:6px"><div class="t">${L('Bank (set aside, not spendable)','البنك (متُحوّش، مش من المتاح)')}${OPT.bankGoal&&OPT.bankTarget?`<small>${L('goal','الهدف')}: ${fmt(OPT.bankTarget)} · ${Math.min(100,Math.round(bankBal()/OPT.bankTarget*100))}%</small>`:''}</div><div class="amt">${fmt(bankBal())}</div></div></div>`;}
 const wkByCat=()=>{const o={};S.expenses.filter(e=>String(e.date||'')>=wkFrom()).forEach(e=>{o[e.cat]=(o[e.cat]||0)+n(e.amount);});return o;};
 const PPER=k=>(S.pocketPer&&S.pocketPer[k])||'m';
 const monthlyEq=k=>{const amt=(S.pocket||{})[k]||0;if(PPER(k)==='m')return amt;const d=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate();return Math.round(amt*(d/7));};
@@ -281,19 +286,19 @@ const periodStart=k=>{const now=new Date();const t=new Date(now.getFullYear(),no
 const DAYN=['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'];
 const periodLabel=k=>PPER(k)==='w'?('من يوم '+DAYN[((pday(k)%7)+7)%7]):('من يوم '+n(pday(k))+' كل شهر');
 function stats(){const ex=expList().filter(e=>pk(e.date)===ym),inc=incList().filter(e=>pk(e.date)===ym);const sp=ex.reduce((a,e)=>a+n(e.amount),0),ic=inc.reduce((a,e)=>a+n(e.amount),0);const by={},per={};ex.forEach(e=>{by[e.cat]=(by[e.cat]||0)+n(e.amount);per[e.who]=(per[e.who]||0)+n(e.amount);});
- const unpaid=S.commitments.filter(c=>active(c)&&!paidIn(c,ym)).reduce((a,c)=>a+n(c.amount),0);
+ const unpaid=OPT.billRes?S.commitments.filter(c=>active(c)&&!paidIn(c,ym)).reduce((a,c)=>a+n(c.amount),0):0;
  const plan=S.goals.reduce((a,g)=>a+n(g.monthly),0);
  const alw=S.members.filter(m=>['zakareya','touka'].includes(m.id)).reduce((a,m)=>a+monthlyEq(m.id),0);
  const left=ic-sp-unpaid-plan-alw;return{ex,inc,sp,ic,by,per,unpaid,plan,alw,left,allow:left/daysLeft()};}
 function alerts(){const s=stats(),out=[];const [a,b]=range(ym);const t=new Date();
- S.cats.forEach(c=>{const cap=S.caps[c];if(!cap)return;const p=(s.by[c]||0)/cap;if(p>=1)out.push(['r',L('Over the limit for “'+c+'”: '+fmt(s.by[c])+' of '+fmt(cap),'تجاوزت حد «'+c+'»: '+fmt(s.by[c])+' من '+fmt(cap))]);else if(p>=.8)out.push(['',L('Close to the limit for “'+c+'”: '+fmt(cap-s.by[c])+' left','قربت من حد «'+c+'»: باقي '+fmt(cap-s.by[c]))]);});
+ if(!OPT.weeklyBudget)S.cats.forEach(c=>{const cap=S.caps[c];if(!cap)return;const p=(s.by[c]||0)/cap;if(p>=1)out.push(['r',L('Over the limit for “'+c+'”: '+fmt(s.by[c])+' of '+fmt(cap),'تجاوزت حد «'+c+'»: '+fmt(s.by[c])+' من '+fmt(cap))]);else if(p>=.8)out.push(['',L('Close to the limit for “'+c+'”: '+fmt(cap-s.by[c])+' left','قربت من حد «'+c+'»: باقي '+fmt(cap-s.by[c]))]);});
  const wby=wkByCat();S.cats.forEach(c=>{const cap=(S.capsW||{})[c];if(!cap)return;const p=(wby[c]||0)/cap;if(p>=1)out.push(['r',L('Over the weekly limit for “'+c+'”: '+fmt(wby[c])+' of '+fmt(cap),'تجاوزت حد الأسبوع لـ«'+c+'»: '+fmt(wby[c])+' من '+fmt(cap))]);else if(p>=.8)out.push(['',L('Close to the weekly limit for “'+c+'”: '+fmt(cap-wby[c])+' left','قربت من حد الأسبوع لـ«'+c+'»: باقي '+fmt(cap-wby[c]))]);});
  if(ym===pk(today())&&s.ic>0){const el=Math.min(1,Math.max(.05,(t-a)/(b-a)));if(s.sp>s.ic*el*1.3&&s.sp>s.ic*.3)out.push(['','ضميرك: صرفت '+Math.round(s.sp/s.ic*100)+'% من الدخل وعدا '+Math.round(el*100)+'% من الشهر بس. هدّي شوية.']);}
  const od=S.commitments.filter(c=>active(c)&&!paidIn(c,ym)&&c.day&&ym===pk(today())&&+c.day<new Date().getDate()&&SD()===1);if(od.length)out.push(['r','متأخر: '+od.map(c=>c.title).join('، ')]);
  if(S.settings.reminder&&new Date().getHours()>=21&&!S.expenses.some(e=>e.date===today()))out.push(['','لسه ما سجلتش مصروف النهاردة. لو صرفت حاجة سجلها قبل ما تنام.']);
  return out;}
 async function api(p,m='GET',b){const r=await fetch('/api/'+p,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});if(r.status===401&&p!=='login'){S=null;return render();}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'خطأ');return j;}
-async function load(){try{S=await api('state');if(!ym)ym=pk(today());await wLoad();}catch(e){S=null;}render();}
+async function load(){try{S=await api('state');if(!ym)ym=pk(today());await optLoad();await wLoad();}catch(e){S=null;}render();}
 function render(){
  const a=$('#app');
  document.body.dataset.th=TH;document.body.classList.toggle('dark',TH==='classic'&&(!S||!S.settings||S.settings.theme!=='light')||TH==='luxe'||TH==='ark');
@@ -336,7 +341,7 @@ const views={
     <a class="card" href="parents.html" style="margin:0;text-decoration:none;text-align:center;padding:16px 6px;display:block"><div class="qlic" style="font-size:24px;line-height:30px;text-align:center">✏️</div><div style="font-weight:700;margin-top:6px;font-size:14px">${L('Parents','الوالدين')}</div></a>
   </div>
   ${walletCard()}
-  ${budget}
+  ${OPT.dailyNum?budget:''}
   ${due.length?`<div class="card"><h3>${I.bell} Due soon</h3>${due.map(c=>`<div class="row c"><div class="t">${esc(c.title)}${dueTxt(c)}<small>${esc(c.owner||'')}${c.day?' · يوم '+esc(c.day):''}</small></div><div class="amt">${fmt(c.amount)}</div></div>`).join('')}</div>`:''}
   ${wkCard()}${hwCard()}${pushBar()}${homeCal()}<div class="card" onclick="openSec('todo')"><h3>${I.check} Tasks today <span class="mut" style="margin-inline-start:auto;font-weight:400">${L(todoDone+' of '+(todo.length+todoDone)+' done',todoDone+' من '+(todo.length+todoDone)+' خلصت')}</span></h3>${todo.slice(0,4).map(d=>`<div class="row c"><div class="t">${esc(d.title)}<small>${esc(d.who||'')}${d.from&&d.from!==d.who?' · '+(LANG==='ar'?'من ':'from ')+esc(d.from):''}</small></div></div>`).join('')||'<div class="empty">No open tasks</div>'}</div>
   ${(()=>{const day=(S.prayers&&S.prayers[t])||{};const c=a=>(a||[]).filter(Boolean).length;return `<div class="card" onclick="openSec('pray')"><h3>${L('Prayers today','صلوات النهاردة')} <span class="mut" style="margin-inline-start:auto;font-weight:400">${c(day[S.me.id])}/5</span></h3><div class="mut">${L('Your five prayers, saved on your account','صلواتك الخمس، محفوظة على حسابك')}</div></div>`;})()}
@@ -347,7 +352,7 @@ const views={
  rep(){const s=stats();const tot=S.goals.reduce((a,g)=>a+gs(g),0);
   return mon()+`<div class="grid"><div class="stat"><b>${fmt(s.ic)}</b><small>Income</small></div><div class="stat"><b>${fmt(s.sp)}</b><small>Spent</small></div><div class="stat"><b>${fmt(s.unpaid)}</b><small>Still due</small></div><div class="stat ${s.ic&&s.left<0?'bad':''}"><b>${fmt(s.ic?s.left:0)}</b><small>Left</small></div></div><br>`+reports(s)+`<div class="card"><h3>Savings goals</h3>${S.goals.map(g=>{const sv=gs(g),p=g.target?Math.min(100,sv/g.target*100):0;return `<div style="margin:9px 0"><div style="display:flex;justify-content:space-between"><span>${esc(g.title)}</span><span class="mut">${fmt(sv)}${g.target?' of '+fmt(g.target):''}</span></div>${g.target?`<div class="bar"><i style="width:${p}%"></i></div>`:''}</div>`}).join('')||'<div class="empty">No goals yet</div>'}</div><div class="card"><h3>Export</h3><div class="grid"><button class="btn" onclick="printSheet()">${I.print} Print / PDF</button><button class="btn o" onclick="exportCsv()">${I.down} Excel file</button></div></div>`;},
  me(){const st=S.settings;const R=(ic,t,sub,fn)=>`<div class="row" onclick="${fn}"><span class="gi">${ic}</span><div class="t">${t}${sub?`<small>${sub}</small>`:''}</div><span class="cv">${I.chev}</span></div>`;
-  return `<div class="card"><h3>Family members</h3>${S.members.map(m=>`<div class="row c" onclick="editMember('${m.id}')"><img class="av" src="${esc(m.photo||'')}" onerror="this.style.visibility='hidden'"><div class="t"><b>${esc(m.name)}</b> <span class="mut">${esc(m.role)}</span><small>${m.born?fd(m.born)+' · '+age(m.born):'Tap to add a birthday'}</small></div></div>`).join('')}<button class="btn o" style="margin-top:8px" onclick="editMember()">+ Add member</button></div>
+  return `${optCard()}<div class="card"><h3>Family members</h3>${S.members.map(m=>`<div class="row c" onclick="editMember('${m.id}')"><img class="av" src="${esc(m.photo||'')}" onerror="this.style.visibility='hidden'"><div class="t"><b>${esc(m.name)}</b> <span class="mut">${esc(m.role)}</span><small>${m.born?fd(m.born)+' · '+age(m.born):'Tap to add a birthday'}</small></div></div>`).join('')}<button class="btn o" style="margin-top:8px" onclick="editMember()">+ Add member</button></div>
   <div class="card">${R(I.gear,'Language',LANG==='ar'?'العربية':'English',"setLang(LANG==='ar'?'en':'ar')")}${R(I.eye,'Hide numbers',st.privacy?'On':'Off','togglePriv()')}${R(I.brush,'Appearance and icons',esc((THEMES.find(x=>x[0]===TH)||[0,''])[1]),'settings()')}${R(I.print,'Print / PDF','Monthly report for printing','printSheet()')}${R(I.down,'Export to Excel','CSV file','exportCsv()')}${R(I.bell,'Evening reminder',st.reminder?'On':'Off','settings()')}${R(I.key,'Change password','','editPw()')}${R(I.out,'Log out','','logout()')}</div>`;},
  spend(){const s=stats();
   const seg=`<div class="seg">${[['ops','العمليات'],['budget','الميزانية'],['rep','التقارير']].map(x=>`<button class="${sm===x[0]?'on':''}" onclick="sm='${x[0]}';render()">${x[1]}</button>`).join('')}</div>`;
