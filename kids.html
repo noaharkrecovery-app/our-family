@@ -138,6 +138,8 @@ function wish(title,pic,ev){
   fetch('/api/c/items',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({kind:'wish',title:title,pic:pic,who:kid().name})})
     .then(function(){return load();}).then(function(){BUSY=false;SCREEN='wish';say('هنحاول نحققها');render();}).catch(function(){BUSY=false;});
 }
+var QK=(location.search.match(/[?&]k=(tia|yasin)/)||[])[1];if(QK)K=QK;
+var QS=(location.search.match(/[?&]s=(hw|stars|wish|home)/)||[])[1];if(QS)SCREEN=QS;
 load().then(function(j){if(!j){render();return;}render();}).catch(function(){render();});
 </script>
 <button class="exit" onclick="location.href='/test.html'" title="بابا وماما">⌂</button>
