@@ -55,7 +55,7 @@ h2{font-size:17px;margin:0 0 10px}
 <div class="badge">نسخة تجريبية</div>
 <h1>المحافظ 💰</h1>
 
-<div class="card" id="impcard" style="display:none;border:2px dashed #9cc4e8"><h2>دفعة ديسمبر جاهزة</h2><div class="s" style="margin-bottom:10px">٢١ حركة: دخل تقى ٨٬٠٠٠، دخل زكريا ٦٬٠٠٠، تحويل الحاج إبراهيم ١٠٬٠٠٠، تحويل ١٬٠٠٠ لتقى، و١٨ مصروف من محفظة تقى من ١/١٢ لـ٥/١٢.</div><button class="save" onclick="doImport()">استيراد الدفعة دلوقتي</button></div>
+<div class="card" id="impcard" style="display:none;border:2px dashed #9cc4e8"><h2>دفعة ديسمبر جاهزة</h2><div class="s" style="margin-bottom:10px">٢٢ حركة: دخل تقى ٨٬٠٠٠، دخل زكريا ٦٬٠٠٠، تحويل الحاج إبراهيم ١٠٬٠٠٠، تحويل ١٬٠٠٠ لتقى، و١٨ مصروف من محفظة تقى من ١/١٢ لـ٥/١٢.</div><button class="save" onclick="doImport()">استيراد الدفعة دلوقتي</button></div>
 <div class="card total"><div class="l">إجمالي الفلوس في المحفظتين</div><div class="n" id="tot">—</div></div>
 
 <div class="wallets">
@@ -174,7 +174,7 @@ function close1(){document.getElementById('sh').classList.remove('on');}
 function pickW(w){W=w;[].forEach.call(document.querySelectorAll('#wpick button'),function(b){b.classList.toggle('on',b.getAttribute('data-w')===w);b.classList.toggle('t',b.getAttribute('data-w')==='touka');});}
 function pickT(w){T=w;[].forEach.call(document.querySelectorAll('#tpick button'),function(b){b.classList.toggle('on',b.getAttribute('data-w')===w);b.classList.toggle('t',b.getAttribute('data-w')==='touka');});}
 
-function doImport(){if(!confirm('استيراد ٢١ حركة لشهر ديسمبر في المحافظ؟'))return;BATCH.forEach(function(e){D.entries.push(Object.assign({},e));});kvSet('wallets',D).then(function(){document.getElementById('impcard').style.display='none';render();toast('اتستوردت الدفعة');}).catch(function(x){toast('مش اتحفظت: '+x.message);});}
+function doImport(){if(!confirm('استيراد ٢٢ حركة لشهر ديسمبر في المحافظ؟'))return;BATCH.forEach(function(e){D.entries.push(Object.assign({},e));});kvSet('wallets',D).then(function(){document.getElementById('impcard').style.display='none';render();toast('اتستوردت الدفعة');}).catch(function(x){toast('مش اتحفظت: '+x.message);});}
 function save1(){
   var a=parseFloat(document.getElementById('amt').value);
   if(!a||a<=0){toast('اكتب مبلغ صحيح');return;}
