@@ -227,6 +227,24 @@ function render(){
       }).join(''):'<div class="empty"><span class="e">🎉</span>خلصت كل حاجة!<div class="note">مفيش واجبات مستنية دلوقتي.</div></div>');
     return;
   }
+  if(SCREEN==='tasks'&&K==='yasin'){
+    var yl=TASKS.yasin,yd=weekDays()[KDAY==null?dayIdx(new Date()):KDAY],yn=kid().name;
+    var pend=yl.filter(function(t){return !hasTask(yn,yd,t.id);});
+    if(pend.length){
+      var t0=pend[0];
+      A.innerHTML='<div class="bar"><div class="mascot">'+kid().emoji+'</div><div class="who">'+(LK==='ar'?'مهمة واحدة':'One task')+'</div><button class="langbtn" onclick="setLang(LK===\'ar\'?\'en\':\'ar\',event)">'+(LK==='ar'?'ع':'EN')+'</button></div>'+
+        '<div style="background:#fff;border-radius:34px;margin:14px 18px;padding:26px 18px;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.06),0 20px 40px rgba(0,0,0,.10)">'+
+        '<div style="font-size:96px;line-height:1">'+t0.e+'</div>'+
+        '<div style="font-size:28px;font-weight:900;margin:14px 0 18px">'+(LK==='ar'?t0.ar:t0.en)+'</div>'+
+        '<button class="speakall" onclick="play(\'ar_task_'+t0.id+'\',event)">🔊 '+(LK==='ar'?'اسمع المهمة':'Listen')+'</button>'+
+        '<div style="margin-top:18px"><button class="tickbtn" style="width:140px;height:140px;font-size:64px;background:'+kid().accent+'" onclick="taskDone(\''+t0.id+'\',event)">✓</button></div>'+
+        '<div style="font-size:16px;font-weight:800;color:#8b8b96;margin-top:10px">'+pend.length+' '+(LK==='ar'?'متبقية':'left')+'</div></div>';
+      return;
+    }
+    A.innerHTML='<div class="bar"><div class="mascot">'+kid().emoji+'</div><div class="who">'+(LK==='ar'?'خلصت!':'Done!')+'</div></div>'+
+      '<div class="empty"><span class="e">🎉</span>'+(LK==='ar'?'خلصت كل المهام!':'All tasks done!')+'<div class="note">'+(LK==='ar'?'برافو يا ياسين':'Bravo Yasin')+'</div></div>';
+    return;
+  }
   if(SCREEN==='tasks'){
     var tl=TASKS[K]||[],dd=weekDays()[KDAY==null?dayIdx(new Date()):KDAY],bn=kid().name;
     A.innerHTML='<div class="bar"><button class="back" onclick="go(\'home\')">↩</button><div class="who">'+(LK==='ar'?'مهامي':'My tasks')+'</div><button class="langbtn" onclick="setLang(LK===\'ar\'?\'en\':\'ar\',event)">'+(LK==='ar'?'ع':'EN')+'</button></div>'+
