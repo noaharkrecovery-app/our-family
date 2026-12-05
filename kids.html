@@ -25,14 +25,24 @@ body{background:#fff;overflow-x:hidden;user-select:none}
 .row .pic{font-size:52px;line-height:1}
 .row .tt{flex:1;font-size:26px;font-weight:900;color:#2a2a33}
 .row .tt small{display:block;font-size:17px;font-weight:700;color:#8b8b96;margin-top:4px}
-.tickbtn{border:0;width:86px;height:86px;border-radius:50%;font-size:40px;color:#fff;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.15);font-family:inherit}
+.tickbtn{border:0;width:96px;height:96px;border-radius:50%;font-size:40px;color:#fff;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.15);font-family:inherit}
 .tickbtn:active{transform:scale(.94)}
+.spk{border:0;width:76px;height:76px;border-radius:50%;background:#fff;box-shadow:0 6px 0 rgba(0,0,0,.10);font-size:32px;cursor:pointer;font-family:inherit}
+.spk:active{transform:scale(.94)}
+.langbtn{border:0;margin-inline-start:auto;background:#fff;border-radius:18px;padding:10px 16px;font-size:22px;font-weight:900;font-family:inherit;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.08)}
+.speakall{width:100%;border:0;border-radius:26px;padding:18px;font-size:24px;font-weight:900;font-family:inherit;background:#fff;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.08)}
+.speakall:active{transform:scale(.97)}
 .back{border:0;background:#fff;border-radius:26px;width:64px;height:64px;font-size:30px;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.08);font-family:inherit}
 .empty{text-align:center;font-size:30px;font-weight:900;color:#5b5b66;padding:40px 20px}
 .empty .e{display:block;font-size:96px;margin-bottom:12px;animation:bob 2s ease-in-out infinite}
 .h1{font-size:34px;font-weight:900;margin:6px 20px 2px;color:#2a2a33}
 .stars{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;font-size:64px;padding:20px}
-.count{text-align:center;font-size:44px;font-weight:900;color:#2a2a33}
+.count{text-align:center;font-size:40px;font-weight:900;color:#2a2a33}
+.board{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;padding:14px 18px}
+.cell{aspect-ratio:1/1;border-radius:20px;background:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:inset 0 0 0 3px rgba(0,0,0,.06)}
+.cell.on{background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.08),0 0 0 3px #ffd75e inset;font-size:34px;animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.5)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.fullbanner{margin:6px 18px;background:#fff;border-radius:24px;padding:16px;text-align:center;font-size:26px;font-weight:900;color:#2a2a33;box-shadow:0 8px 0 rgba(0,0,0,.08)}
 .picks{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;padding:16px 18px 30px}
 .pick{border:0;border-radius:30px;background:#fff;padding:18px 8px;font-family:inherit;cursor:pointer;box-shadow:0 8px 0 rgba(0,0,0,.07),0 14px 26px rgba(0,0,0,.09)}
 .pick:active{transform:scale(.95)}
@@ -53,20 +63,33 @@ var KIDS={
   yasin:{name:'ياسين',emoji:'🦁',bg:'linear-gradient(165deg,#d6ecff 0%,#f3f9ff 55%,#fff3dc 100%)',accent:'#2f8fe0',accent2:'#ffb020',praise:'برافو يا ياسين',hint:'يلا نلعب ونتعلم'}
 };
 var WISHES=[['🧸','لعبة'],['🍭','حلويات'],['🎡','رحلة'],['📚','كتاب'],['🚲','دراجة'],['🍦','آيس كريم'],['🎨','ألوان'],['⚽','كورة'],['🎵','أغاني']];
-var S=null,K=null,SCREEN='home',BUSY=false;var DEMO=null;
+var S=null,K=null,SCREEN='home',BUSY=false,LK='ar',VOICES=[];var DEMO=null;
 if(/[?&]demo/.test(location.search)){DEMO={items:[
  {id:'d1',kind:'hw',who:'تيا',title:'واجب العربي',subj:'عربي',done:false},
  {id:'d2',kind:'hw',who:'تيا',title:'رسمة عن البحر',subj:'فنون',done:false},
  {id:'d3',kind:'hw',who:'ياسين',title:'ألوان الحروف',subj:'حروف',done:false},
  {id:'d4',kind:'hw',who:'تيا',title:'جمع الأرقام',subj:'حساب',done:true},
  {id:'d5',kind:'hw',who:'ياسين',title:'أغنية الحروف',subj:'حروف',done:true},
+ {id:'d6',kind:'hw',who:'تيا',title:'قراية قصة',subj:'عربي',done:true},
+ {id:'d7',kind:'hw',who:'تيا',title:'عدّ لحد ٢٠',subj:'حساب',done:true},
+ {id:'d8',kind:'hw',who:'تيا',title:'تلوين الفواكه',subj:'فنون',done:true},
+ {id:'d9',kind:'hw',who:'تيا',title:'كلمات إنجليزي',subj:'إنجليزي',done:true},
+ {id:'d10',kind:'hw',who:'تيا',title:'ترتيب الشنطة',subj:'مهارات',done:true},
+ {id:'d11',kind:'hw',who:'تيا',title:'صلاة العصر',subj:'دين',done:true},
+ {id:'d12',kind:'hw',who:'تيا',title:'مساعدة ماما',subj:'مهارات',done:true},
+ {id:'d13',kind:'hw',who:'ياسين',title:'أشكال وألوان',subj:'مهارات',done:true},
  {id:'w1',kind:'wish',who:'تيا',title:'لعبة',pic:'🧸',done:false},
  {id:'w2',kind:'wish',who:'ياسين',title:'دراجة',pic:'🚲',done:true}
 ],me:{id:'zakareya',name:'زكريا'}};}
 
 var A=document.getElementById('app');
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});}
-function say(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='ar-EG';u.rate=.95;u.pitch=1.25;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+function pickVoice(lang){try{if(!VOICES.length)VOICES=speechSynthesis.getVoices()||[];var m=VOICES.filter(function(v){return (v.lang||'').toLowerCase().indexOf(lang)===0;});if(lang==='ar'){var eg=m.filter(function(v){return /eg|egy/i.test(v.lang||'');});return eg[0]||m[0]||null;}return m[0]||null;}catch(e){return null;}}
+function say(t,lang){try{if(!('speechSynthesis' in window))return;var lg=lang||LK;var u=new SpeechSynthesisUtterance(t);var v=pickVoice(lg);if(v)u.voice=v;u.lang=(v&&v.lang)||(lg==='ar'?'ar-EG':'en-US');u.rate=lg==='ar'?.92:.98;u.pitch=1.15;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+if('speechSynthesis' in window){try{speechSynthesis.onvoiceschanged=function(){VOICES=speechSynthesis.getVoices()||[];};VOICES=speechSynthesis.getVoices()||[];}catch(e){}}
+function sayItem(id,ev){if(ev)ev.stopPropagation();var it=(S.items||[]).filter(function(i){return i.id===id;})[0];if(!it)return;beep([720]);say((it.title||'')+(it.subj?'، '+it.subj:''));}
+function sayAll(ev){if(ev)ev.stopPropagation();var l=mine('hw').filter(function(i){return !i.done;});if(!l.length){say(LK==='ar'?'خلصت كل حاجة':'All done');return;}beep([700,880]);l.forEach(function(i){say((i.title||'')+(i.subj?'، '+i.subj:''));});}
+function setLang(l,ev){if(ev)ev.stopPropagation();LK=l;beep([640]);render();say(l==='ar'?'عربي':'English');}
 var AC=null;
 function beep(seq){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();var t0=AC.currentTime;seq.forEach(function(f,i){var o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t0+i*0.11);g.gain.exponentialRampToValueAtTime(.25,t0+i*0.11+0.02);g.gain.exponentialRampToValueAtTime(.0001,t0+i*0.11+0.20);o.connect(g);g.connect(AC.destination);o.start(t0+i*0.11);o.stop(t0+i*0.11+0.22);});}catch(e){}}
 function burst(x,y,emoji){for(var i=0;i<10;i++){var d=document.createElement('div');d.className='burst';d.textContent=emoji;d.style.left=x+'px';d.style.top=y+'px';d.style.setProperty('--dx',(Math.random()*260-130)+'px');d.style.setProperty('--dy',(-Math.random()*240-40)+'px');document.body.appendChild(d);(function(el){setTimeout(function(){el.remove();},950);})(d);}}
@@ -98,18 +121,23 @@ function render(){
   }
   if(SCREEN==='hw'){
     var list=mine('hw').filter(function(i){return !i.done;});
-    A.innerHTML='<div class="bar"><button class="back" onclick="go(\'home\')">↩</button><div class="who">واجباتي</div></div>'+
+    A.innerHTML='<div class="bar"><button class="back" onclick="go(\'home\')">↩</button><div class="who">واجباتي</div><button class="langbtn" onclick="setLang(LK===\'ar\'?\'en\':\'ar\',event)">'+(LK==='ar'?'ع':'EN')+'</button></div>'+
+      (list.length?'<div style="padding:0 18px"><button class="speakall" onclick="sayAll(event)">🔊 '+(LK==='ar'?'اسمع كل حاجة':'Listen to all')+'</button></div>':'')+
       (list.length?list.map(function(i){
-        return '<div class="row"><span class="pic">📖</span><div class="tt">'+esc(i.title||'واجب')+(i.subj?'<small>'+esc(i.subj)+'</small>':'')+'</div><button class="tickbtn" style="background:'+kid().accent+'" onclick="done(\''+i.id+'\',event)">✓</button></div>';
+        return '<div class="row"><span class="pic">📖</span><div class="tt">'+esc(i.title||'واجب')+(i.subj?'<small>'+esc(i.subj)+'</small>':'')+'</div><button class="spk" onclick="sayItem(\''+i.id+'\',event)">🔊</button><button class="tickbtn" style="background:'+kid().accent+'" onclick="done(\''+i.id+'\',event)">✓</button></div>';
       }).join(''):'<div class="empty"><span class="e">🎉</span>خلصت كل حاجة!<div class="note">مفيش واجبات مستنية دلوقتي.</div></div>');
     return;
   }
   if(SCREEN==='stars'){
-    var n=stars(),st='';
-    for(var i=0;i<Math.min(n,12);i++)st+='⭐';
-    A.innerHTML='<div class="bar"><button class="back" onclick="go(\'home\')">↩</button><div class="who">نجومي</div></div>'+
-      '<div class="count">'+n+' نجمة</div><div class="stars">'+(st||'✨')+'</div>'+
-      '<div class="note">كل واجب تخلصه بيكسبك نجمة، وكل أمنية تتحقق بيكسبك نجمة كمان.</div>';
+    var n=stars(),CAP=20,filled=Math.min(n,CAP),cells='';
+    for(var i=0;i<CAP;i++){cells+='<div class="cell '+(i<filled?'on':'')+'">'+(i<filled?'⭐':'')+'</div>';}
+    var full=filled>=CAP;
+    A.innerHTML='<div class="bar"><button class="back" onclick="go(\'home\')">↩</button><div class="who">لوحة النجوم</div></div>'+
+      '<div class="count">'+n+' نجمة'+(n>CAP?' · المستوى '+Math.floor(n/CAP):'')+'</div>'+
+      (full?'<div class="fullbanner">🎉 مبروك يا '+kid().name+'! خلصت اللوحة كلها</div>':'')+
+      '<div class="board">'+cells+'</div>'+
+      '<div class="note">'+(LK==='ar'?'كل واجب تخلصه بيكسبك نجمة، وكل أمنية تتحقق بيكسبك نجمة كمان.':'Every task you finish earns a star, and every wish that comes true earns one too.')+'</div>';
+    if(full){beep([660,880,1046,1320]);say('مبروك يا '+kid().name);burst(window.innerWidth/2,240,'🎉');}
     return;
   }
   if(SCREEN==='wish'){
