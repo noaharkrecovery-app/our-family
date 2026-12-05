@@ -38,6 +38,17 @@ body{background:#fff;overflow-x:hidden;user-select:none}
 .h1{font-size:34px;font-weight:900;margin:6px 20px 2px;color:#2a2a33}
 .stars{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;font-size:64px;padding:20px}
 .count{text-align:center;font-size:40px;font-weight:900;color:#2a2a33}
+.daytabs{display:flex;gap:8px;padding:10px 14px;overflow-x:auto}
+.daytab{flex:1;min-width:64px;border:0;border-radius:20px;background:rgba(255,255,255,.85);padding:10px 4px;font-family:inherit;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.06)}
+.daytab.on{background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.10),0 0 0 3px #ffd75e inset}
+.daytab .dn{display:block;font-size:16px;font-weight:900;color:#2a2a33}
+.daytab .dc{display:block;font-size:14px;font-weight:800;color:#b07d00;margin-top:2px;min-height:16px}
+.tickbtn.on{box-shadow:0 6px 0 rgba(0,0,0,.12),0 0 0 4px #ffd75e inset}
+.rwrap{display:grid;grid-template-columns:1fr;gap:10px;padding:6px 18px 10px}
+.rwcard{background:rgba(255,255,255,.9);border-radius:22px;padding:14px 16px;display:flex;align-items:center;gap:14px;box-shadow:0 5px 0 rgba(0,0,0,.06)}
+.rwcard.reached{background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.08),0 0 0 3px #ffd75e inset}
+.rwcard .rwn{font-size:22px;font-weight:900;color:#b07d00;white-space:nowrap}
+.rwcard .rwt{font-size:20px;font-weight:800;color:#2a2a33}
 .board{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;padding:14px 18px}
 .cell{aspect-ratio:1/1;border-radius:20px;background:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:inset 0 0 0 3px rgba(0,0,0,.06)}
 .cell.on{background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.08),0 0 0 3px #ffd75e inset;font-size:34px;animation:pop .35s ease}
@@ -87,6 +98,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function pickVoice(lang){try{if(!VOICES.length)VOICES=speechSynthesis.getVoices()||[];var m=VOICES.filter(function(v){return (v.lang||'').toLowerCase().indexOf(lang)===0;});if(lang==='ar'){var eg=m.filter(function(v){return /eg|egy/i.test(v.lang||'');});return eg[0]||m[0]||null;}return m[0]||null;}catch(e){return null;}}
 function say(t,lang){try{if(!('speechSynthesis' in window))return;var lg=lang||LK;var u=new SpeechSynthesisUtterance(t);var v=pickVoice(lg);if(v)u.voice=v;u.lang=(v&&v.lang)||(lg==='ar'?'ar-EG':'en-US');u.rate=lg==='ar'?.92:.98;u.pitch=1.15;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
 if('speechSynthesis' in window){try{speechSynthesis.onvoiceschanged=function(){VOICES=speechSynthesis.getVoices()||[];};VOICES=speechSynthesis.getVoices()||[];}catch(e){}}
+function sayItemText(t,ev){if(ev)ev.stopPropagation();beep([720]);say(t);}
 function sayItem(id,ev){if(ev)ev.stopPropagation();var it=(S.items||[]).filter(function(i){return i.id===id;})[0];if(!it)return;beep([720]);say((it.title||'')+(it.subj?'، '+it.subj:''));}
 function sayAll(ev){if(ev)ev.stopPropagation();var l=mine('hw').filter(function(i){return !i.done;});if(!l.length){say(LK==='ar'?'خلصت كل حاجة':'All done');return;}beep([700,880]);l.forEach(function(i){say((i.title||'')+(i.subj?'، '+i.subj:''));});}
 function setLang(l,ev){if(ev)ev.stopPropagation();LK=l;beep([640]);render();say(l==='ar'?'عربي':'English');}
@@ -97,6 +109,36 @@ function load(){if(DEMO){S=DEMO;return Promise.resolve(DEMO);}return fetch('/api
 function kid(){return KIDS[K];}
 function mine(kind){return (S.items||[]).filter(function(i){return i.kind===kind&&i.who===kid().name;});}
 function stars(){var d=mine('hw').filter(function(i){return i.done;}).length;var w=mine('wish').filter(function(i){return i.done;}).length;return d+w;}
+var KSTARS={},KREW=null,KDAY=null;
+var BEH=[['👂','سمع الكلام من غير تكرار'],['🗣️','قال بكلامه مش بإيده'],['⏳','استنى دوره'],['🧸','رتب لعبه'],['🤝','ساعد أخوه']];
+var DAYS=['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
+function dkey(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function dayIdx(d){return (d.getDay()+1)%7;}
+function weekDays(){var t=new Date(),i=dayIdx(t),out=[];for(var j=0;j<7;j++){var x=new Date(t.getTime());x.setDate(t.getDate()-i+j);out.push(x);}return out;}
+function board(n){KSTARS[n]=KSTARS[n]||{};return KSTARS[n];}
+function dayStars(n,d){var a=board(n)[dkey(d)]||[];return a.length;}
+function weekTotal(n){return weekDays().reduce(function(s,d){return s+dayStars(n,d);},0);}
+function hasBeh(n,d,id){var a=board(n)[dkey(d)]||[];return a.indexOf(id)>=0;}
+function rewards(){return KREW&&KREW.length?KREW:[[3,'قصة أو لعبة مع بابا'],[5,'نشاط خاص مع ماما أو بابا'],[10,'خروجة أو نشاط تختاره']];}
+function saveStars(){fetch('/api/kv',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({k:'kidStars',v:KSTARS})}).catch(function(){});}
+function loadKv(){return Promise.all([
+  fetch('/api/kv?k=kidStars',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),
+  fetch('/api/kv?k=kidRewards',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;})
+]).then(function(a){if(a[0]&&a[0].v)KSTARS=a[0].v;if(a[1]&&a[1].v)KREW=a[1].v;});}
+function toggleBeh(id,ev){
+  if(!K)return;
+  var d=weekDays()[KDAY==null?dayIdx(new Date()):KDAY];
+  var n=kid().name;
+  if(hasBeh(n,d,id)){beep([520]);return;}
+  board(n)[dkey(d)]=(board(n)[dkey(d)]||[]).concat([id]);
+  saveStars();
+  var x=ev&&ev.clientX?ev.clientX:window.innerWidth/2,y=ev&&ev.clientY?ev.clientY:window.innerHeight/2;
+  burst(x,y,'⭐');beep([660,880,1046]);say(kid().praise);
+  var tot=weekTotal(n),rw=rewards().filter(function(r){return +r[0]===tot;})[0];
+  if(rw){setTimeout(function(){burst(window.innerWidth/2,260,'🎉');say('مبروك! '+rw[1]);},700);}
+  render();
+}
+function setDay(i,ev){if(ev)ev.stopPropagation();KDAY=i;beep([600]);render();}
 function badge(){if(!DEMO)return;if(document.getElementById('dbg'))return;var d=document.createElement('div');d.id='dbg';d.textContent='نسخة تجريبية';d.style.cssText='position:fixed;top:8px;left:8px;background:#111;color:#fff;font-size:13px;font-weight:800;padding:5px 10px;border-radius:10px;opacity:.75;z-index:100';document.body.appendChild(d);}
 function paint(){badge();document.body.style.background=K?kid().bg:'#f6f7fb';document.querySelector('meta[name=theme-color]').setAttribute('content',K?(K==='tia'?'#ffe1f0':'#d6ecff'):'#f6f7fb');}
 function render(){
@@ -129,15 +171,22 @@ function render(){
     return;
   }
   if(SCREEN==='stars'){
-    var n=stars(),CAP=20,filled=Math.min(n,CAP),cells='';
-    for(var i=0;i<CAP;i++){cells+='<div class="cell '+(i<filled?'on':'')+'">'+(i<filled?'⭐':'')+'</div>';}
-    var full=filled>=CAP;
-    A.innerHTML='<div class="bar"><button class="back" onclick="go(\'home\')">↩</button><div class="who">لوحة النجوم</div></div>'+
-      '<div class="count">'+n+' نجمة'+(n>CAP?' · المستوى '+Math.floor(n/CAP):'')+'</div>'+
-      (full?'<div class="fullbanner">🎉 مبروك يا '+kid().name+'! خلصت اللوحة كلها</div>':'')+
-      '<div class="board">'+cells+'</div>'+
-      '<div class="note">'+(LK==='ar'?'كل واجب تخلصه بيكسبك نجمة، وكل أمنية تتحقق بيكسبك نجمة كمان.':'Every task you finish earns a star, and every wish that comes true earns one too.')+'</div>';
-    if(full){beep([660,880,1046,1320]);say('مبروك يا '+kid().name);burst(window.innerWidth/2,240,'🎉');}
+    var n=kid().name,days=weekDays(),di=(KDAY==null?dayIdx(new Date()):KDAY),d=days[di],tot=weekTotal(n);
+    var tabs=days.map(function(x,i){var c=dayStars(n,x);return '<button class="daytab '+(i===di?'on':'')+'" onclick="setDay('+i+',event)"><span class="dn">'+DAYS[i].slice(0,3)+'</span><span class="dc">'+(c?'⭐'+c:'')+'</span></button>';}).join('');
+    var rows=BEH.map(function(b){var on=hasBeh(n,d,b[0]);
+      return '<div class="row"><span class="pic">'+b[0]+'</span><div class="tt" style="font-size:22px">'+b[1]+'</div>'+
+        '<button class="spk" onclick="sayItemText(\''+b[1]+'\',event)">🔊</button>'+
+        '<button class="tickbtn '+(on?'on':'')+'" style="background:'+(on?'#3ec46d':kid().accent)+'" onclick="toggleBeh(\''+b[0]+'\',event)">'+(on?'⭐':'✓')+'</button></div>';}).join('');
+    var rw=rewards().map(function(r){var reached=tot>=+r[0];
+      return '<div class="rwcard '+(reached?'reached':'')+'"><div class="rwn">'+r[0]+' ⭐</div><div class="rwt">'+esc(r[1])+'</div></div>';}).join('');
+    var nextRw=rewards().filter(function(r){return tot<+r[0];})[0];
+    A.innerHTML='<div class="bar"><button class="back" onclick="go(\'home\')">↩</button><div class="who">لوحة النجوم</div><button class="langbtn" onclick="setLang(LK===\'ar\'?\'en\':\'ar\',event)">'+(LK==='ar'?'ع':'EN')+'</button></div>'+
+      '<div class="count">'+tot+' نجمة الأسبوع ده</div>'+
+      (nextRw?'<div class="note" style="padding-bottom:0">فاضل '+((+nextRw[0])-tot)+' نجمة وتوصل: '+esc(nextRw[1])+'</div>':'<div class="note" style="padding-bottom:0">وصلتوا كل المكافآت 🎉</div>')+
+      '<div class="daytabs">'+tabs+'</div>'+
+      rows+
+      '<div class="h1">المكافآت</div><div class="rwrap">'+rw+'</div>'+
+      '<div class="note">النجوم بتتجمع طول الأسبوع، ومش بنشيل نجمة أبدًا. كل طفل لوحته لوحده.</div>';
     return;
   }
   if(SCREEN==='wish'){
@@ -169,7 +218,7 @@ function wish(title,pic,ev){
 }
 var QK=(location.search.match(/[?&]k=(tia|yasin)/)||[])[1];if(QK)K=QK;
 var QS=(location.search.match(/[?&]s=(hw|stars|wish|home)/)||[])[1];if(QS)SCREEN=QS;
-load().then(function(j){if(!j){render();return;}render();}).catch(function(){render();});
+load().then(function(j){if(!j){render();return;}return loadKv().then(function(){render();});}).catch(function(){render();});
 </script>
 <button class="exit" onclick="location.href='/test.html'" title="بابا وماما">⌂</button>
 </body>
