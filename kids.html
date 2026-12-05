@@ -75,10 +75,21 @@ body{background:#fff;overflow-x:hidden;user-select:none}
 <script src="/audio3.js"></script>
 <script src="/audio4.js"></script>
 <script src="/audio5.js"></script>
+<script src="/audio6.js"></script>
+<script src="/audio7.js"></script>
+<script src="/audio8.js"></script>
 <script>
 var KIDS={
   tia:{name:'تيا',emoji:'🦄',bg:'linear-gradient(165deg,#ffe1f0 0%,#fff6fb 55%,#e9fbfa 100%)',accent:'#ff5fa2',accent2:'#35c5c0',praise:'أحسنت يا تيا',hint:'يلا نلعب ونتعلم'},
   yasin:{name:'ياسين',emoji:'🦁',bg:'linear-gradient(165deg,#d6ecff 0%,#f3f9ff 55%,#fff3dc 100%)',accent:'#2f8fe0',accent2:'#ffb020',praise:'برافو يا ياسين',hint:'يلا نلعب ونتعلم'}
+};
+var TASKS={
+ tia:[{id:'tia1',e:'💧',ar:'هات كوباية مية واشربها',en:'Bring a cup of water and drink it'},
+      {id:'tia2',e:'🧸',ar:'عدّ خمس لعب وقول اسم كل واحدة',en:'Count five toys and say each name'},
+      {id:'tia3',e:'🤗',ar:'احضن حضن كبير وقول بحبك',en:'Give a big hug and say I love you'}],
+ yasin:[{id:'yasin1',e:'🐰',ar:'اقفز تلات مرات زي الأرنب',en:'Jump three times like a bunny'},
+        {id:'yasin2',e:'🚗',ar:'هات لعبتك المفضلة ووريهالي',en:'Bring your favourite toy and show it'},
+        {id:'yasin3',e:'📣',ar:'قول اسمك بصوت عالي واسم ماما وبابا',en:'Say your name loudly and the names of mom and dad'}]
 };
 var WISHES=[['🧸','لعبة'],['🍭','حلويات'],['🎡','رحلة'],['📚','كتاب'],['🚲','دراجة'],['🍦','آيس كريم'],['🎨','ألوان'],['⚽','كورة'],['🎵','أغاني']];
 var WHOSAID=false;var S=null,K=null,SCREEN='home',BUSY=false,LK='ar',VOICES=[];var DEMO=null;
@@ -131,6 +142,17 @@ function dayIdx(d){return (d.getDay()+1)%7;}
 function weekDays(){var t=new Date(),i=dayIdx(t),out=[];for(var j=0;j<7;j++){var x=new Date(t.getTime());x.setDate(t.getDate()-i+j);out.push(x);}return out;}
 function board(n){KSTARS[n]=KSTARS[n]||{};return KSTARS[n];}
 function dayStars(n,d){var a=board(n)[dkey(d)]||[];return a.length;}
+function hasTask(n,d,id){var a=board(n)[dkey(d)]||[];return a.indexOf('T'+id)>=0;}
+function tasksLeft(){var d=weekDays()[KDAY==null?dayIdx(new Date()):KDAY],n=kid().name;return (TASKS[K]||[]).filter(function(t){return !hasTask(n,d,t.id);}).length;}
+function taskDone(id,ev){
+  var d=weekDays()[KDAY==null?dayIdx(new Date()):KDAY],n=kid().name;
+  var x=ev&&ev.clientX?ev.clientX:window.innerWidth/2,y=ev&&ev.clientY?ev.clientY:window.innerHeight/2;
+  if(hasTask(n,d,id)){play('ar_done_'+id);return;}
+  board(n)[dkey(d)]=(board(n)[dkey(d)]||[]).concat(['T'+id]);
+  if(!PREVIEW)saveStars();
+  burst(x,y,'⭐');burst(x,y,'✨');beep([700,930,1180]);play('ar_done_'+id);
+  render();
+}
 function weekTotal(n){return weekDays().reduce(function(s,d){return s+dayStars(n,d);},0);}
 function hasBeh(n,d,id){var a=board(n)[dkey(d)]||[];return a.indexOf(id)>=0;}
 function rewards(){return KREW&&KREW.length?KREW:[[3,'قصة أو لعبة مع بابا'],[5,'نشاط خاص مع ماما أو بابا'],[10,'خروجة أو نشاط تختاره']];}
@@ -182,6 +204,7 @@ function render(){
       '<button class="tile" onclick="go(\'hw\')" style="box-shadow:0 8px 0 '+kid().accent+'55,0 18px 34px rgba(0,0,0,.10)"><span class="big">📚</span><span class="lbl">واجباتي</span><span class="sub">'+hw.length+' مستنيين</span></button>'+
       '<button class="tile" onclick="go(\'stars\')" style="box-shadow:0 8px 0 '+kid().accent2+'55,0 18px 34px rgba(0,0,0,.10)"><span class="big">⭐</span><span class="lbl">نجومي</span><span class="sub">'+stars()+' نجمة</span></button>'+
       '<button class="tile wide" onclick="go(\'wish\')"><span class="big">🎁</span><span class="lbl">أمنياتي</span><span class="sub">'+ws.length+' أمنية</span></button>'+
+      '<button class="tile wide" onclick="go(\'tasks\')" style="box-shadow:0 8px 0 '+kid().accent2+'55,0 18px 34px rgba(0,0,0,.10)"><span class="big">🎯</span><span class="lbl">مهامي</span><span class="sub">'+tasksLeft()+' مستنيين</span></button>'+
       '</div>';
     return;
   }
@@ -192,6 +215,17 @@ function render(){
       (list.length?list.map(function(i){
         return '<div class="row"><span class="pic">📖</span><div class="tt">'+esc(i.title||'واجب')+(i.subj?'<small>'+esc(i.subj)+'</small>':'')+'</div><button class="spk" onclick="sayItem(\''+i.id+'\',event)">🔊</button><button class="tickbtn" style="background:'+kid().accent+'" onclick="done(\''+i.id+'\',event)">✓</button></div>';
       }).join(''):'<div class="empty"><span class="e">🎉</span>خلصت كل حاجة!<div class="note">مفيش واجبات مستنية دلوقتي.</div></div>');
+    return;
+  }
+  if(SCREEN==='tasks'){
+    var tl=TASKS[K]||[],dd=weekDays()[KDAY==null?dayIdx(new Date()):KDAY],bn=kid().name;
+    A.innerHTML='<div class="bar"><button class="back" onclick="go(\'home\')">↩</button><div class="who">'+(LK==='ar'?'مهامي':'My tasks')+'</div><button class="langbtn" onclick="setLang(LK===\'ar\'?\'en\':\'ar\',event)">'+(LK==='ar'?'ع':'EN')+'</button></div>'+
+      '<div style="padding:0 18px"><button class="speakall" onclick="play(\'ar_task_\'+tl[0].id)">🔊 '+(LK==='ar'?'اسمع المهمة':'Listen')+'</button></div>'+
+      tl.map(function(t){var done=hasTask(bn,dd,t.id);
+        return '<div class="row"><span class="pic">'+t.e+'</span><div class="tt">'+(LK==='ar'?t.ar:t.en)+'</div>'+
+        '<button class="spk" onclick="play(\'ar_task_'+t.id+'\',event)">🔊</button>'+
+        '<button class="tickbtn" style="background:'+(done?'#28c07a':kid().accent)+'" onclick="taskDone(\''+t.id+'\',event)">'+(done?'★':'✓')+'</button></div>';
+      }).join('');
     return;
   }
   if(SCREEN==='stars'){
