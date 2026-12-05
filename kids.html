@@ -117,7 +117,26 @@ var A=document.getElementById('app');
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});}
 var ACACHE={},CUR=null;
 function clipURL(n){var k=LK+'_'+n;try{if(window.KIDAUDIO&&KIDAUDIO[k])return KIDAUDIO[k];}catch(e){}return '/audio/'+k+'.mp3';}
-function play(n){try{var u=clipURL(n);var a=ACACHE[u];if(!a){a=new Audio(u);a.preload='auto';ACACHE[u]=a;}if(CUR&&CUR!==a){try{CUR.pause();}catch(_){}}CUR=a;try{a.currentTime=0;}catch(_){}var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});return a;}catch(e){return null;}}
+var ONE=null,UNLOCKED=false,LASTCLIP=null;
+var SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQAAAAA=';
+function unlockAudio(){try{ONE=ONE||new Audio();if(!ONE.src||ONE.src.indexOf('data:audio/wav')===0){ONE.src=SILENT;}var p=ONE.play();if(p&&p.then){p.then(function(){UNLOCKED=true;}).catch(function(){});}else{UNLOCKED=true;}}catch(e){}
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){}}
+document.addEventListener('touchstart',unlockAudio,{passive:true});
+document.addEventListener('click',unlockAudio);
+function soundHint(){if(document.getElementById('shint'))return;var b=document.createElement('button');b.id='shint';b.textContent='🔊 المس لتشغيل الصوت';b.style.cssText='position:fixed;bottom:70px;left:50%;transform:translateX(-50%);z-index:200;border:0;border-radius:22px;padding:16px 26px;font-size:22px;font-weight:900;font-family:inherit;background:#ffb020;color:#3a2400;box-shadow:0 8px 20px rgba(0,0,0,.25)';b.onclick=function(){unlockAudio();if(LASTCLIP)play(LASTCLIP);setTimeout(function(){var x=document.getElementById('shint');if(x)x.remove();},1200);};document.body.appendChild(b);}
+var ABUF={},CURSRC=null;
+function startBuf(n){try{if(CURSRC){try{CURSRC.stop();}catch(_){}}var src=AC.createBufferSource();src.buffer=ABUF[n];src.connect(AC.destination);src.start(0);CURSRC=src;}catch(e){}}
+function playEl(u){try{ONE=ONE||new Audio();try{ONE.pause();}catch(_){}ONE.src=u;try{ONE.currentTime=0;}catch(_){}var pr=ONE.play();if(pr&&pr.catch)pr.catch(function(){soundHint();});}catch(e){}}
+function play(n){LASTCLIP=n;var u=clipURL(n);if(!u)return null;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended'){AC.resume();}}
+  catch(e){AC=null;}
+  if(!AC){playEl(u);return null;}
+  if(ABUF[n]){startBuf(n);return null;}
+  fetch(u).then(function(r){return r.arrayBuffer();}).then(function(b){
+    return new Promise(function(res,rej){try{var q=AC.decodeAudioData(b,res,rej);if(q&&q.then)q.then(res,rej);}catch(e){rej(e);}});
+  }).then(function(buf){ABUF[n]=buf;startBuf(n);}).catch(function(){playEl(u);});
+  return null;}
+
 function preload(list){/* clips ship inside /audio.js as data URIs, so they are ready instantly */}
 function kidClips(){var p=K==='yasin'?'praise_yasin':'praise_tia',h=K==='yasin'?'hello_yasin':'hello_tia';return [p,h,'tile_hw','tile_stars','tile_wishes','b1','b2','b3','b4','b5','listen','alldone','stars_week','reward_3','reward_5','reward_10','who'];}
 function playSeq(list){var i=0;(function next(){if(i>=list.length)return;var a=play(list[i++]);if(!a)return;a.onended=function(){setTimeout(next,120);};})();}
@@ -202,7 +221,7 @@ function render(){
       Object.keys(KIDS).map(function(k){var x=KIDS[k];return '<button class="tile" onclick="pick(\''+k+'\')"><span class="big">'+x.emoji+'</span><span class="lbl">'+x.name+'</span></button>';}).join('')+
       '</div>'+
       '<div style="padding:0 18px"><button class="speakall" onclick="play(\'who\')">🔊 '+(LK==='ar'?'اسمع السؤال':'Listen')+'</button></div>';
-    if(!WHOSAID){WHOSAID=true;setTimeout(function(){try{play('who');}catch(e){}},400);}
+    if(!WHOSAID){WHOSAID=true;setTimeout(function(){if(UNLOCKED){try{play('who');}catch(e){}}},600);}
     return;
   }
   if(SCREEN==='home'){
