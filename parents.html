@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f3ec">
+<title>مساحة الوالدين</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#f6f3ec;color:#2c2a26;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding-bottom:90px}
+.wrap{max-width:820px;margin:0 auto;padding:16px 14px 30px}
+h1{font-size:24px;margin:6px 4px 4px;font-weight:900}
+.sub{color:#7d766a;font-size:14px;margin:0 4px 16px;line-height:1.7}
+.card{background:#fff;border-radius:20px;padding:16px 16px 18px;margin:0 0 14px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.card h2{font-size:18px;margin:0 0 4px;font-weight:900;display:flex;align-items:center;gap:8px}
+.card .lead{color:#7d766a;font-size:13px;line-height:1.8;margin:0 0 12px}
+.pledge{display:flex;gap:10px;align-items:flex-start;background:#fbf9f4;border-radius:14px;padding:12px;margin-bottom:8px;font-size:15px;line-height:1.7}
+.pledge .n{width:26px;height:26px;border-radius:50%;background:#1f7a6d;color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.btn{border:0;border-radius:14px;padding:12px 16px;font-family:inherit;font-size:15px;font-weight:800;background:#1f7a6d;color:#fff;cursor:pointer}
+.btn.o{background:#efece4;color:#2c2a26}
+.btn:active{transform:scale(.98)}
+.step{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #f0ece3;font-size:15px;line-height:1.75}
+.step:last-child{border:0}
+.step .i{width:28px;height:28px;border-radius:9px;background:#eaf4f2;color:#1f7a6d;font-weight:900;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.quote{background:#eaf4f2;border-radius:14px;padding:14px;font-size:17px;font-weight:800;line-height:1.7;color:#155e54;margin-top:12px;text-align:center}
+.swap{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px;line-height:1.6}
+.swap .bad{background:#fdeeee;border-radius:12px;padding:10px;color:#8a3b3b}
+.swap .good{background:#eef7f0;border-radius:12px;padding:10px;color:#1f6b3f}
+.swap .hd{font-size:12px;font-weight:900;opacity:.7;display:block;margin-bottom:4px}
+.q{font-size:15px;line-height:1.8;margin:0 0 8px}
+textarea{width:100%;min-height:64px;border:1px solid #e6e1d6;border-radius:12px;padding:10px;font-family:inherit;font-size:15px;background:#fbf9f4;resize:vertical}
+.row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{border:1px solid #e6e1d6;background:#fff;border-radius:999px;padding:8px 14px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.chip.on{background:#1f7a6d;color:#fff;border-color:#1f7a6d}
+.task{display:flex;gap:10px;align-items:center;background:#fbf9f4;border-radius:14px;padding:12px;margin-bottom:8px;font-size:15px}
+.task input{width:22px;height:22px;accent-color:#1f7a6d}
+.bar{height:10px;border-radius:999px;background:#efece4;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:#1f7a6d;width:0}
+.fab{position:fixed;inset-inline-end:16px;bottom:16px;border:0;border-radius:999px;padding:16px 22px;background:#b3452f;color:#fff;font-family:inherit;font-size:16px;font-weight:900;box-shadow:0 8px 22px rgba(179,69,47,.35);cursor:pointer;z-index:40}
+.sheet{position:fixed;inset:0;background:#fff;z-index:60;padding:22px;display:none;overflow:auto}
+.sheet.on{display:block}
+.sheet h2{font-size:24px;margin:0 0 6px}
+.sheet .big{font-size:26px;font-weight:900;line-height:1.6;color:#155e54;background:#eaf4f2;border-radius:18px;padding:18px;margin:16px 0;text-align:center}
+.small{color:#8a8275;font-size:13px;line-height:1.7}
+.note{background:#fff7e6;border-radius:14px;padding:12px;font-size:14px;line-height:1.8;color:#6b5622}
+.rw{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.rw input[type=number]{width:64px;border:1px solid #e6e1d6;border-radius:10px;padding:8px;font-family:inherit;font-size:15px;text-align:center}
+.rw input[type=text]{flex:1;border:1px solid #e6e1d6;border-radius:10px;padding:8px;font-family:inherit;font-size:15px}
+.save{position:fixed;inset-inline-start:0;inset-inline-end:0;bottom:0;background:#fff;padding:10px 14px;border-top:1px solid #eee;display:none}
+.toast{position:fixed;bottom:84px;inset-inline-start:16px;inset-inline-end:16px;background:#2c2a26;color:#fff;padding:12px 16px;border-radius:14px;font-size:14px;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;z-index:70}
+.toast.on{opacity:.95}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">...</div>
+<button class="fab" onclick="sheet(1)">محتاج لحظة</button>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+<script>
+var S=null,KV={},WHO='zakareya';
+var CHARTER=['مفيش ضرب ولا عنف جسدي مهما حصل','مفيش إهانة ولا تهديد ولا صراخ كوسيلة تأديب','مفيش خلاف بينّا على تربية الولاد قدامهم','نسمع إحساسهم حتى لما نرفض طلبهم','لو غلطنا نعتذر ونصلّح، ومن غير تبرير'];
+var ANGER=['وقف الكلام فورًا','ابعد إيدك عن الطفل ومتقربش منه وإنت منفعل','لو الطفل في أمان، خد مسافة قصيرة واطلب من التاني يستلم','خد نفس ببطء واشرب مياه واهدى','ارجع كمّل التعامل لما تقدر تتكلم من غير تهديد أو أذى'];
+var SWAPS=[['إنتوا مبتبسمعوش الكلام ليه؟','أنا طلبت حاجة محددة، تعالى ننفذها'],['هزريك لو عملت كده','مش هسمح بالسلوك ده'],['إنتوا جننتوني','أنا متضايق ومحتاج أهدى'],['شوف أختك أحسن منك','أنا بتكلم عن تصرفك إنت'],['اسكت ومتتعيطش','أنا سامعك، احكيلي'],['عيب إنت الكبير','كل واحد مسؤول عن تصرفه']];
+var FIX=['اعتذر بصراحة: «أنا آسف إني زعقت، ده مكانش صح»','متلومش الطفل: «أنا زعقت عشان إنت...» مش اعتذار','متطالبش بمسامحة فورية، سيبها وقتها','اثبت التغيير بالسلوك مش بالكلام بس'];
+var RESET=['اتفقنا على عدم الضرب أو الإهانة','استخدمنا طلبات قصيرة وواضحة','وقفنا نفسنا قبل الانفعال','خصصنا وقتًا منفردًا لكل طفل','اعتذرنا لو أخطأنا','مدحنا سلوكًا إيجابيًا لكل طفل','راجعنا يومنا مع بعض'];
+var REVIEWQ=['إمتى فقدت أعصابي النهاردة؟','إيه اللي كان ممكن أعمله بشكل مختلف؟','إيه التصرف الإيجابي اللي عملته مع الولاد النهاردة؟'];
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});}
+function toast(t){var d=document.getElementById('toast');d.textContent=t;d.classList.add('on');setTimeout(function(){d.classList.remove('on');},2200);}
+function kvGet(k){return fetch('/api/kv?k='+k,{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null;}).then(function(j){return j&&j.v!=null?j.v:null;}).catch(function(){return null;});}
+function kvSet(k,v){return fetch('/api/kv',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({k:k,v:v})}).then(function(r){return r.json();}).then(function(j){if(!j||!j.ok)throw new Error((j&&j.error)||'error');return j;}).catch(function(e){toast('مش اتحفظ: '+e.message);});}
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function sheet(on){
+  var el=document.getElementById('sheet');
+  if(!on){el.classList.remove('on');el.innerHTML='';return;}
+  el.innerHTML='<h2>وقف لحظة</h2><p class="small">ده مش عقاب لنفسك، ده مساحة ترجع منها أهدى.</p>'+
+    ANGER.map(function(t,i){return '<div class="step"><span class="i">'+(i+1)+'</span><div>'+t+'</div></div>';}).join('')+
+    '<div class="big">«أنا متضايق دلوقتي ومحتاج أهدى شوية، وبعدها هنتكلم»</div>'+
+    '<p class="small">لو مفيش شخص تاني يستلم الموقف، خليك قريب من الأطفال للحفاظ على سلامتهم، ومتحاولش تدخل في مواجهة وإنت فاقد السيطرة.</p>'+
+    '<button class="btn" style="width:100%;margin-top:14px" onclick="sheet(0)">رجعت أهدى</button>';
+  el.classList.add('on');
+}
+function render(){
+  var ch=KV.charter||{},r7=KV.reset7||[],rw=KV.kidRewards||[[3,'قصة أو لعبة مع بابا'],[5,'نشاط خاص مع ماما أو بابا'],[10,'خروجة أو نشاط تختاره']],rev=KV.reviewReminder||{on:false,h:'21:30'};
+  var done=r7.filter(Boolean).length;
+  document.getElementById('wrap').innerHTML=
+   '<h1>مساحة الوالدين</h1><p class="sub">الصفحة دي لزكريا وتقي بس، والأطفال مش بيشوفوها. كل حاجة هنا اختيارية وبتتحفظ لوحدها.</p>'+
+   '<div class="card"><h2>🤝 ميثاق الوالدين</h2><p class="lead">خمسة وعود بينّا، مش قواعد على الولاد.</p>'+
+     CHARTER.map(function(t,i){return '<div class="pledge"><span class="n">'+(i+1)+'</span><div>'+t+'</div></div>';}).join('')+
+     '<div class="row2">'+['zakareya','touka'].map(function(w){var k=w==='zakareya'?'زكريا':'تقى';var on=!!ch[w];
+        return '<button class="chip '+(on?'on':'')+'" onclick="pledge(\''+w+'\')">'+(on?k+' متفق ✓':k+': أنا متفق')+'</button>';}).join('')+'</div></div>'+
+   '<div class="card"><h2>🛑 بروتوكول إيقاف الغضب</h2><p class="lead">لما تحس إنك على وشك تزعق أو تضرب.</p>'+
+     ANGER.map(function(t,i){return '<div class="step"><span class="i">'+(i+1)+'</span><div>'+t+'</div></div>';}).join('')+
+     '<div class="quote">«أنا متضايق دلوقتي ومحتاج أهدى شوية، وبعدها هنتكلم»</div>'+
+     '<button class="btn o" style="width:100%;margin-top:12px" onclick="sheet(1)">افتح الشاشة الكبيرة</button></div>'+
+   '<div class="card"><h2>🔁 جدول تبديل الجمل</h2><p class="lead">نفس المعنى، لكن من غير جرح.</p>'+
+     SWAPS.map(function(p){return '<div class="swap" style="margin-bottom:8px"><div class="bad"><span class="hd">بدل ما نقول</span>'+p[0]+'</div><div class="good"><span class="hd">نقول</span>'+p[1]+'</div></div>';}).join('')+
+     '<div class="note">الحزم: «أنا بحبك، لكن مش هسمحلك تضرب أخوك». العنف: «إنت طفل وحش وهوريك هعمل فيك إيه». الأول بيحط حدود، والتاني بيخوّف.</div></div>'+
+   '<div class="card"><h2>🩹 الإصلاح بعد الغلط</h2><p class="lead">الاعتذار مش بيقلل من هيبة الأب، بالعكس بيعلم الطفل المسؤولية.</p>'+
+     FIX.map(function(t){return '<div class="step"><span class="i">✓</span><div>'+t+'</div></div>';}).join('')+'</div>'+
+   '<div class="card"><h2>🌙 مراجعة الليل — ٥ دقايق</h2><p class="lead">بعد ما الولاد يناموا. جلسة مع نفسك، مش محاكمة بينكم.</p>'+
+     REVIEWQ.map(function(q,i){return '<div class="q">'+(i+1)+'. '+q+'</div><textarea id="rv'+i+'" placeholder="اكتب اللي جه في بالك…">'+(KV.review&&KV.review.d===today()&&KV.review[WHO]&&KV.review[WHO][i]?esc(KV.review[WHO][i]):'')+'</textarea>';}).join('')+
+     '<div class="row2"><button class="chip '+(WHO==='zakareya'?'on':'')+'" onclick="setWho(\'zakareya\')">زكريا</button><button class="chip '+(WHO==='touka'?'on':'')+'" onclick="setWho(\'touka\')">تقى</button><button class="btn" onclick="saveReview()">حفظ</button><button class="chip '+(rev.on?'on':'')+'" onclick="toggleRem()">تذكير كل ليلة '+(rev.on?rev.h:'')+'</button></div></div>'+
+   '<div class="card"><h2>📅 خطة ٧ أيام</h2><p class="lead">مش مطلوب تبدأوا كل حاجة مرة واحدة. خطوة كل يوم.</p>'+
+     RESET.map(function(t,i){return '<label class="task"><input type="checkbox" '+(r7[i]?'checked':'')+' onchange="setR7('+i+',this.checked)"><span>'+t+'</span></label>';}).join('')+
+     '<div class="small">التقدم: '+done+'/7</div><div class="bar"><i style="width:'+Math.round(done/7*100)+'%"></i></div></div>'+
+   '<div class="card"><h2>⭐ مكافآت النجوم</h2><p class="lead">بتظهر في لوحة نجوم كل طفل. عدّلها زي ما تحب.</p>'+
+     rw.map(function(r,i){return '<div class="rw"><input type="number" value="'+r[0]+'" onchange="setRw('+i+',0,this.value)"><input type="text" value="'+esc(r[1])+'" onchange="setRw('+i+',1,this.value)"></div>';}).join('')+
+     '<button class="btn o" onclick="saveRw()">حفظ المكافآت</button></div>'+
+   '<div class="card"><h2>🫂 إمتى نطلب مساعدة مختصة؟</h2><div class="note">لو الغضب بيتكرر، أو حسّيت إنك بتفقد السيطرة وبتأذي الطفل، أو الطفل نفسه بيخاف أو بيتغير سلوكه بشكل واضح — ساعتها أخصائي نفسي للأطفال أو متخصص في الإرشاد الأسري مش رفاهية، ده جزء من المسؤولية. السؤال ده مش علامة ضعف.</div></div>';
+}
+function pledge(w){KV.charter=KV.charter||{};KV.charter[w]=today();kvSet('charter',KV.charter).then(function(){render();toast('اتحفظ');});}
+function setWho(w){WHO=w;render();}
+function saveReview(){var o={d:today()};o[WHO]=[0,1,2].map(function(i){var e=document.getElementById('rv'+i);return e?e.value:'';});KV.review=o;kvSet('review',o).then(function(){toast('اتحفظت مراجعة النهاردة');});}
+function toggleRem(){var r=KV.reviewReminder||{on:false,h:'21:30'};r.on=!r.on;KV.reviewReminder=r;kvSet('reviewReminder',r).then(function(){render();toast(r.on?'هنفكرك كل ليلة ٩:٣٠':'اتقفل التذكير');});}
+function setR7(i,v){KV.reset7=KV.reset7||[];KV.reset7[i]=v;kvSet('reset7',KV.reset7).then(function(){render();});}
+function setRw(i,f,v){KV.kidRewards=KV.kidRewards||[[3,'قصة أو لعبة مع بابا'],[5,'نشاط خاص مع ماما أو بابا'],[10,'خروجة أو نشاط تختاره']];KV.kidRewards[i][f]=f===0?(+v||0):v;}
+function saveRw(){kvSet('kidRewards',KV.kidRewards).then(function(){toast('اتحفظت المكافآت');});}
+fetch('/api/state',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+  if(!j||!j.me||['zakareya','touka'].indexOf(j.me.id)<0){document.getElementById('wrap').innerHTML='<div class="card"><h2>الصفحة دي للوالدين</h2><p class="lead">سجّل دخول زكريا أو تقى الأول.</p></div>';return;}
+  S=j;WHO=j.me.id==='touka'?'touka':'zakareya';
+  return Promise.all(['charter','reset7','kidRewards','review','reviewReminder'].map(kvGet)).then(function(a){
+    KV={charter:a[0]||{},reset7:a[1]||[],kidRewards:a[2]||null,review:a[3]||null,reviewReminder:a[4]||null};
+    render();
+  });
+}).catch(function(){});
+</script>
+</body>
+</html>
