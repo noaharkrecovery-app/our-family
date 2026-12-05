@@ -62,6 +62,7 @@ body{background:#fff;overflow-x:hidden;user-select:none}
 .pick .e{font-size:58px;display:block}
 .pick .n{font-size:20px;font-weight:900;color:#2a2a33;margin-top:6px}
 .exit{position:fixed;inset-inline-start:10px;bottom:10px;border:0;background:rgba(255,255,255,.75);border-radius:16px;width:44px;height:44px;font-size:20px;color:#9a9aa5;cursor:pointer}
+.pbar{position:relative;height:34px;border-radius:20px;background:#fff;margin:6px 18px 0;box-shadow:inset 0 2px 6px rgba(0,0,0,.08);overflow:hidden}.pfill{height:100%;background:linear-gradient(90deg,#ffd84d,#ffb020);border-radius:20px;transition:width .4s}.pbar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:900;color:#6b4a00}
 .burst{position:fixed;pointer-events:none;font-size:40px;animation:fly .9s ease-out forwards;z-index:99}
 @keyframes fly{0%{opacity:1;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.4)}}
 .note{text-align:center;color:#9a9aa5;font-size:16px;padding:0 24px 24px;line-height:1.6}
@@ -143,6 +144,14 @@ function weekDays(){var t=new Date(),i=dayIdx(t),out=[];for(var j=0;j<7;j++){var
 function board(n){KSTARS[n]=KSTARS[n]||{};return KSTARS[n];}
 function dayStars(n,d){var a=board(n)[dkey(d)]||[];return a.length;}
 function hasTask(n,d,id){var a=board(n)[dkey(d)]||[];return a.indexOf('T'+id)>=0;}
+function rewardBar(){
+  var n=kid().name,tot=weekTotal(n),rw=rewards(),nx=null,i;
+  for(i=0;i<rw.length;i++){if(tot<rw[i][0]){nx=rw[i];break;}}
+  if(!nx)return '<div class="pbar"><div class="pfill" style="width:100%"></div><span>⭐ '+tot+' — كل المكافآت</span></div>';
+  var pct=Math.max(4,Math.min(100,Math.round(tot/nx[0]*100)));
+  return '<div class="pbar"><div class="pfill" style="width:'+pct+'%"></div><span>⭐ '+tot+' / '+nx[0]+'</span></div>'+
+    '<div style="text-align:center;font-size:17px;font-weight:800;color:#8b8b96;margin:6px 18px 0">'+nx[1]+'</div>';
+}
 function tasksLeft(){var d=weekDays()[KDAY==null?dayIdx(new Date()):KDAY],n=kid().name;return (TASKS[K]||[]).filter(function(t){return !hasTask(n,d,t.id);}).length;}
 function taskDone(id,ev){
   var d=weekDays()[KDAY==null?dayIdx(new Date()):KDAY],n=kid().name;
@@ -199,11 +208,12 @@ function render(){
   if(SCREEN==='home'){
     var hw=mine('hw').filter(function(i){return !i.done;});
     var ws=mine('wish');
-    A.innerHTML='<div class="bar"><button class="back" onclick="pick(null)">↩</button><div class="mascot">'+kid().emoji+'</div><div class="who">'+kid().name+'<div class="sub" style="font-size:16px;font-weight:700;color:#8b8b96">'+kid().hint+'</div></div>'+langPill()+'</div>'+
+    A.innerHTML='<div class="bar"><div class="mascot">'+kid().emoji+'</div><div class="who">'+kid().name+'<div class="sub" style="font-size:16px;font-weight:700;color:#8b8b96">'+kid().hint+'</div></div>'+langPill()+'</div>'+
       '<div class="grid">'+
       '<button class="tile" onclick="go(\'hw\')" style="box-shadow:0 8px 0 '+kid().accent+'55,0 18px 34px rgba(0,0,0,.10)"><span class="big">📚</span><span class="lbl">واجباتي</span><span class="sub">'+hw.length+' مستنيين</span></button>'+
-      '<button class="tile" onclick="go(\'stars\')" style="box-shadow:0 8px 0 '+kid().accent2+'55,0 18px 34px rgba(0,0,0,.10)"><span class="big">⭐</span><span class="lbl">نجومي</span><span class="sub">'+stars()+' نجمة</span></button>'+
+      '<button class="tile" onclick="go(\'stars\')" style="box-shadow:0 8px 0 '+kid().accent2+'55,0 18px 34px rgba(0,0,0,.10)"><span class="big">⭐</span><span class="lbl">نجومي</span><span class="sub">'+weekTotal(kid().name)+' نجمة</span></button>'+
       '<button class="tile wide" onclick="go(\'wish\')"><span class="big">🎁</span><span class="lbl">أمنياتي</span><span class="sub">'+ws.length+' أمنية</span></button>'+
+      rewardBar()+
       '<button class="tile wide" onclick="go(\'tasks\')" style="box-shadow:0 8px 0 '+kid().accent2+'55,0 18px 34px rgba(0,0,0,.10)"><span class="big">🎯</span><span class="lbl">مهامي</span><span class="sub">'+tasksLeft()+' مستنيين</span></button>'+
       '</div>';
     return;
@@ -280,6 +290,6 @@ var QS=(location.search.match(/[?&]s=(hw|stars|wish|home)/)||[])[1];if(QS)SCREEN
 if(PREVIEW){var pb=document.createElement('div');pb.textContent='معاينة — التغييرات مش بتتحفظ';pb.style.cssText='position:fixed;bottom:8px;left:50%;transform:translateX(-50%);background:#111;color:#fff;font-size:12px;font-weight:800;padding:5px 12px;border-radius:12px;opacity:.8;z-index:100';document.body.appendChild(pb);}
 load().then(function(j){if(!j){render();return;}return loadKv().then(function(){render();});}).catch(function(){render();});
 </script>
-<button class="exit" onclick="location.href='/test.html'" title="بابا وماما">⌂</button>
+
 </body>
 </html>
