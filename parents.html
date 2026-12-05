@@ -57,7 +57,7 @@ textarea{width:100%;min-height:64px;border:1px solid #e6e1d6;border-radius:12px;
 <div class="sheet" id="sheet"></div>
 <div class="toast" id="toast"></div>
 <script>
-var S=null,KV={},WHO='zakareya';
+var S=null,KV={},WHO='zakareya',DEMO=/[?&]demo/.test(location.search);
 var CHARTER=['مفيش ضرب ولا عنف جسدي مهما حصل','مفيش إهانة ولا تهديد ولا صراخ كوسيلة تأديب','مفيش خلاف بينّا على تربية الولاد قدامهم','نسمع إحساسهم حتى لما نرفض طلبهم','لو غلطنا نعتذر ونصلّح، ومن غير تبرير'];
 var ANGER=['وقف الكلام فورًا','ابعد إيدك عن الطفل ومتقربش منه وإنت منفعل','لو الطفل في أمان، خد مسافة قصيرة واطلب من التاني يستلم','خد نفس ببطء واشرب مياه واهدى','ارجع كمّل التعامل لما تقدر تتكلم من غير تهديد أو أذى'];
 var SWAPS=[['إنتوا مبتبسمعوش الكلام ليه؟','أنا طلبت حاجة محددة، تعالى ننفذها'],['هزريك لو عملت كده','مش هسمح بالسلوك ده'],['إنتوا جننتوني','أنا متضايق ومحتاج أهدى'],['شوف أختك أحسن منك','أنا بتكلم عن تصرفك إنت'],['اسكت ومتتعيطش','أنا سامعك، احكيلي'],['عيب إنت الكبير','كل واحد مسؤول عن تصرفه']];
@@ -67,7 +67,7 @@ var REVIEWQ=['إمتى فقدت أعصابي النهاردة؟','إيه الل�
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});}
 function toast(t){var d=document.getElementById('toast');d.textContent=t;d.classList.add('on');setTimeout(function(){d.classList.remove('on');},2200);}
 function kvGet(k){return fetch('/api/kv?k='+k,{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null;}).then(function(j){return j&&j.v!=null?j.v:null;}).catch(function(){return null;});}
-function kvSet(k,v){return fetch('/api/kv',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({k:k,v:v})}).then(function(r){return r.json();}).then(function(j){if(!j||!j.ok)throw new Error((j&&j.error)||'error');return j;}).catch(function(e){toast('مش اتحفظ: '+e.message);});}
+function kvSet(k,v){if(DEMO){KV[k]=v;return Promise.resolve({ok:true});}return fetch('/api/kv',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({k:k,v:v})}).then(function(r){return r.json();}).then(function(j){if(!j||!j.ok)throw new Error((j&&j.error)||'error');return j;}).catch(function(e){toast('مش اتحفظ: '+e.message);});}
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function sheet(on){
   var el=document.getElementById('sheet');
@@ -115,7 +115,9 @@ function toggleRem(){var r=KV.reviewReminder||{on:false,h:'21:30'};r.on=!r.on;KV
 function setR7(i,v){KV.reset7=KV.reset7||[];KV.reset7[i]=v;kvSet('reset7',KV.reset7).then(function(){render();});}
 function setRw(i,f,v){KV.kidRewards=KV.kidRewards||[[3,'قصة أو لعبة مع بابا'],[5,'نشاط خاص مع ماما أو بابا'],[10,'خروجة أو نشاط تختاره']];KV.kidRewards[i][f]=f===0?(+v||0):v;}
 function saveRw(){kvSet('kidRewards',KV.kidRewards).then(function(){toast('اتحفظت المكافآت');});}
-fetch('/api/state',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+if(DEMO){KV={charter:{zakareya:today()},reset7:[true,true,true,false,false,false,false],kidRewards:null,review:{d:today(),zakareya:['اتكلمت بسرعة قبل ما أسمعه','كنت ممكن أستنى شوية وأسمع الأول','قعدت مع ياسين نلعب شوية لوحدنا']},reviewReminder:{on:true,h:'21:30'}};
+ var b=document.createElement('div');b.textContent='نسخة تجريبية';b.style.cssText='position:fixed;top:8px;left:8px;background:#111;color:#fff;font-size:13px;font-weight:800;padding:5px 10px;border-radius:10px;opacity:.75;z-index:100';document.body.appendChild(b);render();}
+else fetch('/api/state',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
   if(!j||!j.me||['zakareya','touka'].indexOf(j.me.id)<0){document.getElementById('wrap').innerHTML='<div class="card"><h2>الصفحة دي للوالدين</h2><p class="lead">سجّل دخول زكريا أو تقى الأول.</p></div>';return;}
   S=j;WHO=j.me.id==='touka'?'touka':'zakareya';
   return Promise.all(['charter','reset7','kidRewards','review','reviewReminder'].map(kvGet)).then(function(a){
