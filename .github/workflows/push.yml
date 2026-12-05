@@ -1,1 +1,18 @@
-
+name: hw-push
+on:
+  schedule:
+    - cron: '0 3-20 * * *'
+  workflow_dispatch: {}
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - name: ping the reminder endpoint every 5 minutes for the hour
+        run: |
+          for i in $(seq 1 11); do
+            echo "ping $i at $(date -u +%H:%M:%SZ)"
+            curl -sS -m 60 "https://our-family-zamg.onrender.com/api/push/tick" || true
+            echo
+            sleep 300
+          done
