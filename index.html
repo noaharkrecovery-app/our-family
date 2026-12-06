@@ -112,7 +112,7 @@ const PAIRS=[
 ['Wrong username or password','اسم المستخدم أو كلمة السر غلط'],['Too many attempts. Try again in 15 minutes.','محاولات كتير. جرب تاني بعد ١٥ دقيقة.'],
 ['🪄 Tota','🪄 توتا'],['Type or speak: paid 200 for petrol, add milk to needs...','اكتب او قول: دفعت ٢٠٠ بنزين، ضيف لبن للمحتاجين...'],
 ['🎤 Voice','🎤 صوت'],['📋 Bank message','📋 رسالة بنك'],['⬇️ Export CSV (opens in Excel / Sheets)','⬇️ تصدير CSV (يفتح في Excel / Sheets)'],['Welcome','اهلا'],
-['after commitments and planned saving','بعد الالتزامات والتحويش المخطط'],['Today!','النهاردة!'],['Our Family · v8.2','عيلتنا · نسخة 8.2'],['Our Family','عيلتنا'],['Language','اللغة'],['Arabic / English','عربي / English'],
+['after commitments and planned saving','بعد الالتزامات والتحويش المخطط'],['Today!','النهاردة!'],['Our Family · v8.3','عيلتنا · نسخة 8.3'],['Our Family','عيلتنا'],['Language','اللغة'],['Arabic / English','عربي / English'],
 ['Today','النهاردة'],['Sections','الأقسام'],['Reports','التقارير'],['Account','حسابي'],['Our Family','عيلتنا'],
 ['Money','الفلوس'],['Home','البيت'],['Family','العيلة'],['Tasks','المهام'],
 ['Spending','المصروفات'],['Savings','الادخار'],['Needs','محتاجين إيه'],['Repairs','صيانة وتصليح'],['Wishlist','العوايز'],['Doctor visits','مواعيد الدكتور'],['Reminders','متنساش'],['To-do','مهامنا'],['Prayers','الصلوات'],['Pocket money','مصروف الولاد'],['Calendar','الكالندر'],['Outings','الخروجات'],['Homework','الواجبات'],['Memories','الذكريات'],['Photos the whole family can see','صور العيلة كلها'],['What Tia and Yasin have to do, with a reminder','واجبات تيا وياسين مع تذكير في الميعاد'],['Tasks and Plans','المهام والمواعيد'],['Five schedules in one calendar','٥ جداول في كالندر واحد'],['Trips, outings and ideas','خروجات ورحلات وأفكار'],['What actually came in, month by month','اللي دخل فعلا، شهر بشهر'],['Monthly pocket money for Tia and Yasin','مصروف تيا وياسين كل شهر'],
@@ -317,14 +317,18 @@ async function payComBk(id,bk){const c=(S.commitments||[]).find(x=>x.id===id);if
  close();await load();}
 function comCard(){try{
  const td=new Date().getDate();
- const list=(S.commitments||[]).filter(c=>active(c)&&!paidIn(c,ym)&&+c.day>0&&(c.kind||'اشتراك')!=='جمعية');
+ const list=(S.commitments||[]).filter(c=>active(c)&&!paidIn(c,ym)&&(c.kind||'اشتراك')!=='جمعية');
  if(!list.length)return '';
- const rows=list.sort((a,b)=>(+a.day)-(+b.day)).map(c=>{const d=+c.day;const st=(td>d)?'late':((d-td)<=3?'due':'up');
-  const tag=st==='late'?'<span class="tag r">'+L('late','متأخر')+'</span>':(st==='due'?'<span class="tag rev">'+L('due now','مستحق دلوقتي')+'</span>':'<span class="tag">'+L('upcoming','قادم')+'</span>');
-  const bk=c.wallet?(' \u00b7 '+bName(c.wallet)):'';
-  const lbl=c.wallet?L('Paid','تم الدفع'):L('Pick account','حدد الخزنة');
-  const act=c.wallet?('payComBk(\''+c.id+'\',\''+c.wallet+'\')'):('pickBk(\''+c.id+'\')');
-  return '<div class="row c"><div class="t">'+esc(c.title)+' '+tag+'<small>'+L('monthly','شهري')+' '+fmt(c.amount)+' \u00b7 '+L('due day','يوم الاستحقاق')+' '+arD(d)+bk+'</small></div><button class="btn o" style="width:auto;padding:8px 12px;margin:0" onclick="event.stopPropagation();'+act+'">'+lbl+'</button></div>';}).join('');
+ const rows=list.slice().sort((a,b)=>(+a.day||99)-(+b.day||99)).map(function(c){
+  var d=+c.day, amt=+c.amount, tag, lbl, act;
+  if(!amt){tag='<span class="tag r">'+L('Set amount','حدد المبلغ')+'</span>';lbl=L('Edit','تعديل');act="addCommit('"+c.id+"')";}
+  else if(!d){tag='<span class="tag">'+L('Set due day','حدد اليوم')+'</span>';lbl=L('Edit','تعديل');act="addCommit('"+c.id+"')";}
+  else {var st=(td>d)?'late':((d-td)<=3?'due':'up');
+   tag=st==='late'?'<span class="tag r">'+L('late','متأخر')+'</span>':(st==='due'?'<span class="tag rev">'+L('due now','مستحق دلوقتي')+'</span>':'<span class="tag">'+L('upcoming','قادم')+'</span>');
+   lbl=c.wallet?L('Paid','تم الدفع'):L('Pick account','حدد الخزنة');
+   act=c.wallet?("payComBk('"+c.id+"','"+c.wallet+"')"):("pickBk('"+c.id+"')");}
+  var sub=(amt?L('monthly','شهري')+' '+fmt(amt):L('no amount yet','من غير مبلغ'))+(d?' \u00b7 '+L('due day','يوم الاستحقاق')+' '+arD(d):'')+(c.wallet?' \u00b7 '+bName(c.wallet):'');
+  return '<div class="row c"><div class="t">'+esc(c.title)+' '+tag+'<small>'+sub+'</small></div><button class="btn o" style="width:auto;padding:8px 12px;margin:0" onclick="event.stopPropagation();'+act+'">'+lbl+'</button></div>';}).join('');
  return '<div class="card"><h3>'+I.wallet+' '+L('Monthly commitments','تذكير الالتزامات')+'<span class="mut" style="margin-inline-start:auto;font-weight:400">'+L('this month','الشهر ده')+'</span></h3>'+rows+'</div>';
 }catch(e){return ''}}
 const safe=f=>{try{return f()||''}catch(e){return ''}};
@@ -395,7 +399,7 @@ function render(){
  const nav=[['home','today','Today'],['secs','grid','Sections'],['rep','chart','Reports'],['me','user','Account']];
  const isOn=k=>k==='secs'?(tab==='secs'||inGrp):tab===k;
  const body=inGrp?chips+views[tab]():views[tab]();
- a.innerHTML=`<header>${inGrp?`<button class="hb" onclick="go('secs')">${LANG==='ar'?I.back:I.chev}</button>`:'<span class="hb"></span>'}<h1>${title}</h1><button class="hb" onclick="togglePriv()">${S.settings.privacy?I.eye.replace('<path','<path d="M3 3l18 18"/><path'):I.eye}</button></header><main class="v-${tab}">${body}${tab==='me'?'<div class="mut" style="text-align:center;margin:12px">Our Family · v8.2</div>':''}</main>${tab==='home'||inGrp?'<button class="fab" onclick="quickAdd()">+</button>':''}<nav>${nav.map(x=>`<button class="${isOn(x[0])?'on':''}" onclick="go('${x[0]}')"><b>${I[x[1]]}</b>${x[2]}</button>`).join('')}</nav>`;
+ a.innerHTML=`<header>${inGrp?`<button class="hb" onclick="go('secs')">${LANG==='ar'?I.back:I.chev}</button>`:'<span class="hb"></span>'}<h1>${title}</h1><button class="hb" onclick="togglePriv()">${S.settings.privacy?I.eye.replace('<path','<path d="M3 3l18 18"/><path'):I.eye}</button></header><main class="v-${tab}">${body}${tab==='me'?'<div class="mut" style="text-align:center;margin:12px">Our Family · v8.3</div>':''}</main>${tab==='home'||inGrp?'<button class="fab" onclick="quickAdd()">+</button>':''}<nav>${nav.map(x=>`<button class="${isOn(x[0])?'on':''}" onclick="go('${x[0]}')"><b>${I[x[1]]}</b>${x[2]}</button>`).join('')}</nav>`;
  tr(a);arNums(a);icoify(a);document.title=L('Our Family','عيلتنا');
 }
 function go(t){tab=t;render();scrollTo(0,0);}
