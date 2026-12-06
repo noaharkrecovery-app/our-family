@@ -73,6 +73,8 @@ h2{font-size:15px;margin:2px 2px 10px;color:var(--teal)}
 .srow .t2 .n{font-size:13.5px;font-weight:800}
 .srow .act{border:0;border-radius:11px;padding:9px 11px;font-family:inherit;font-weight:800;font-size:12.5px;background:#e3f6ec;color:#1c7a4a;white-space:nowrap}
 .srow .act.wait{background:#eef6ff;color:#2b5b7d}
+.tag.rev{background:#fdf1dc;color:#8a6112}.tag.ins{background:#eef6ff;color:#2b5b7d}
+.revbtn{border:0;border-radius:11px;padding:8px 10px;font-family:inherit;font-weight:800;font-size:12px;background:#e3f6ec;color:#1c7a4a;white-space:nowrap}
 .addsrc{border:1px dashed var(--line);background:#fbfdff;border-radius:12px;padding:10px;width:100%;font-family:inherit;font-weight:800;font-size:13px;color:var(--teal);margin-top:8px}
 </style>
 
@@ -81,6 +83,7 @@ h2{font-size:15px;margin:2px 2px 10px;color:var(--teal)}
   <div class="card total"><div class="l">إجمالي الفلوس في البيت</div><div class="n" id="tot">—</div></div>
   <div class="people" id="people"></div>
   <div id="homecard"></div>
+  <div id="revcard"></div>
   <div class="card" id="inccard"><h2>الدخل المتكرر</h2><div id="incbody"></div></div>
   <div class="card"><div class="note">لكل واحد محفظة (الكاش اللي في جيبه) وبنك، وفيه بنك البيت المشترك لوحده. التحويل بينهم مش مصروف، والإجمالي مش بيتغير بالتحويل. اضغط على الاسم تشوف صفحته، واضغط على أي حساب تشوف حركاته لوحده.</div></div>
 </div>
@@ -143,6 +146,7 @@ function tx(){if(LANG!=='en')return;var w=document.createTreeWalker(document.bod
 function applyDir(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';}
 function setLang(l){LANG=l;localStorage.setItem('flang',l);applyDir();route();}
 function L(en,ar){return LANG==='ar'?ar:en;}
+var ME_NAME='';
 var D={entries:[]},INC=[],KIND='expense',W='zk_cash',T='tk_bank',ME='zakaria',MB='',VIEW='main',SB='zk_cash',SID='',DEMO=/[?&]demo/.test(location.search);
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function ym(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2);}
@@ -165,7 +169,13 @@ function line(e){var t=e.kind==='transfer'?(bname(e.from)+' ← '+bname(e.to)):b
   var sign=e.kind==='income'?'+ ':(e.kind==='expense'?'− ':(e.kind==='opening'?'= ':'⇄ '));
   var ac=e.kind==='income'?'pos':(e.kind==='expense'?'neg':'');
   var nm=e.kind==='transfer'?(LANG==='ar'?(e.note||'تحويل'):(e.noteEn||e.note||'Transfer')):(e.note||e.cat||'');
-  return '<div class="row"><span class="tag '+cls+'">'+esc(t)+'</span><div class="t2"><div class="n">'+esc(nm)+'</div><div class="s">'+(e.date?ar(e.date.slice(8,10))+'/'+ar(e.date.slice(5,7)):'')+(e.cat&&e.kind!=='transfer'?' · '+esc(e.cat):'')+(e.kind==='opening'?' · رصيد افتتاحي':'')+'</div></div><div class="amt '+ac+'">'+sign+egp(e.amount)+'</div></div>';}
+  var rv=(e.reviewed===false)?' <span class="tag rev">'+L('not reviewed yet','لسه متراجعتش')+'</span>':'';
+  var ins=(e.by==='instinct')?' <span class="tag ins">'+L('logged by Instinct','اتسجلت عن طريق الأنستنكت')+'</span>':'';
+  var btn=(e.reviewed===false)?'<button class="revbtn" onclick="event.stopPropagation();markReviewed(\''+e.id+'\')">'+L('Reviewed','تمت المراجعة')+'</button>':'';
+  return '<div class="row"><span class="tag '+cls+'">'+esc(t)+'</span><div class="t2"><div class="n">'+esc(nm)+rv+ins+'</div><div class="s">'+(e.date?ar(e.date.slice(8,10))+'/'+ar(e.date.slice(5,7)):'')+(e.cat&&e.kind!=='transfer'?' · '+esc(e.cat):'')+(e.kind==='opening'?' · '+L('opening balance','رصيد افتتاحي'):'')+'</div></div><div class="amt '+ac+'">'+sign+egp(e.amount)+'</div>'+btn+'</div>';}
+function markReviewed(id){var e=(D.entries||[]).filter(function(x){return x.id===id;})[0];if(!e)return;e.reviewed=true;
+  kvSet('wallets3',D).then(function(){reopen();}).catch(function(x){alert(L('Not saved: ','مش اتحفظت: ')+(x&&x.message||''));});}
+function unreviewed(){return (D.entries||[]).filter(function(e){return e.reviewed===false;});}
 function renderMain(){
   document.getElementById('tot').textContent=egp(total());
   document.getElementById('people').innerHTML=Object.keys(WHO).map(function(k){var w=WHO[k];
@@ -173,6 +183,9 @@ function renderMain(){
       '<div class="row2"><span>محفظة</span><b>'+egp(bal(w.cash))+'</b></div>'+
       '<div class="row2"><span>بنك</span><b>'+egp(bal(w.bank))+'</b></div>'+
       '<div class="sum"><span>الإجمالي</span><b>'+egp(whoSum(k))+'</b></div></div>';}).join('');
+  var ur=unreviewed();
+  document.getElementById('revcard').innerHTML=ur.length?('<div class="card"><h2>'+L('Waiting for review','مستنية المراجعة')+' ('+ar(ur.length)+')</h2>'+
+    ur.map(function(e){return '<div class="row"><span class="tag '+(B[e.bucket]?B[e.bucket].kind:'')+'">'+esc(e.bucket?bname(e.bucket):'')+'</span><div class="t2"><div class="n">'+esc(e.note||e.cat||'')+' <span class="tag rev">'+L('not reviewed yet','لسه متراجعتش')+'</span>'+(e.by==='instinct'?' <span class="tag ins">'+L('logged by Instinct','اتسجلت عن طريق الأنستنكت')+'</span>':'')+'</div><div class="s">'+(e.date?ar(e.date.slice(8,10))+'/'+ar(e.date.slice(5,7)):'')+'</div></div><div class="amt">'+egp(e.amount)+'</div><button class="revbtn" onclick="markReviewed(\''+e.id+'\')">'+L('Reviewed','تمت المراجعة')+'</button></div>';}).join('')+'</div>'):'';
   document.getElementById('homecard').innerHTML='<div class="home" onclick="openB(\'hs_bank\')"><div class="go">‹</div><div class="who">🤝 بنك البيت المشترك</div>'+
     '<div class="row2"><span>رصيده لوحده · الحركات مشتركة بينكم</span><b>'+egp(bal('hs_bank'))+'</b></div></div>';
   renderInc();tx();
@@ -230,7 +243,7 @@ function open1(k,p,b,pre){
   document.getElementById('amt').value=(pre&&pre.amount)?pre.amount:'';
   document.getElementById('nt').value=(pre&&pre.note)?pre.note:'';
   document.getElementById('dt').value=today();
-  var mine=(p&&WHO[p])?[WHO[p].cash,WHO[p].bank]:Object.keys(B);
+  var mine=(p&&WHO[p])?[WHO[p].cash,WHO[p].bank]:(ME_NAME==='تقى'?['tk_cash','tk_bank']:Object.keys(B));
   document.getElementById('pick1').innerHTML=mine.map(function(x){return '<button data-w="'+x+'" onclick="pick1(\''+x+'\')">'+bname(x)+'</button>';}).join('');
   document.getElementById('pick2').innerHTML=Object.keys(B).map(function(x){return '<button data-w="'+x+'" onclick="pick2(\''+x+'\')">'+bname(x)+'</button>';}).join('');
   W=b||(w?w.cash:mine[0]);
@@ -327,6 +340,7 @@ if(DEMO){
   route();
 }else{
   fetch('/api/state',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+    ME_NAME=(j&&j.me&&j.me.name)||'';
     if(!j||!j.me){document.body.innerHTML='<div class="card"><h2>سجّل دخول الأول</h2><p>افتح التطبيق وسجّل دخول وبعدين ارجع هنا.</p></div>';return;}
     var p1=kvGet('wallets3').then(function(v){
       if(v&&v.v&&v.v.entries&&v.v.entries.length){D=v.v;}
