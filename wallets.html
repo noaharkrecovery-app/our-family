@@ -324,7 +324,7 @@ function open1(k,p,b,pre){
   var mine=(p&&WHO[p])?[WHO[p].cash,WHO[p].bank]:(ME_NAME==='تقى'?['tk_cash','tk_bank']:Object.keys(B));
   document.getElementById('pick1').innerHTML=mine.map(function(x){return '<button data-w="'+x+'" onclick="pick1(\''+x+'\')">'+bname(x)+'</button>';}).join('');
   document.getElementById('pick2').innerHTML=Object.keys(B).map(function(x){return '<button data-w="'+x+'" onclick="pick2(\''+x+'\')">'+bname(x)+'</button>';}).join('');
-  W=b||(w?w.cash:mine[0]);
+  W=b||(p?((p==='touka')?'tk_bank':w.cash):(ME_NAME==='تقى'?'tk_bank':mine[0]));
   T=(b?Object.keys(B).filter(function(x){return x!==b;})[0]:((p==='zakaria')?'tk_bank':'zk_bank'));
   pick1(W);pick2(T);
   document.getElementById('sh').classList.add('on');tx();}
@@ -342,7 +342,7 @@ function save1(){
 function reopen(){if(VIEW==='bucket')openB(MB);else if(VIEW==='person')openP(ME);else{goMain();}}
 function openSrc(id,p){
   SID=id||'';
-  var s=id?INC.filter(function(x){return x.id===id;})[0]:{who:p||'zakaria',name:'',type:'fixed',amount:'',day:'',bucket:(p==='touka'?'tk_cash':'zk_cash')};
+  var s=id?INC.filter(function(x){return x.id===id;})[0]:{who:p||'zakaria',name:'',type:'fixed',amount:'',day:'',bucket:(p==='touka'?'tk_bank':'zk_cash')};
   if(!s)return;
   document.getElementById('s2t').textContent=id?L('Edit income source','تعديل مصدر دخل'):L('New income source','مصدر دخل جديد');
   document.getElementById('s2who').value=s.who;
