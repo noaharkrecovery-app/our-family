@@ -188,7 +188,7 @@ function renderInc(){
       var sub=(s.type==='fixed'?(L('fixed','ثابت')+' · '+egp(s.amount||0)):L('variable · amount set when it closes','متغير · المبلغ وقت التقفيل'))+
         (s.day?' · '+L('day '+s.day,'يوم '+ar(s.day)):'')+' · '+bname(s.bucket)+(got?' · '+L('received this month ','اتقبض الشهر ده ')+egp(got):'');
       html+='<div class="srow" onclick="openSrc(\''+s.id+'\')"><span class="tag '+(s.type==='fixed'?'fx':'vr')+'">'+(s.type==='fixed'?L('fixed','ثابت'):L('variable','متغير'))+'</span>'+
-        '<div class="t2"><div class="n">'+esc(s.name)+'</div><div class="s">'+sub+'</div></div>'+
+        '<div class="t2"><div class="n">'+esc((LANG==='en'&&s.nameEn)?s.nameEn:s.name)+'</div><div class="s">'+sub+'</div></div>'+
         '<button class="act '+(got?'':'wait')+'" onclick="event.stopPropagation();recordSrc(\''+s.id+'\')">'+(s.type==='fixed'?L('Got paid','اتقبض'):L('Log amount','سجّل المبلغ'))+'</button></div>';
     });
     html+='<button class="addsrc" onclick="openSrc(\'\',\''+p+'\')">'+L('+ income source for ','+ مصدر دخل ل')+wname(p)+'</button>';
@@ -290,12 +290,12 @@ function recordSrc(id){
   open1('income',s.who,s.bucket,{amount:(s.type==='fixed'?(s.amount||''):''),note:s.name});
 }
 function seedInc(){
-  var s=[{id:'s_mkt',who:'zakaria',name:'التسويق',type:'fixed',amount:6000,day:'',bucket:'zk_cash'},
-         {id:'s_clinic',who:'zakaria',name:'العيادة',type:'variable',amount:0,day:'',bucket:'zk_cash'},
-         {id:'s_store',who:'zakaria',name:'سويمنج ستور',type:'variable',amount:0,day:'',bucket:'zk_cash'},
-         {id:'s_school',who:'touka',name:'المدرسة',type:'fixed',amount:8000,day:'',bucket:'tk_cash'},
-         {id:'s_online',who:'touka',name:'دروس أون لاين',type:'variable',amount:0,day:'',bucket:'tk_cash'},
-         {id:'s_lessons',who:'touka',name:'دروس',type:'variable',amount:0,day:'',bucket:'tk_cash'}];
+  var s=[{id:'s_mkt',who:'zakaria',name:'التسويق',nameEn:'Marketing',type:'fixed',amount:6000,day:'',bucket:'zk_cash'},
+         {id:'s_clinic',who:'zakaria',name:'العيادة',nameEn:'Clinic',type:'variable',amount:0,day:'',bucket:'zk_cash'},
+         {id:'s_store',who:'zakaria',name:'سويمنج ستور',nameEn:'Swimming store',type:'variable',amount:0,day:'',bucket:'zk_cash'},
+         {id:'s_school',who:'touka',name:'المدرسة',nameEn:'School',type:'fixed',amount:8000,day:'',bucket:'tk_cash'},
+         {id:'s_online',who:'touka',name:'دروس أون لاين',nameEn:'Online lessons',type:'variable',amount:0,day:'',bucket:'tk_cash'},
+         {id:'s_lessons',who:'touka',name:'دروس',nameEn:'Lessons',type:'variable',amount:0,day:'',bucket:'tk_cash'}];
   INC=s;return kvSet('income3',{sources:s});
 }
 function seed(){
