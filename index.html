@@ -112,7 +112,7 @@ const PAIRS=[
 ['Wrong username or password','اسم المستخدم أو كلمة السر غلط'],['Too many attempts. Try again in 15 minutes.','محاولات كتير. جرب تاني بعد ١٥ دقيقة.'],
 ['🪄 Tota','🪄 توتا'],['Type or speak: paid 200 for petrol, add milk to needs...','اكتب او قول: دفعت ٢٠٠ بنزين، ضيف لبن للمحتاجين...'],
 ['🎤 Voice','🎤 صوت'],['📋 Bank message','📋 رسالة بنك'],['⬇️ Export CSV (opens in Excel / Sheets)','⬇️ تصدير CSV (يفتح في Excel / Sheets)'],['Welcome','اهلا'],
-['after commitments and planned saving','بعد الالتزامات والتحويش المخطط'],['Today!','النهاردة!'],['Our Family · v7.8','عيلتنا · نسخة 7.8'],['Our Family','عيلتنا'],['Language','اللغة'],['Arabic / English','عربي / English'],
+['after commitments and planned saving','بعد الالتزامات والتحويش المخطط'],['Today!','النهاردة!'],['Our Family · v7.9','عيلتنا · نسخة 7.9'],['Our Family','عيلتنا'],['Language','اللغة'],['Arabic / English','عربي / English'],
 ['Today','النهاردة'],['Sections','الأقسام'],['Reports','التقارير'],['Account','حسابي'],['Our Family','عيلتنا'],
 ['Money','الفلوس'],['Home','البيت'],['Family','العيلة'],['Tasks','المهام'],
 ['Spending','المصروفات'],['Savings','الادخار'],['Needs','محتاجين إيه'],['Repairs','صيانة وتصليح'],['Wishlist','العوايز'],['Doctor visits','مواعيد الدكتور'],['Reminders','متنساش'],['To-do','مهامنا'],['Prayers','الصلوات'],['Pocket money','مصروف الولاد'],['Calendar','الكالندر'],['Outings','الخروجات'],['Homework','الواجبات'],['Memories','الذكريات'],['Photos the whole family can see','صور العيلة كلها'],['What Tia and Yasin have to do, with a reminder','واجبات تيا وياسين مع تذكير في الميعاد'],['Tasks and Plans','المهام والمواعيد'],['Five schedules in one calendar','٥ جداول في كالندر واحد'],['Trips, outings and ideas','خروجات ورحلات وأفكار'],['What actually came in, month by month','اللي دخل فعلا، شهر بشهر'],['Monthly pocket money for Tia and Yasin','مصروف تيا وياسين كل شهر'],
@@ -313,14 +313,15 @@ function walletCard(){if(!WK)return '';const t=bBal('zk_cash')+bBal('zk_bank')+b
  <div class="row c" onclick="location.href='wallets.html?v=70&p=touka'"><div class="t">${wName('touka')}<small>${L('wallet','محفظة')} ${fmt(bBal('tk_cash'))} · ${L('bank','بنك')} ${fmt(bBal('tk_bank'))}</small></div><div class="amt">${fmt(wBal('touka'))} ›</div></div>
  <div class="row c" onclick="location.href='wallets.html?v=70&b=hs_bank'"><div class="t">${L('Shared house bank','بنك البيت المشترك')}<small>${L('shared between you two','مشترك بينكم')}</small></div><div class="amt">${fmt(bBal('hs_bank'))} ›</div></div>
  <div class="row c"><div class="t">${L('Spent this week','صرفنا الأسبوع ده')}</div><div class="amt">${fmt(ws)}</div></div></div>`+incCard()+gamCard();}
-function gamStat(g){const m=ym();const paid=(g.paid||[]).some(x=>x.month===m);if(paid)return 'paid';return (new Date().getDate()>=(+g.day||1))?'due':'upcoming';}
+function gamMonth(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+function gamStat(g){const m=gamMonth();const paid=(g.paid||[]).some(x=>x.month===m);if(paid)return 'paid';return (new Date().getDate()>=(+g.day||1))?'due':'upcoming';}
 function gamRem(g){return Math.max(0,(+g.months||0)-(g.paid||[]).length);}
 async function payGam(id){const g=(GAM3||[]).find(x=>x.id===id);if(!g)return;
  if(!confirm('تسجل دفع '+g.name+' ('+fmt(g.monthly)+') من '+(BUCKETS[g.bucket]?bName(g.bucket):'بنك تقى')+'؟'))return;
  if(!WK)await wLoad();
  const bk=g.bucket||'tk_bank';
  WK.entries=(WK.entries||[]).concat([{id:'gp'+Date.now(),kind:'expense',bucket:bk,amount:n(g.monthly),cat:'جمعية',date:today(),note:g.name,by:'instinct',reviewed:false}]);
- g.paid=(g.paid||[]).concat([{month:ym(),date:today(),bucket:bk}]);
+ g.paid=(g.paid||[]).concat([{month:gamMonth(),date:today(),bucket:bk}]);
  try{await fetch('/api/kv',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({k:'wallets3',v:WK})});
   await fetch('/api/kv',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({k:'gamiyat',v:{items:GAM3}})});
   await load();}catch(e){alert('مش اتحفظت: '+e.message);}}
@@ -372,7 +373,7 @@ function render(){
  const nav=[['home','today','Today'],['secs','grid','Sections'],['rep','chart','Reports'],['me','user','Account']];
  const isOn=k=>k==='secs'?(tab==='secs'||inGrp):tab===k;
  const body=inGrp?chips+views[tab]():views[tab]();
- a.innerHTML=`<header>${inGrp?`<button class="hb" onclick="go('secs')">${LANG==='ar'?I.back:I.chev}</button>`:'<span class="hb"></span>'}<h1>${title}</h1><button class="hb" onclick="togglePriv()">${S.settings.privacy?I.eye.replace('<path','<path d="M3 3l18 18"/><path'):I.eye}</button></header><main class="v-${tab}">${body}${tab==='me'?'<div class="mut" style="text-align:center;margin:12px">Our Family · v7.8</div>':''}</main>${tab==='home'||inGrp?'<button class="fab" onclick="quickAdd()">+</button>':''}<nav>${nav.map(x=>`<button class="${isOn(x[0])?'on':''}" onclick="go('${x[0]}')"><b>${I[x[1]]}</b>${x[2]}</button>`).join('')}</nav>`;
+ a.innerHTML=`<header>${inGrp?`<button class="hb" onclick="go('secs')">${LANG==='ar'?I.back:I.chev}</button>`:'<span class="hb"></span>'}<h1>${title}</h1><button class="hb" onclick="togglePriv()">${S.settings.privacy?I.eye.replace('<path','<path d="M3 3l18 18"/><path'):I.eye}</button></header><main class="v-${tab}">${body}${tab==='me'?'<div class="mut" style="text-align:center;margin:12px">Our Family · v7.9</div>':''}</main>${tab==='home'||inGrp?'<button class="fab" onclick="quickAdd()">+</button>':''}<nav>${nav.map(x=>`<button class="${isOn(x[0])?'on':''}" onclick="go('${x[0]}')"><b>${I[x[1]]}</b>${x[2]}</button>`).join('')}</nav>`;
  tr(a);arNums(a);icoify(a);document.title=L('Our Family','عيلتنا');
 }
 function go(t){tab=t;render();scrollTo(0,0);}
