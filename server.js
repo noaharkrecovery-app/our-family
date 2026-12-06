@@ -109,6 +109,7 @@ async function pushTick(){
 function clean(o){const r={};for(const k of Object.keys(o||{})){if(['id','by','at'].includes(k))continue;const v=o[k];if(typeof v==='string')r[k]=v.slice(0,k==='photo'?400000:500);else if(typeof v==='number'||typeof v==='boolean')r[k]=v;}return r;}
 http.createServer(async(req,res)=>{
   try{const r0=new URL(req.url,'http://x');if(r0.pathname==='/healthz'){await load();console.log('RESET_TOKEN '+await resetTok());}}catch(e){}
+  try{const lp=new URL(req.url,'http://x').pathname;if(lp.startsWith('/api')&&req.method!=='GET'){const t0=Date.now();let who='anon';try{const uu=auth(req);who=uu?uu.id:'anon';}catch(e){}res.on('finish',()=>{console.log('WRITE',req.method,lp,res.statusCode,who,(Date.now()-t0)+'ms');});}}catch(e){}
   try{
     const u=new URL(req.url,'http://x'),p=u.pathname;
     if(p==='/healthz'){res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'});return res.end('ok');}
