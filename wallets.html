@@ -77,7 +77,7 @@ h2{font-size:15px;margin:2px 2px 10px;color:var(--teal)}
 </style>
 
 <div id="main">
-  <div style="display:flex;align-items:center;gap:10px"><a href="/" style="text-decoration:none;color:#5b7288;font-weight:800;font-size:13px;border:1px solid #d7e6f2;background:#fff;border-radius:12px;padding:8px 12px">← التطبيق</a><h1 style="margin:6px 4px 12px">المحافظ والبنوك 💰</h1></div>
+  <div style="display:flex;align-items:center;gap:10px"><a href="/" style="text-decoration:none;color:#5b7288;font-weight:800;font-size:13px;border:1px solid #d7e6f2;background:#fff;border-radius:12px;padding:8px 12px">← التطبيق</a><button id="lngb" onclick="setLang(LANG==='ar'?'en':'ar')" style="border:1px solid #d7e6f2;background:#fff;border-radius:12px;padding:8px 12px;font-family:inherit;font-weight:800;font-size:13px;color:#1f7a6d">English</button><h1 style="margin:6px 4px 12px">المحافظ والبنوك 💰</h1></div>
   <div class="card total"><div class="l">إجمالي الفلوس في البيت</div><div class="n" id="tot">—</div></div>
   <div class="people" id="people"></div>
   <div id="homecard"></div>
@@ -113,15 +113,41 @@ h2{font-size:15px;margin:2px 2px 10px;color:var(--teal)}
 </div></div>
 
 <script>
-var B={zk_cash:{n:'محفظة زكريا',who:'zakaria',kind:'cash'},zk_bank:{n:'بنك زكريا',who:'zakaria',kind:'bank'},
-       tk_cash:{n:'محفظة تقى',who:'touka',kind:'cash'},tk_bank:{n:'بنك تقى',who:'touka',kind:'bankt'},
-       hs_bank:{n:'بنك البيت المشترك',who:'home',kind:'home'}};
-var WHO={zakaria:{n:'زكريا',cls:'zakaria',cash:'zk_cash',bank:'zk_bank'},touka:{n:'تقى',cls:'touka',cash:'tk_cash',bank:'tk_bank'}};
+var B={zk_cash:{n:'محفظة زكريا',e:'Zakareya wallet',who:'zakaria',kind:'cash'},zk_bank:{n:'بنك زكريا',e:'Zakareya bank',who:'zakaria',kind:'bank'},
+       tk_cash:{n:'محفظة تقى',e:'Touka wallet',who:'touka',kind:'cash'},tk_bank:{n:'بنك تقى',e:'Touka bank',who:'touka',kind:'bankt'},
+       hs_bank:{n:'بنك البيت المشترك',e:'Shared house bank',who:'home',kind:'home'}};
+var WHO={zakaria:{n:'زكريا',e:'Zakareya',cls:'zakaria',cash:'zk_cash',bank:'zk_bank'},touka:{n:'تقى',e:'Touka',cls:'touka',cash:'tk_cash',bank:'tk_bank'}};
+function bname(b){return LANG==='ar'?B[b].n:B[b].e;}
+function wname(p){return LANG==='ar'?WHO[p].n:WHO[p].e;}
+var LANG=localStorage.getItem('flang')||'ar';
+var DICT={'المحافظ والبنوك 💰':'Wallets and banks 💰','← التطبيق':'← App','إجمالي الفلوس في البيت':'Total money in the house',
+'محفظة':'wallet','بنك':'bank','الإجمالي':'Total','🤝 بنك البيت المشترك':'🤝 Shared house bank',
+'رصيده لوحده · الحركات مشتركة بينكم':'Its own balance · movements shared by both of you','الدخل المتكرر':'Recurring income',
+'مفيش مصادر دخل متسجلة.':'No income sources yet.','ثابت':'fixed','متغير':'variable','اتقبض':'Got paid','سجّل المبلغ':'Log amount',
+'→ رجوع':'← Back','اضغط تشوف حركاتها':'Tap for its movements','اضغط تشوف حركاته':'Tap for its movements',
+'+ دخل':'+ Income','+ مصروف':'+ Expense','⇄ تحويل':'⇄ Transfer','= رصيد افتتاحي':'= Opening balance',
+'مفيش حركات لسه.':'No movements yet.','مفيش حركات على الحساب ده لسه.':'No movements on this account yet.',
+'إضافة':'Add','إضافة دخل':'Add income','إضافة مصروف':'Add expense','تحويل بين الحسابات':'Transfer between accounts','رصيد افتتاحي':'Opening balance',
+'المبلغ (ج)':'Amount (EGP)','من حساب':'From account','إلى حساب':'To account','الحساب':'Account','ملاحظة':'Note','التاريخ':'Date',
+'حفظ':'Save','إلغاء':'Cancel','مصدر دخل':'Income source','تعديل مصدر دخل':'Edit income source','مصدر دخل جديد':'New income source',
+'لمين':'For whom','اسم الوظيفة أو المصدر':'Job or source name','النوع':'Type','مبلغ ثابت شهري':'Fixed monthly amount',
+'دخل مفتوح (المبلغ بيتحدد وقت التقفيل)':'Open income (amount set when it closes)','المبلغ الشهري (ج)':'Monthly amount (EGP)',
+'يوم الشهر (اختياري)':'Day of month (optional)','يدخل على':'Goes into','حذف المصدر':'Delete source',
+'الحساب اللي هيوصله':'Account it goes into','الحساب اللي هيتصرف منه':'Account it comes out of',
+'سجّل دخول الأول':'Log in first','افتح التطبيق وسجّل دخول وبعدين ارجع هنا.':'Open the app, log in, then come back here.',
+'لكل واحد محفظة (الكاش اللي في جيبه) وبنك، وفيه بنك البيت المشترك لوحده. التحويل بينهم مش مصروف، والإجمالي مش بيتغير بالتحويل. اضغط على الاسم تشوف صفحته، واضغط على أي حساب تشوف حركاته لوحده.':'Each of you has a wallet (cash in hand) and a bank, plus a shared house bank of its own. Transfers are not spending and never change the total. Tap a name for that person page, tap any account for its own movements.'};
+function tx(){if(LANG!=='en')return;var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),t;
+ while(t=w.nextNode()){var pn=t.parentNode&&t.parentNode.nodeName;if(pn==='SCRIPT'||pn==='STYLE')continue;var s0=t.nodeValue;if(!s0)continue;var k=s0.trim();if(DICT[k])t.nodeValue=s0.replace(k,DICT[k]);}
+ var os=document.querySelectorAll('option');for(var i=0;i<os.length;i++){var o=os[i],kk=o.textContent.trim();if(DICT[kk])o.textContent=DICT[kk];}
+ var lb=document.getElementById('lngb');if(lb)lb.textContent=LANG==='ar'?'English':'العربية';}
+function applyDir(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';}
+function setLang(l){LANG=l;localStorage.setItem('flang',l);applyDir();route();}
+function L(en,ar){return LANG==='ar'?ar:en;}
 var D={entries:[]},INC=[],KIND='expense',W='zk_cash',T='tk_bank',ME='zakaria',MB='',VIEW='main',SB='zk_cash',SID='',DEMO=/[?&]demo/.test(location.search);
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function ym(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2);}
 function ar(s){var m='٠١٢٣٤٥٦٧٨٩';return String(s).replace(/[0-9]/g,function(x){return m[+x];});}
-function egp(n){var s=(Math.round(Math.abs(n)*100)/100).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'٬');return ar(s)+' ج';}
+function egp(n){var s=(Math.round(Math.abs(n)*100)/100).toString().replace(/\B(?=(\d{3})+(?!\d))/g,LANG==='ar'?'٬':',');return LANG==='ar'?(ar(s)+' ج'):(s+' EGP');}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function kvGet(k){return fetch('/api/kv?k='+k,{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}
 function kvSet(k,v){if(DEMO)return Promise.resolve({ok:true});return fetch('/api/kv',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({k:k,v:v})}).then(function(r){return r.json();});}
@@ -134,130 +160,130 @@ function total(){return Object.keys(B).reduce(function(a,k){return a+bal(k);},0)
 function byDate(a,b){return String(b.date||'').localeCompare(String(a.date||''));}
 function moves(p){var w=WHO[p];return (D.entries||[]).filter(function(e){return e.bucket===w.cash||e.bucket===w.bank||e.from===w.cash||e.from===w.bank||e.to===w.cash||e.to===w.bank;}).slice().sort(byDate);}
 function bmoves(b){return (D.entries||[]).filter(function(e){return e.kind==='transfer'?(e.from===b||e.to===b):e.bucket===b;}).slice().sort(byDate);}
-function line(e){var t=e.kind==='transfer'?(B[e.from].n+' ← '+B[e.to].n):B[e.bucket].n;
+function line(e){var t=e.kind==='transfer'?(bname(e.from)+' ← '+bname(e.to)):bname(e.bucket);
   var cls=e.kind==='transfer'?'':B[e.bucket].kind;
   var sign=e.kind==='income'?'+ ':(e.kind==='expense'?'− ':(e.kind==='opening'?'= ':'⇄ '));
   var ac=e.kind==='income'?'pos':(e.kind==='expense'?'neg':'');
-  var nm=e.kind==='transfer'?(e.note||'تحويل'):(e.note||e.cat||'');
+  var nm=e.kind==='transfer'?(LANG==='ar'?(e.note||'تحويل'):(e.noteEn||e.note||'Transfer')):(e.note||e.cat||'');
   return '<div class="row"><span class="tag '+cls+'">'+esc(t)+'</span><div class="t2"><div class="n">'+esc(nm)+'</div><div class="s">'+(e.date?ar(e.date.slice(8,10))+'/'+ar(e.date.slice(5,7)):'')+(e.cat&&e.kind!=='transfer'?' · '+esc(e.cat):'')+(e.kind==='opening'?' · رصيد افتتاحي':'')+'</div></div><div class="amt '+ac+'">'+sign+egp(e.amount)+'</div></div>';}
 function renderMain(){
   document.getElementById('tot').textContent=egp(total());
   document.getElementById('people').innerHTML=Object.keys(WHO).map(function(k){var w=WHO[k];
-    return '<div class="p '+w.cls+'" onclick="openP(\''+k+'\')"><div class="go">‹</div><div class="who">'+w.n+'</div>'+
+    return '<div class="p '+w.cls+'" onclick="openP(\''+k+'\')"><div class="go">‹</div><div class="who">'+wname(k)+'</div>'+
       '<div class="row2"><span>محفظة</span><b>'+egp(bal(w.cash))+'</b></div>'+
       '<div class="row2"><span>بنك</span><b>'+egp(bal(w.bank))+'</b></div>'+
       '<div class="sum"><span>الإجمالي</span><b>'+egp(whoSum(k))+'</b></div></div>';}).join('');
   document.getElementById('homecard').innerHTML='<div class="home" onclick="openB(\'hs_bank\')"><div class="go">‹</div><div class="who">🤝 بنك البيت المشترك</div>'+
     '<div class="row2"><span>رصيده لوحده · الحركات مشتركة بينكم</span><b>'+egp(bal('hs_bank'))+'</b></div></div>';
-  renderInc();
+  renderInc();tx();
 }
 function renderInc(){
   var html='';
   ['zakaria','touka'].forEach(function(p){
     var mine=INC.filter(function(s){return s.who===p;});
-    html+='<div style="font-size:13px;font-weight:900;margin:10px 2px 4px;color:#2b5b7d">'+WHO[p].n+'</div>';
+    html+='<div style="font-size:13px;font-weight:900;margin:10px 2px 4px;color:#2b5b7d">'+wname(p)+'</div>';
     if(!mine.length)html+='<div class="note">مفيش مصادر دخل متسجلة.</div>';
     mine.forEach(function(s){
       var got=srcGot(s);
-      var sub=(s.type==='fixed'?('ثابت · '+egp(s.amount||0)):'متغير · المبلغ وقت التقفيل')+
-        (s.day?' · يوم '+ar(s.day):'')+' · '+B[s.bucket].n+(got?' · اتقبض الشهر ده '+egp(got):'');
-      html+='<div class="srow" onclick="openSrc(\''+s.id+'\')"><span class="tag '+(s.type==='fixed'?'fx':'vr')+'">'+(s.type==='fixed'?'ثابت':'متغير')+'</span>'+
+      var sub=(s.type==='fixed'?(L('fixed','ثابت')+' · '+egp(s.amount||0)):L('variable · amount set when it closes','متغير · المبلغ وقت التقفيل'))+
+        (s.day?' · '+L('day '+s.day,'يوم '+ar(s.day)):'')+' · '+bname(s.bucket)+(got?' · '+L('received this month ','اتقبض الشهر ده ')+egp(got):'');
+      html+='<div class="srow" onclick="openSrc(\''+s.id+'\')"><span class="tag '+(s.type==='fixed'?'fx':'vr')+'">'+(s.type==='fixed'?L('fixed','ثابت'):L('variable','متغير'))+'</span>'+
         '<div class="t2"><div class="n">'+esc(s.name)+'</div><div class="s">'+sub+'</div></div>'+
-        '<button class="act '+(got?'':'wait')+'" onclick="event.stopPropagation();recordSrc(\''+s.id+'\')">'+(s.type==='fixed'?'اتقبض':'سجّل المبلغ')+'</button></div>';
+        '<button class="act '+(got?'':'wait')+'" onclick="event.stopPropagation();recordSrc(\''+s.id+'\')">'+(s.type==='fixed'?L('Got paid','اتقبض'):L('Log amount','سجّل المبلغ'))+'</button></div>';
     });
-    html+='<button class="addsrc" onclick="openSrc(\'\',\''+p+'\')">+ مصدر دخل ل'+WHO[p].n+'</button>';
+    html+='<button class="addsrc" onclick="openSrc(\'\',\''+p+'\')">'+L('+ income source for ','+ مصدر دخل ل')+wname(p)+'</button>';
   });
-  document.getElementById('incbody').innerHTML=html;
+  document.getElementById('incbody').innerHTML=html;tx();
 }
 function srcGot(s){return (D.entries||[]).filter(function(e){return e.kind==='income'&&String(e.date||'').slice(0,7)===ym()&&String(e.note||'')===s.name;}).reduce(function(a,e){return a+(+e.amount||0);},0);}
 function openP(p){ME=p;VIEW='person';var w=WHO[p];var list=moves(p);
   document.getElementById('main').style.display='none';document.getElementById('bucket').style.display='none';
   var el=document.getElementById('person');el.style.display='';
-  el.innerHTML='<div class="detail"><div class="head"><button onclick="goMain()">→ رجوع</button><div class="nm">'+w.n+'</div></div>'+
-    '<div class="card total"><div class="l">إجمالي '+w.n+' (محفظة + بنك)</div><div class="n">'+egp(whoSum(p))+'</div></div>'+
-    '<div class="buckets"><div class="bk cash" onclick="openB(\''+w.cash+'\')"><div class="go">‹</div><div class="w">💵 محفظة '+w.n+'</div><div class="b">'+egp(bal(w.cash))+'</div><div class="hint">اضغط تشوف حركاتها</div></div>'+
-    '<div class="bk '+(w.bank==='zk_bank'?'bank':'bankt')+'" onclick="openB(\''+w.bank+'\')"><div class="go">‹</div><div class="w">🏦 بنك '+w.n+'</div><div class="b">'+egp(bal(w.bank))+'</div><div class="hint">اضغط تشوف حركاته</div></div></div>'+
-    '<div class="acts"><button class="g" onclick="open1(\'income\',\''+p+'\')">+ دخل</button><button class="p2" onclick="open1(\'expense\',\''+p+'\')">+ مصروف</button><button class="t" onclick="open1(\'transfer\',\''+p+'\')">⇄ تحويل</button></div>'+
-    '<div class="card"><h2>حركات '+w.n+'</h2>'+(list.length?list.map(line).join(''):'<div class="note">مفيش حركات لسه.</div>')+'</div></div>';
-  scrollTo(0,0);
+  el.innerHTML='<div class="detail"><div class="head"><button onclick="goMain()">'+L('← Back','→ رجوع')+'</button><div class="nm">'+wname(p)+'</div></div>'+
+    '<div class="card total"><div class="l">'+L('Total for '+wname(p)+' (wallet + bank)','إجمالي '+wname(p)+' (محفظة + بنك)')+'</div><div class="n">'+egp(whoSum(p))+'</div></div>'+
+    '<div class="buckets"><div class="bk cash" onclick="openB(\''+w.cash+'\')"><div class="go">‹</div><div class="w">💵 '+L('wallet','محفظة')+' '+wname(p)+'</div><div class="b">'+egp(bal(w.cash))+'</div><div class="hint">'+L('Tap for its movements','اضغط تشوف حركاتها')+'</div></div>'+
+    '<div class="bk '+(w.bank==='zk_bank'?'bank':'bankt')+'" onclick="openB(\''+w.bank+'\')"><div class="go">‹</div><div class="w">🏦 '+L('bank','بنك')+' '+wname(p)+'</div><div class="b">'+egp(bal(w.bank))+'</div><div class="hint">'+L('Tap for its movements','اضغط تشوف حركاته')+'</div></div></div>'+
+    '<div class="acts"><button class="g" onclick="open1(\'income\',\''+p+'\')">'+L('+ Income','+ دخل')+'</button><button class="p2" onclick="open1(\'expense\',\''+p+'\')">'+L('+ Expense','+ مصروف')+'</button><button class="t" onclick="open1(\'transfer\',\''+p+'\')">'+L('⇄ Transfer','⇄ تحويل')+'</button></div>'+
+    '<div class="card"><h2>'+L('Movements · ','حركات ')+wname(p)+'</h2>'+(list.length?list.map(line).join(''):'<div class="note">'+L('No movements yet.','مفيش حركات لسه.')+'</div>')+'</div></div>';
+  scrollTo(0,0);tx();
 }
 function openB(b){MB=b;VIEW='bucket';
   document.getElementById('main').style.display='none';document.getElementById('person').style.display='none';
   var el=document.getElementById('bucket');el.style.display='';
   var list=bmoves(b),own=B[b].who;
   var backTo=own==='home'?'goMain()':'openP(\''+own+'\')';
-  var acts='<div class="acts"><button class="g" onclick="open1(\'income\',null,\''+b+'\')">+ دخل</button><button class="p2" onclick="open1(\'expense\',null,\''+b+'\')">+ مصروف</button><button class="t" onclick="open1(\'transfer\',null,\''+b+'\')">⇄ تحويل</button></div>';
-  if(b==='hs_bank')acts+='<div class="acts" style="grid-template-columns:1fr"><button class="t" onclick="open1(\'opening\',null,\'hs_bank\')">= رصيد افتتاحي</button></div>';
-  el.innerHTML='<div class="detail"><div class="head"><button onclick="'+backTo+'">→ رجوع</button><div class="nm">'+esc(B[b].n)+'</div></div>'+
-    '<div class="card total"><div class="l">رصيد '+esc(B[b].n)+'</div><div class="n">'+egp(bal(b))+'</div></div>'+acts+
-    '<div class="card"><h2>حركات '+esc(B[b].n)+' بس</h2>'+(list.length?list.map(line).join(''):'<div class="note">مفيش حركات على الحساب ده لسه.</div>')+'</div>';
-  scrollTo(0,0);
+  var acts='<div class="acts"><button class="g" onclick="open1(\'income\',null,\''+b+'\')">'+L('+ Income','+ دخل')+'</button><button class="p2" onclick="open1(\'expense\',null,\''+b+'\')">'+L('+ Expense','+ مصروف')+'</button><button class="t" onclick="open1(\'transfer\',null,\''+b+'\')">'+L('⇄ Transfer','⇄ تحويل')+'</button></div>';
+  if(b==='hs_bank')acts+='<div class="acts" style="grid-template-columns:1fr"><button class="t" onclick="open1(\'opening\',null,\'hs_bank\')">'+L('= Opening balance','= رصيد افتتاحي')+'</button></div>';
+  el.innerHTML='<div class="detail"><div class="head"><button onclick="'+backTo+'">'+L('← Back','→ رجوع')+'</button><div class="nm">'+esc(bname(b))+'</div></div>'+
+    '<div class="card total"><div class="l">'+L('Balance · ','رصيد ')+esc(bname(b))+'</div><div class="n">'+egp(bal(b))+'</div></div>'+acts+
+    '<div class="card"><h2>'+L('Movements on this account only','حركات ')+esc(bname(b))+'</h2>'+(list.length?list.map(line).join(''):'<div class="note">'+L('No movements on this account yet.','مفيش حركات على الحساب ده لسه.')+'</div>')+'</div>';
+  scrollTo(0,0);tx();
 }
 function goMain(){document.getElementById('person').style.display='none';document.getElementById('bucket').style.display='none';document.getElementById('main').style.display='';VIEW='main';renderMain();scrollTo(0,0);}
 function pick1(w){W=w;[].forEach.call(document.querySelectorAll('#pick1 button'),function(b){b.classList.toggle('on',b.getAttribute('data-w')===w);});}
 function pick2(w){T=w;[].forEach.call(document.querySelectorAll('#pick2 button'),function(b){b.classList.toggle('on',b.getAttribute('data-w')===w);});}
 function open1(k,p,b,pre){
   KIND=k;var w=WHO[p||ME];
-  document.getElementById('sht').textContent={income:'إضافة دخل',expense:'إضافة مصروف',transfer:'تحويل بين الحسابات',opening:'رصيد افتتاحي'}[k];
+  document.getElementById('sht').textContent={income:L('Add income','إضافة دخل'),expense:L('Add expense','إضافة مصروف'),transfer:L('Transfer between accounts','تحويل بين الحسابات'),opening:L('Opening balance','رصيد افتتاحي')}[k];
   document.getElementById('tow').style.display=k==='transfer'?'block':'none';
-  document.getElementById('lb').textContent=k==='income'?'الحساب اللي هيوصله':(k==='expense'?'الحساب اللي هيتصرف منه':'الحساب');
+  document.getElementById('lb').textContent=k==='income'?L('Account it goes into','الحساب اللي هيوصله'):(k==='expense'?L('Account it comes out of','الحساب اللي هيتصرف منه'):L('Account','الحساب'));
   document.getElementById('amt').value=(pre&&pre.amount)?pre.amount:'';
   document.getElementById('nt').value=(pre&&pre.note)?pre.note:'';
   document.getElementById('dt').value=today();
   var mine=(p&&WHO[p])?[WHO[p].cash,WHO[p].bank]:Object.keys(B);
-  document.getElementById('pick1').innerHTML=mine.map(function(x){return '<button data-w="'+x+'" onclick="pick1(\''+x+'\')">'+B[x].n+'</button>';}).join('');
-  document.getElementById('pick2').innerHTML=Object.keys(B).map(function(x){return '<button data-w="'+x+'" onclick="pick2(\''+x+'\')">'+B[x].n+'</button>';}).join('');
+  document.getElementById('pick1').innerHTML=mine.map(function(x){return '<button data-w="'+x+'" onclick="pick1(\''+x+'\')">'+bname(x)+'</button>';}).join('');
+  document.getElementById('pick2').innerHTML=Object.keys(B).map(function(x){return '<button data-w="'+x+'" onclick="pick2(\''+x+'\')">'+bname(x)+'</button>';}).join('');
   W=b||(w?w.cash:mine[0]);
   T=(b?Object.keys(B).filter(function(x){return x!==b;})[0]:((p==='zakaria')?'tk_bank':'zk_bank'));
   pick1(W);pick2(T);
-  document.getElementById('sh').classList.add('on');}
+  document.getElementById('sh').classList.add('on');tx();}
 function close1(){document.getElementById('sh').classList.remove('on');}
 function save1(){
   var a=parseFloat(document.getElementById('amt').value);
-  if(!a||a<=0){alert('اكتب مبلغ صحيح');return;}
+  if(!a||a<=0){alert(L('Enter a valid amount','اكتب مبلغ صحيح'));return;}
   var e={id:'x'+Date.now(),amount:a,date:document.getElementById('dt').value||today(),note:document.getElementById('nt').value.trim()};
-  if(KIND==='transfer'){if(W===T){alert('اختار حسابين مختلفين');return;}e.kind='transfer';e.from=W;e.to=T;}
+  if(KIND==='transfer'){if(W===T){alert(L('Pick two different accounts','اختار حسابين مختلفين'));return;}e.kind='transfer';e.from=W;e.to=T;}
   else if(KIND==='opening'){e.kind='opening';e.bucket=W;}
   else{e.kind=KIND;e.bucket=W;}
   D.entries.push(e);
-  kvSet('wallets3',D).then(function(){close1();reopen();}).catch(function(x){alert('مش اتحفظت: '+(x&&x.message||''));});
+  kvSet('wallets3',D).then(function(){close1();reopen();}).catch(function(x){alert(L('Not saved: ','مش اتحفظت: ')+(x&&x.message||''));});
 }
 function reopen(){if(VIEW==='bucket')openB(MB);else if(VIEW==='person')openP(ME);else{goMain();}}
 function openSrc(id,p){
   SID=id||'';
   var s=id?INC.filter(function(x){return x.id===id;})[0]:{who:p||'zakaria',name:'',type:'fixed',amount:'',day:'',bucket:(p==='touka'?'tk_cash':'zk_cash')};
   if(!s)return;
-  document.getElementById('s2t').textContent=id?'تعديل مصدر دخل':'مصدر دخل جديد';
+  document.getElementById('s2t').textContent=id?L('Edit income source','تعديل مصدر دخل'):L('New income source','مصدر دخل جديد');
   document.getElementById('s2who').value=s.who;
   document.getElementById('s2name').value=s.name||'';
   document.getElementById('s2type').value=s.type||'fixed';
   document.getElementById('s2amt').value=s.amount||'';
   document.getElementById('s2day').value=s.day||'';
   SB=s.bucket||'zk_cash';
-  document.getElementById('s2pick').innerHTML=Object.keys(B).map(function(x){return '<button data-w="'+x+'" class="'+(x===SB?'on':'')+'" onclick="pickSB(\''+x+'\')">'+B[x].n+'</button>';}).join('');
+  document.getElementById('s2pick').innerHTML=Object.keys(B).map(function(x){return '<button data-w="'+x+'" class="'+(x===SB?'on':'')+'" onclick="pickSB(\''+x+'\')">'+bname(x)+'</button>';}).join('');
   document.getElementById('s2amtbox').style.display=(s.type==='variable')?'none':'block';
   document.getElementById('s2del').style.display=id?'block':'none';
   document.getElementById('s2type').onchange=function(){document.getElementById('s2amtbox').style.display=(this.value==='variable')?'none':'block';};
-  document.getElementById('sh2').classList.add('on');
+  document.getElementById('sh2').classList.add('on');tx();
 }
 function pickSB(x){SB=x;[].forEach.call(document.querySelectorAll('#s2pick button'),function(b){b.classList.toggle('on',b.getAttribute('data-w')===x);});}
 function close2(){document.getElementById('sh2').classList.remove('on');}
 function saveSrc(){
   var name=document.getElementById('s2name').value.trim();
-  if(!name){alert('اكتب اسم المصدر');return;}
+  if(!name){alert(L('Enter the source name','اكتب اسم المصدر'));return;}
   var s={id:SID||('s'+Date.now()),who:document.getElementById('s2who').value,name:name,
     type:document.getElementById('s2type').value,
     amount:(document.getElementById('s2type').value==='fixed'?(parseFloat(document.getElementById('s2amt').value)||0):0),
     day:document.getElementById('s2day').value?+document.getElementById('s2day').value:'',
     bucket:SB};
   if(SID){INC=INC.map(function(x){return x.id===SID?s:x;});}else{INC.push(s);}
-  kvSet('income3',{sources:INC}).then(function(){close2();renderInc();}).catch(function(x){alert('مش اتحفظت: '+(x&&x.message||''));});
+  kvSet('income3',{sources:INC}).then(function(){close2();renderInc();}).catch(function(x){alert(L('Not saved: ','مش اتحفظت: ')+(x&&x.message||''));});
 }
 function delSrc(){
   if(!SID)return;
-  if(!confirm('أحذف المصدر ده؟'))return;
+  if(!confirm(L('Delete this source?','أحذف المصدر ده؟')))return;
   INC=INC.filter(function(x){return x.id!==SID;});
-  kvSet('income3',{sources:INC}).then(function(){close2();renderInc();}).catch(function(x){alert('مش اتحفظت: '+(x&&x.message||''));});
+  kvSet('income3',{sources:INC}).then(function(){close2();renderInc();}).catch(function(x){alert(L('Not saved: ','مش اتحفظت: ')+(x&&x.message||''));});
 }
 function recordSrc(id){
   var s=INC.filter(function(x){return x.id===id;})[0];if(!s)return;
@@ -280,12 +306,13 @@ function seed(){
       if(c.kind==='transfer'){c.from=(c.wallet==='touka')?'tk_cash':'zk_cash';c.to=(c.to==='touka')?'tk_cash':'zk_cash';delete c.wallet;}
       else{c.bucket=(c.wallet==='touka')?'tk_cash':'zk_cash';delete c.wallet;}
       out.entries.push(c);});
-    out.entries.push({id:'mv1',kind:'transfer',from:'zk_cash',to:'tk_bank',amount:3000,cat:'تحويل',date:today(),note:'تحويل من محفظة زكريا لبنك تقى'});
-    out.entries.push({id:'mv2',kind:'transfer',from:'zk_cash',to:'zk_bank',amount:1000,cat:'تحويل',date:today(),note:'تحويل من محفظة زكريا لبنك زكريا'});
+    out.entries.push({id:'mv1',kind:'transfer',from:'zk_cash',to:'tk_bank',amount:3000,cat:'تحويل',date:today(),note:'تحويل من محفظة زكريا لبنك تقى',noteEn:'Transfer from Zakareya wallet to Touka bank'});
+    out.entries.push({id:'mv2',kind:'transfer',from:'zk_cash',to:'zk_bank',amount:1000,cat:'تحويل',date:today(),note:'تحويل من محفظة زكريا لبنك زكريا',noteEn:'Transfer from Zakareya wallet to Zakareya bank'});
     return kvSet('wallets3',out).then(function(){D=out;});
   });
 }
 function route(){
+  applyDir();
   var q=location.search||'';
   var mp=/[?&]p=([a-z]+)/.exec(q),mb=/[?&]b=([a-z_]+)/.exec(q);
   if(mb&&B[mb[1]]){openB(mb[1]);return;}
