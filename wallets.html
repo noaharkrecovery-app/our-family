@@ -1,1 +1,316 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المحافظ والبنوك — عيلتنا</title>
+<style>
+:root{--sky:#eaf3fb;--card:#fff;--ink:#12212e;--mut:#5b7288;--teal:#1f7a6d;--line:#d7e6f2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sky);font-family:'Noto Sans Arabic',system-ui,sans-serif;color:var(--ink);padding:14px 14px 90px;max-width:820px;margin:0 auto}
+h1{font-size:20px;margin:6px 4px 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:0 2px 8px #1231}
+.total{text-align:center}
+.total .l{font-size:13px;color:var(--mut)}
+.total .n{font-size:34px;font-weight:900;color:var(--teal);margin-top:2px}
+.people{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.p{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 12px;box-shadow:0 2px 8px #1231;cursor:pointer;position:relative}
+.p:active{transform:scale(.99)}
+.p.zakaria{border-top:4px solid #2f7fc1}
+.p.touka{border-top:4px solid #d4548f}
+.p .who{font-size:15px;font-weight:900}
+.p .row2{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;font-size:12.5px;color:var(--mut)}
+.p .row2 b{font-size:15px;color:var(--ink);font-weight:900}
+.p .sum{margin-top:10px;padding-top:9px;border-top:1px dashed #e6eef5;display:flex;justify-content:space-between;align-items:baseline}
+.p .sum span{font-size:12px;color:var(--mut);font-weight:800}
+.p .sum b{font-size:18px;font-weight:900;color:var(--teal)}
+.p .go{position:absolute;inset-inline-start:12px;top:14px;color:#9fb6c9;font-size:16px}
+.home{background:var(--card);border:1px solid var(--line);border-top:4px solid #1f7a6d;border-radius:18px;padding:14px 14px;box-shadow:0 2px 8px #1231;cursor:pointer;position:relative;margin-bottom:10px}
+.home:active{transform:scale(.99)}
+.home .who{font-size:15px;font-weight:900}
+.home .row2{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;font-size:12.5px;color:var(--mut)}
+.home .row2 b{font-size:20px;color:var(--ink);font-weight:900}
+.home .go{position:absolute;inset-inline-start:12px;top:14px;color:#9fb6c9;font-size:16px}
+.detail .head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.detail .head button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;font-family:inherit;font-weight:800;font-size:13px;color:var(--mut)}
+.detail .head .nm{font-size:18px;font-weight:900}
+.buckets{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.bk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 12px;box-shadow:0 2px 8px #1231;cursor:pointer;position:relative}
+.bk:active{transform:scale(.99)}
+.bk .w{font-size:12.5px;font-weight:800;color:var(--mut)}
+.bk .b{font-size:24px;font-weight:900;margin-top:8px}
+.bk .go{position:absolute;inset-inline-start:10px;top:12px;color:#9fb6c9;font-size:14px}
+.bk .hint{font-size:11px;color:#8fa7ba;margin-top:6px;font-weight:700}
+.bk.cash{border-top:4px solid #e0a33b}
+.bk.bank{border-top:4px solid #2f7fc1}
+.bk.bankt{border-top:4px solid #d4548f}
+.bk.home{border-top:4px solid #1f7a6d}
+.acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.acts button{border:0;border-radius:14px;padding:13px 6px;font-family:inherit;font-weight:800;font-size:14px}
+.g{background:#e3f6ec;color:#1c7a4a}.p2{background:#fde8ec;color:#a52a45}.t{background:#e8f1fd;color:#22598f}
+h2{font-size:15px;margin:2px 2px 10px;color:var(--teal)}
+.row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px dashed #e6eef5}
+.row:last-child{border-bottom:0}
+.tag{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:#eef6ff;color:#2b5b7d;white-space:nowrap}
+.tag.cash{background:#fdf1dc;color:#8a6112}.tag.bank{background:#e8f1fd;color:#22598f}.tag.bankt{background:#fde8f2;color:#9c2f68}.tag.home{background:#e4f6f1;color:#186b5d}
+.tag.fx{background:#e8f1fd;color:#22598f}.tag.vr{background:#fdf1dc;color:#8a6112}
+.t2{flex:1;min-width:0}
+.t2 .n{font-size:13.5px;font-weight:700}
+.t2 .s{font-size:11.5px;color:var(--mut);margin-top:2px}
+.amt{font-weight:900;font-size:14px;white-space:nowrap}
+.amt.pos{color:#1c7a4a}.amt.neg{color:#a52a45}
+.sheet{position:fixed;inset:0;background:#0006;display:none;align-items:flex-end;z-index:50}
+.sheet.on{display:flex}
+.sheet .in{background:#fff;width:100%;max-width:820px;margin:0 auto;border-radius:22px 22px 0 0;padding:18px;max-height:92vh;overflow:auto}
+.sheet label{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 4px;font-weight:700}
+.sheet input,.sheet select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font-family:inherit;font-size:15px;background:#fbfdff}
+.pick{display:flex;gap:8px;flex-wrap:wrap}
+.pick button{flex:1 1 40%;border:1px solid var(--line);background:#fbfdff;border-radius:12px;padding:11px 6px;font-family:inherit;font-weight:800;font-size:13px;color:var(--mut)}
+.pick button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.save{width:100%;margin-top:14px;border:0;border-radius:14px;padding:14px;background:var(--teal);color:#fff;font-family:inherit;font-weight:900;font-size:15px}
+.del{width:100%;margin-top:8px;border:1px solid #f3c7cf;background:#fde8ec;color:#a52a45;border-radius:14px;padding:12px;font-family:inherit;font-weight:800;font-size:14px}
+.cancel{width:100%;margin-top:8px;border:0;background:none;color:var(--mut);font-family:inherit;font-weight:700;padding:10px}
+.note{font-size:12px;color:var(--mut);line-height:1.6;margin-top:8px}
+.srow{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px dashed #e6eef5;cursor:pointer}
+.srow:last-child{border-bottom:0}
+.srow .t2 .n{font-size:13.5px;font-weight:800}
+.srow .act{border:0;border-radius:11px;padding:9px 11px;font-family:inherit;font-weight:800;font-size:12.5px;background:#e3f6ec;color:#1c7a4a;white-space:nowrap}
+.srow .act.wait{background:#eef6ff;color:#2b5b7d}
+.addsrc{border:1px dashed var(--line);background:#fbfdff;border-radius:12px;padding:10px;width:100%;font-family:inherit;font-weight:800;font-size:13px;color:var(--teal);margin-top:8px}
+</style>
 
+<div id="main">
+  <div style="display:flex;align-items:center;gap:10px"><a href="/" style="text-decoration:none;color:#5b7288;font-weight:800;font-size:13px;border:1px solid #d7e6f2;background:#fff;border-radius:12px;padding:8px 12px">← التطبيق</a><h1 style="margin:6px 4px 12px">المحافظ والبنوك 💰</h1></div>
+  <div class="card total"><div class="l">إجمالي الفلوس في البيت</div><div class="n" id="tot">—</div></div>
+  <div class="people" id="people"></div>
+  <div id="homecard"></div>
+  <div class="card" id="inccard"><h2>الدخل المتكرر</h2><div id="incbody"></div></div>
+  <div class="card"><div class="note">لكل واحد محفظة (الكاش اللي في جيبه) وبنك، وفيه بنك البيت المشترك لوحده. التحويل بينهم مش مصروف، والإجمالي مش بيتغير بالتحويل. اضغط على الاسم تشوف صفحته، واضغط على أي حساب تشوف حركاته لوحده.</div></div>
+</div>
+
+<div id="person" style="display:none"></div>
+<div id="bucket" style="display:none"></div>
+
+<div class="sheet" id="sh"><div class="in">
+  <h2 id="sht">إضافة</h2>
+  <label>المبلغ (ج)</label><input id="amt" type="number" inputmode="decimal" placeholder="0">
+  <div id="fromw"><label id="lb">من حساب</label><div class="pick" id="pick1"></div></div>
+  <div id="tow" style="display:none"><label>إلى حساب</label><div class="pick" id="pick2"></div></div>
+  <label>ملاحظة</label><input id="nt" placeholder="مثال: بقالة الأسبوع">
+  <label>التاريخ</label><input id="dt" type="date">
+  <button class="save" onclick="save1()">حفظ</button>
+  <button class="cancel" onclick="close1()">إلغاء</button>
+</div></div>
+
+<div class="sheet" id="sh2"><div class="in">
+  <h2 id="s2t">مصدر دخل</h2>
+  <label>لمين</label><select id="s2who"><option value="zakaria">زكريا</option><option value="touka">تقى</option></select>
+  <label>اسم الوظيفة أو المصدر</label><input id="s2name" placeholder="مثال: المدرسة">
+  <label>النوع</label><select id="s2type"><option value="fixed">مبلغ ثابت شهري</option><option value="variable">دخل مفتوح (المبلغ بيتحدد وقت التقفيل)</option></select>
+  <div id="s2amtbox"><label>المبلغ الشهري (ج)</label><input id="s2amt" type="number" inputmode="decimal" placeholder="0"></div>
+  <label>يوم الشهر (اختياري)</label><input id="s2day" type="number" inputmode="numeric" placeholder="مثال: 25">
+  <label>يدخل على</label><div class="pick" id="s2pick"></div>
+  <button class="save" onclick="saveSrc()">حفظ</button>
+  <button class="del" id="s2del" onclick="delSrc()">حذف المصدر</button>
+  <button class="cancel" onclick="close2()">إلغاء</button>
+</div></div>
+
+<script>
+var B={zk_cash:{n:'محفظة زكريا',who:'zakaria',kind:'cash'},zk_bank:{n:'بنك زكريا',who:'zakaria',kind:'bank'},
+       tk_cash:{n:'محفظة تقى',who:'touka',kind:'cash'},tk_bank:{n:'بنك تقى',who:'touka',kind:'bankt'},
+       hs_bank:{n:'بنك البيت المشترك',who:'home',kind:'home'}};
+var WHO={zakaria:{n:'زكريا',cls:'zakaria',cash:'zk_cash',bank:'zk_bank'},touka:{n:'تقى',cls:'touka',cash:'tk_cash',bank:'tk_bank'}};
+var D={entries:[]},INC=[],KIND='expense',W='zk_cash',T='tk_bank',ME='zakaria',MB='',VIEW='main',SB='zk_cash',SID='',DEMO=/[?&]demo/.test(location.search);
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function ym(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2);}
+function ar(s){var m='٠١٢٣٤٥٦٧٨٩';return String(s).replace(/[0-9]/g,function(x){return m[+x];});}
+function egp(n){var s=(Math.round(Math.abs(n)*100)/100).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'٬');return ar(s)+' ج';}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function kvGet(k){return fetch('/api/kv?k='+k,{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}
+function kvSet(k,v){if(DEMO)return Promise.resolve({ok:true});return fetch('/api/kv',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({k:k,v:v})}).then(function(r){return r.json();});}
+function bal(w){var b=0;(D.entries||[]).forEach(function(e){var a=+e.amount||0;
+  if((e.kind==='income'||e.kind==='opening')&&e.bucket===w)b+=a;
+  else if(e.kind==='expense'&&e.bucket===w)b-=a;
+  else if(e.kind==='transfer'){if(e.from===w)b-=a;if(e.to===w)b+=a;}});return b;}
+function whoSum(p){var w=WHO[p];return bal(w.cash)+bal(w.bank);}
+function total(){return Object.keys(B).reduce(function(a,k){return a+bal(k);},0);}
+function byDate(a,b){return String(b.date||'').localeCompare(String(a.date||''));}
+function moves(p){var w=WHO[p];return (D.entries||[]).filter(function(e){return e.bucket===w.cash||e.bucket===w.bank||e.from===w.cash||e.from===w.bank||e.to===w.cash||e.to===w.bank;}).slice().sort(byDate);}
+function bmoves(b){return (D.entries||[]).filter(function(e){return e.kind==='transfer'?(e.from===b||e.to===b):e.bucket===b;}).slice().sort(byDate);}
+function line(e){var t=e.kind==='transfer'?(B[e.from].n+' ← '+B[e.to].n):B[e.bucket].n;
+  var cls=e.kind==='transfer'?'':B[e.bucket].kind;
+  var sign=e.kind==='income'?'+ ':(e.kind==='expense'?'− ':(e.kind==='opening'?'= ':'⇄ '));
+  var ac=e.kind==='income'?'pos':(e.kind==='expense'?'neg':'');
+  var nm=e.kind==='transfer'?(e.note||'تحويل'):(e.note||e.cat||'');
+  return '<div class="row"><span class="tag '+cls+'">'+esc(t)+'</span><div class="t2"><div class="n">'+esc(nm)+'</div><div class="s">'+(e.date?ar(e.date.slice(8,10))+'/'+ar(e.date.slice(5,7)):'')+(e.cat&&e.kind!=='transfer'?' · '+esc(e.cat):'')+(e.kind==='opening'?' · رصيد افتتاحي':'')+'</div></div><div class="amt '+ac+'">'+sign+egp(e.amount)+'</div></div>';}
+function renderMain(){
+  document.getElementById('tot').textContent=egp(total());
+  document.getElementById('people').innerHTML=Object.keys(WHO).map(function(k){var w=WHO[k];
+    return '<div class="p '+w.cls+'" onclick="openP(\''+k+'\')"><div class="go">‹</div><div class="who">'+w.n+'</div>'+
+      '<div class="row2"><span>محفظة</span><b>'+egp(bal(w.cash))+'</b></div>'+
+      '<div class="row2"><span>بنك</span><b>'+egp(bal(w.bank))+'</b></div>'+
+      '<div class="sum"><span>الإجمالي</span><b>'+egp(whoSum(k))+'</b></div></div>';}).join('');
+  document.getElementById('homecard').innerHTML='<div class="home" onclick="openB(\'hs_bank\')"><div class="go">‹</div><div class="who">🤝 بنك البيت المشترك</div>'+
+    '<div class="row2"><span>رصيده لوحده · الحركات مشتركة بينكم</span><b>'+egp(bal('hs_bank'))+'</b></div></div>';
+  renderInc();
+}
+function renderInc(){
+  var html='';
+  ['zakaria','touka'].forEach(function(p){
+    var mine=INC.filter(function(s){return s.who===p;});
+    html+='<div style="font-size:13px;font-weight:900;margin:10px 2px 4px;color:#2b5b7d">'+WHO[p].n+'</div>';
+    if(!mine.length)html+='<div class="note">مفيش مصادر دخل متسجلة.</div>';
+    mine.forEach(function(s){
+      var got=srcGot(s);
+      var sub=(s.type==='fixed'?('ثابت · '+egp(s.amount||0)):'متغير · المبلغ وقت التقفيل')+
+        (s.day?' · يوم '+ar(s.day):'')+' · '+B[s.bucket].n+(got?' · اتقبض الشهر ده '+egp(got):'');
+      html+='<div class="srow" onclick="openSrc(\''+s.id+'\')"><span class="tag '+(s.type==='fixed'?'fx':'vr')+'">'+(s.type==='fixed'?'ثابت':'متغير')+'</span>'+
+        '<div class="t2"><div class="n">'+esc(s.name)+'</div><div class="s">'+sub+'</div></div>'+
+        '<button class="act '+(got?'':'wait')+'" onclick="event.stopPropagation();recordSrc(\''+s.id+'\')">'+(s.type==='fixed'?'اتقبض':'سجّل المبلغ')+'</button></div>';
+    });
+    html+='<button class="addsrc" onclick="openSrc(\'\',\''+p+'\')">+ مصدر دخل ل'+WHO[p].n+'</button>';
+  });
+  document.getElementById('incbody').innerHTML=html;
+}
+function srcGot(s){return (D.entries||[]).filter(function(e){return e.kind==='income'&&String(e.date||'').slice(0,7)===ym()&&String(e.note||'')===s.name;}).reduce(function(a,e){return a+(+e.amount||0);},0);}
+function openP(p){ME=p;VIEW='person';var w=WHO[p];var list=moves(p);
+  document.getElementById('main').style.display='none';document.getElementById('bucket').style.display='none';
+  var el=document.getElementById('person');el.style.display='';
+  el.innerHTML='<div class="detail"><div class="head"><button onclick="goMain()">→ رجوع</button><div class="nm">'+w.n+'</div></div>'+
+    '<div class="card total"><div class="l">إجمالي '+w.n+' (محفظة + بنك)</div><div class="n">'+egp(whoSum(p))+'</div></div>'+
+    '<div class="buckets"><div class="bk cash" onclick="openB(\''+w.cash+'\')"><div class="go">‹</div><div class="w">💵 محفظة '+w.n+'</div><div class="b">'+egp(bal(w.cash))+'</div><div class="hint">اضغط تشوف حركاتها</div></div>'+
+    '<div class="bk '+(w.bank==='zk_bank'?'bank':'bankt')+'" onclick="openB(\''+w.bank+'\')"><div class="go">‹</div><div class="w">🏦 بنك '+w.n+'</div><div class="b">'+egp(bal(w.bank))+'</div><div class="hint">اضغط تشوف حركاته</div></div></div>'+
+    '<div class="acts"><button class="g" onclick="open1(\'income\',\''+p+'\')">+ دخل</button><button class="p2" onclick="open1(\'expense\',\''+p+'\')">+ مصروف</button><button class="t" onclick="open1(\'transfer\',\''+p+'\')">⇄ تحويل</button></div>'+
+    '<div class="card"><h2>حركات '+w.n+'</h2>'+(list.length?list.map(line).join(''):'<div class="note">مفيش حركات لسه.</div>')+'</div></div>';
+  scrollTo(0,0);
+}
+function openB(b){MB=b;VIEW='bucket';
+  document.getElementById('main').style.display='none';document.getElementById('person').style.display='none';
+  var el=document.getElementById('bucket');el.style.display='';
+  var list=bmoves(b),own=B[b].who;
+  var backTo=own==='home'?'goMain()':'openP(\''+own+'\')';
+  var acts='<div class="acts"><button class="g" onclick="open1(\'income\',null,\''+b+'\')">+ دخل</button><button class="p2" onclick="open1(\'expense\',null,\''+b+'\')">+ مصروف</button><button class="t" onclick="open1(\'transfer\',null,\''+b+'\')">⇄ تحويل</button></div>';
+  if(b==='hs_bank')acts+='<div class="acts" style="grid-template-columns:1fr"><button class="t" onclick="open1(\'opening\',null,\'hs_bank\')">= رصيد افتتاحي</button></div>';
+  el.innerHTML='<div class="detail"><div class="head"><button onclick="'+backTo+'">→ رجوع</button><div class="nm">'+esc(B[b].n)+'</div></div>'+
+    '<div class="card total"><div class="l">رصيد '+esc(B[b].n)+'</div><div class="n">'+egp(bal(b))+'</div></div>'+acts+
+    '<div class="card"><h2>حركات '+esc(B[b].n)+' بس</h2>'+(list.length?list.map(line).join(''):'<div class="note">مفيش حركات على الحساب ده لسه.</div>')+'</div>';
+  scrollTo(0,0);
+}
+function goMain(){document.getElementById('person').style.display='none';document.getElementById('bucket').style.display='none';document.getElementById('main').style.display='';VIEW='main';renderMain();scrollTo(0,0);}
+function pick1(w){W=w;[].forEach.call(document.querySelectorAll('#pick1 button'),function(b){b.classList.toggle('on',b.getAttribute('data-w')===w);});}
+function pick2(w){T=w;[].forEach.call(document.querySelectorAll('#pick2 button'),function(b){b.classList.toggle('on',b.getAttribute('data-w')===w);});}
+function open1(k,p,b,pre){
+  KIND=k;var w=WHO[p||ME];
+  document.getElementById('sht').textContent={income:'إضافة دخل',expense:'إضافة مصروف',transfer:'تحويل بين الحسابات',opening:'رصيد افتتاحي'}[k];
+  document.getElementById('tow').style.display=k==='transfer'?'block':'none';
+  document.getElementById('lb').textContent=k==='income'?'الحساب اللي هيوصله':(k==='expense'?'الحساب اللي هيتصرف منه':'الحساب');
+  document.getElementById('amt').value=(pre&&pre.amount)?pre.amount:'';
+  document.getElementById('nt').value=(pre&&pre.note)?pre.note:'';
+  document.getElementById('dt').value=today();
+  var mine=(p&&WHO[p])?[WHO[p].cash,WHO[p].bank]:Object.keys(B);
+  document.getElementById('pick1').innerHTML=mine.map(function(x){return '<button data-w="'+x+'" onclick="pick1(\''+x+'\')">'+B[x].n+'</button>';}).join('');
+  document.getElementById('pick2').innerHTML=Object.keys(B).map(function(x){return '<button data-w="'+x+'" onclick="pick2(\''+x+'\')">'+B[x].n+'</button>';}).join('');
+  W=b||(w?w.cash:mine[0]);
+  T=(b?Object.keys(B).filter(function(x){return x!==b;})[0]:((p==='zakaria')?'tk_bank':'zk_bank'));
+  pick1(W);pick2(T);
+  document.getElementById('sh').classList.add('on');}
+function close1(){document.getElementById('sh').classList.remove('on');}
+function save1(){
+  var a=parseFloat(document.getElementById('amt').value);
+  if(!a||a<=0){alert('اكتب مبلغ صحيح');return;}
+  var e={id:'x'+Date.now(),amount:a,date:document.getElementById('dt').value||today(),note:document.getElementById('nt').value.trim()};
+  if(KIND==='transfer'){if(W===T){alert('اختار حسابين مختلفين');return;}e.kind='transfer';e.from=W;e.to=T;}
+  else if(KIND==='opening'){e.kind='opening';e.bucket=W;}
+  else{e.kind=KIND;e.bucket=W;}
+  D.entries.push(e);
+  kvSet('wallets3',D).then(function(){close1();reopen();}).catch(function(x){alert('مش اتحفظت: '+(x&&x.message||''));});
+}
+function reopen(){if(VIEW==='bucket')openB(MB);else if(VIEW==='person')openP(ME);else{goMain();}}
+function openSrc(id,p){
+  SID=id||'';
+  var s=id?INC.filter(function(x){return x.id===id;})[0]:{who:p||'zakaria',name:'',type:'fixed',amount:'',day:'',bucket:(p==='touka'?'tk_cash':'zk_cash')};
+  if(!s)return;
+  document.getElementById('s2t').textContent=id?'تعديل مصدر دخل':'مصدر دخل جديد';
+  document.getElementById('s2who').value=s.who;
+  document.getElementById('s2name').value=s.name||'';
+  document.getElementById('s2type').value=s.type||'fixed';
+  document.getElementById('s2amt').value=s.amount||'';
+  document.getElementById('s2day').value=s.day||'';
+  SB=s.bucket||'zk_cash';
+  document.getElementById('s2pick').innerHTML=Object.keys(B).map(function(x){return '<button data-w="'+x+'" class="'+(x===SB?'on':'')+'" onclick="pickSB(\''+x+'\')">'+B[x].n+'</button>';}).join('');
+  document.getElementById('s2amtbox').style.display=(s.type==='variable')?'none':'block';
+  document.getElementById('s2del').style.display=id?'block':'none';
+  document.getElementById('s2type').onchange=function(){document.getElementById('s2amtbox').style.display=(this.value==='variable')?'none':'block';};
+  document.getElementById('sh2').classList.add('on');
+}
+function pickSB(x){SB=x;[].forEach.call(document.querySelectorAll('#s2pick button'),function(b){b.classList.toggle('on',b.getAttribute('data-w')===x);});}
+function close2(){document.getElementById('sh2').classList.remove('on');}
+function saveSrc(){
+  var name=document.getElementById('s2name').value.trim();
+  if(!name){alert('اكتب اسم المصدر');return;}
+  var s={id:SID||('s'+Date.now()),who:document.getElementById('s2who').value,name:name,
+    type:document.getElementById('s2type').value,
+    amount:(document.getElementById('s2type').value==='fixed'?(parseFloat(document.getElementById('s2amt').value)||0):0),
+    day:document.getElementById('s2day').value?+document.getElementById('s2day').value:'',
+    bucket:SB};
+  if(SID){INC=INC.map(function(x){return x.id===SID?s:x;});}else{INC.push(s);}
+  kvSet('income3',{sources:INC}).then(function(){close2();renderInc();}).catch(function(x){alert('مش اتحفظت: '+(x&&x.message||''));});
+}
+function delSrc(){
+  if(!SID)return;
+  if(!confirm('أحذف المصدر ده؟'))return;
+  INC=INC.filter(function(x){return x.id!==SID;});
+  kvSet('income3',{sources:INC}).then(function(){close2();renderInc();}).catch(function(x){alert('مش اتحفظت: '+(x&&x.message||''));});
+}
+function recordSrc(id){
+  var s=INC.filter(function(x){return x.id===id;})[0];if(!s)return;
+  open1('income',s.who,s.bucket,{amount:(s.type==='fixed'?(s.amount||''):''),note:s.name});
+}
+function seedInc(){
+  var s=[{id:'s_mkt',who:'zakaria',name:'التسويق',type:'fixed',amount:6000,day:'',bucket:'zk_cash'},
+         {id:'s_clinic',who:'zakaria',name:'العيادة',type:'variable',amount:0,day:'',bucket:'zk_cash'},
+         {id:'s_store',who:'zakaria',name:'سويمنج ستور',type:'variable',amount:0,day:'',bucket:'zk_cash'},
+         {id:'s_school',who:'touka',name:'المدرسة',type:'fixed',amount:8000,day:'',bucket:'tk_cash'},
+         {id:'s_online',who:'touka',name:'دروس أون لاين',type:'variable',amount:0,day:'',bucket:'tk_cash'},
+         {id:'s_lessons',who:'touka',name:'دروس',type:'variable',amount:0,day:'',bucket:'tk_cash'}];
+  INC=s;return kvSet('income3',{sources:s});
+}
+function seed(){
+  return kvGet('wallets').then(function(old){
+    var out={entries:[]};
+    var src=(old&&old.v&&old.v.entries)||[];
+    src.forEach(function(e){var c=Object.assign({},e);
+      if(c.kind==='transfer'){c.from=(c.wallet==='touka')?'tk_cash':'zk_cash';c.to=(c.to==='touka')?'tk_cash':'zk_cash';delete c.wallet;}
+      else{c.bucket=(c.wallet==='touka')?'tk_cash':'zk_cash';delete c.wallet;}
+      out.entries.push(c);});
+    out.entries.push({id:'mv1',kind:'transfer',from:'zk_cash',to:'tk_bank',amount:3000,cat:'تحويل',date:today(),note:'تحويل من محفظة زكريا لبنك تقى'});
+    out.entries.push({id:'mv2',kind:'transfer',from:'zk_cash',to:'zk_bank',amount:1000,cat:'تحويل',date:today(),note:'تحويل من محفظة زكريا لبنك زكريا'});
+    return kvSet('wallets3',out).then(function(){D=out;});
+  });
+}
+function route(){
+  var q=location.search||'';
+  var mp=/[?&]p=([a-z]+)/.exec(q),mb=/[?&]b=([a-z_]+)/.exec(q);
+  if(mb&&B[mb[1]]){openB(mb[1]);return;}
+  if(mp&&WHO[mp[1]]){openP(mp[1]);return;}
+  goMain();
+}
+if(DEMO){
+  D={entries:[{id:'a',kind:'income',bucket:'zk_cash',amount:6000,date:today(),note:'التسويق'},{id:'b',kind:'income',bucket:'tk_cash',amount:8000,date:today(),note:'المدرسة'},
+    {id:'c',kind:'income',bucket:'tk_cash',amount:10000,date:today(),note:'تحويل من الحاج إبراهيم'},{id:'e',kind:'expense',bucket:'tk_cash',amount:6725,date:today(),note:'مصاريف ديسمبر',cat:'مصاريف'},
+    {id:'f',kind:'transfer',from:'zk_cash',to:'tk_bank',amount:3000,date:today(),note:'تحويل لبنك تقى'}]};
+  INC=[{id:'s_mkt',who:'zakaria',name:'التسويق',type:'fixed',amount:6000,bucket:'zk_cash'},{id:'s_clinic',who:'zakaria',name:'العيادة',type:'variable',amount:0,bucket:'zk_cash'},{id:'s_school',who:'touka',name:'المدرسة',type:'fixed',amount:8000,bucket:'tk_cash'}];
+  route();
+}else{
+  fetch('/api/state',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+    if(!j||!j.me){document.body.innerHTML='<div class="card"><h2>سجّل دخول الأول</h2><p>افتح التطبيق وسجّل دخول وبعدين ارجع هنا.</p></div>';return;}
+    var p1=kvGet('wallets3').then(function(v){
+      if(v&&v.v&&v.v.entries&&v.v.entries.length){D=v.v;}
+      else{return seed();}
+    });
+    var p2=kvGet('income3').then(function(v){
+      if(v&&v.v&&v.v.sources&&v.v.sources.length){INC=v.v.sources;}
+      else{return seedInc();}
+    });
+    return Promise.all([p1,p2]).then(route);
+  }).catch(function(){});
+}
+</script>
+</html>
