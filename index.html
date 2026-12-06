@@ -110,7 +110,7 @@ const PAIRS=[
 ['Wrong username or password','اسم المستخدم أو كلمة السر غلط'],['Too many attempts. Try again in 15 minutes.','محاولات كتير. جرب تاني بعد ١٥ دقيقة.'],
 ['🪄 Tota','🪄 توتا'],['Type or speak: paid 200 for petrol, add milk to needs...','اكتب او قول: دفعت ٢٠٠ بنزين، ضيف لبن للمحتاجين...'],
 ['🎤 Voice','🎤 صوت'],['📋 Bank message','📋 رسالة بنك'],['⬇️ Export CSV (opens in Excel / Sheets)','⬇️ تصدير CSV (يفتح في Excel / Sheets)'],['Welcome','اهلا'],
-['after commitments and planned saving','بعد الالتزامات والتحويش المخطط'],['Today!','النهاردة!'],['Our Family · v6.10','عيلتنا · نسخة 6.10'],['Our Family','عيلتنا'],['Language','اللغة'],['Arabic / English','عربي / English'],
+['after commitments and planned saving','بعد الالتزامات والتحويش المخطط'],['Today!','النهاردة!'],['Our Family · v7.0','عيلتنا · نسخة 7.0'],['Our Family','عيلتنا'],['Language','اللغة'],['Arabic / English','عربي / English'],
 ['Today','النهاردة'],['Sections','الأقسام'],['Reports','التقارير'],['Account','حسابي'],['Our Family','عيلتنا'],
 ['Money','الفلوس'],['Home','البيت'],['Family','العيلة'],['Tasks','المهام'],
 ['Spending','المصروفات'],['Savings','الادخار'],['Needs','محتاجين إيه'],['Repairs','صيانة وتصليح'],['Wishlist','العوايز'],['Doctor visits','مواعيد الدكتور'],['Reminders','متنساش'],['To-do','مهامنا'],['Prayers','الصلوات'],['Pocket money','مصروف الولاد'],['Calendar','الكالندر'],['Outings','الخروجات'],['Homework','الواجبات'],['Memories','الذكريات'],['Photos the whole family can see','صور العيلة كلها'],['What Tia and Yasin have to do, with a reminder','واجبات تيا وياسين مع تذكير في الميعاد'],['Tasks and Plans','المهام والمواعيد'],['Five schedules in one calendar','٥ جداول في كالندر واحد'],['Trips, outings and ideas','خروجات ورحلات وأفكار'],['What actually came in, month by month','اللي دخل فعلا، شهر بشهر'],['Monthly pocket money for Tia and Yasin','مصروف تيا وياسين كل شهر'],
@@ -173,6 +173,11 @@ const PATS=[
 ['Left after commitments {m}.','المتبقي بعد الالتزامات {m}.'],['Over income by {m}.','عدّيت الدخل بـ {m}.'],['No expenses yet.','لسه مفيش مصاريف.'],
 ['{n1} years and {n2} months','{n1} سنة و{n2} شهر'],['{n} years','{n} سنة'],['{n} months','{n} شهر'],['(from {n})','(من {n})'],
 ['Family report · {a}','عيلتنا · تقرير {a}'],
+['Zakareya','زكريا'],['Touka','تقى'],['Tia','تيا'],['Yasin','ياسين'],
+['Father','أب'],['Mother','أم'],['Daughter','بنت'],['Son','ولد'],
+['Marketing','التسويق'],['School','المدرسة'],['Clinic','العيادة'],['Swimming store','سويمنج ستور'],
+['Online lessons','دروس أون لاين'],['Lessons','دروس'],['Grocery','بقالة'],
+['Marketing salary','راتب زكريا — تسويق'],['School salary','راتب تقى — مدرسة'],
 ];
 const ARI='٠١٢٣٤٥٦٧٨٩';
 const dg=s=>String(s).replace(/[٠-٩]/g,d=>ARI.indexOf(d));
@@ -301,12 +306,12 @@ function bankBal(){return bBal('zk_bank')+bBal('tk_bank');}
 function walletCard(){if(!WK)return '';const t=bBal('zk_cash')+bBal('zk_bank')+bBal('tk_cash')+bBal('tk_bank')+bBal('hs_bank'),ws=wSpentW(wkFrom(),today());
  return `<div class="card"><h3>${I.wallet} ${L('Wallets and banks','المحافظ والبنوك')}<span class="mut" style="margin-inline-start:auto;font-weight:400">${L('details','التفاصيل')}</span></h3>
  <div class="big"><small>${L('Total money in the house','إجمالي الفلوس في البيت')}</small><b>${fmt(t)}</b></div>
- <div class="row c" onclick="location.href='wallets.html?v=69&p=zakaria'"><div class="t">${wName('zakaria')}<small>${L('wallet','محفظة')} ${fmt(bBal('zk_cash'))} · ${L('bank','بنك')} ${fmt(bBal('zk_bank'))}</small></div><div class="amt">${fmt(wBal('zakaria'))} ›</div></div>
- <div class="row c" onclick="location.href='wallets.html?v=69&p=touka'"><div class="t">${wName('touka')}<small>${L('wallet','محفظة')} ${fmt(bBal('tk_cash'))} · ${L('bank','بنك')} ${fmt(bBal('tk_bank'))}</small></div><div class="amt">${fmt(wBal('touka'))} ›</div></div>
- <div class="row c" onclick="location.href='wallets.html?v=69&b=hs_bank'"><div class="t">${L('Shared house bank','بنك البيت المشترك')}<small>${L('shared between you two','مشترك بينكم')}</small></div><div class="amt">${fmt(bBal('hs_bank'))} ›</div></div>
+ <div class="row c" onclick="location.href='wallets.html?v=70&p=zakaria'"><div class="t">${wName('zakaria')}<small>${L('wallet','محفظة')} ${fmt(bBal('zk_cash'))} · ${L('bank','بنك')} ${fmt(bBal('zk_bank'))}</small></div><div class="amt">${fmt(wBal('zakaria'))} ›</div></div>
+ <div class="row c" onclick="location.href='wallets.html?v=70&p=touka'"><div class="t">${wName('touka')}<small>${L('wallet','محفظة')} ${fmt(bBal('tk_cash'))} · ${L('bank','بنك')} ${fmt(bBal('tk_bank'))}</small></div><div class="amt">${fmt(wBal('touka'))} ›</div></div>
+ <div class="row c" onclick="location.href='wallets.html?v=70&b=hs_bank'"><div class="t">${L('Shared house bank','بنك البيت المشترك')}<small>${L('shared between you two','مشترك بينكم')}</small></div><div class="amt">${fmt(bBal('hs_bank'))} ›</div></div>
  <div class="row c"><div class="t">${L('Spent this week','صرفنا الأسبوع ده')}</div><div class="amt">${fmt(ws)}</div></div></div>`+incCard();}
 function incCard(){if(!INC3||!INC3.length)return '';const fx=INC3.filter(x=>x.type==='fixed'),vr=INC3.filter(x=>x.type!=='fixed');const tot=fx.reduce((a,x)=>a+n(x.amount),0);
- return `<div class="card" onclick="location.href='wallets.html?v=69'"><h3>${I.wallet} ${L('Recurring income','الدخل المتكرر')}<span class="mut" style="margin-inline-start:auto;font-weight:400">${L('details','التفاصيل')}</span></h3>
+ return `<div class="card" onclick="location.href='wallets.html?v=70'"><h3>${I.wallet} ${L('Recurring income','الدخل المتكرر')}<span class="mut" style="margin-inline-start:auto;font-weight:400">${L('details','التفاصيل')}</span></h3>
  <div class="row c"><div class="t">${L('Fixed every month','ثابت كل شهر')}<small>${fx.map(x=>x.name+' '+fmt(x.amount)).join(' · ')||'—'}</small></div><div class="amt">${fmt(tot)}</div></div>
  <div class="row c"><div class="t">${L('Variable income','دخل متغير')}<small>${vr.map(x=>x.name).join(' · ')||'—'}</small></div><div class="amt">${arD(vr.length)}</div></div></div>`;}
 const wkByCat=()=>{const o={};S.expenses.filter(e=>String(e.date||'')>=wkFrom()).forEach(e=>{o[e.cat]=(o[e.cat]||0)+n(e.amount);});return o;};
@@ -346,7 +351,7 @@ function render(){
  const nav=[['home','today','Today'],['secs','grid','Sections'],['rep','chart','Reports'],['me','user','Account']];
  const isOn=k=>k==='secs'?(tab==='secs'||inGrp):tab===k;
  const body=inGrp?chips+views[tab]():views[tab]();
- a.innerHTML=`<header>${inGrp?`<button class="hb" onclick="go('secs')">${LANG==='ar'?I.back:I.chev}</button>`:'<span class="hb"></span>'}<h1>${title}</h1><button class="hb" onclick="togglePriv()">${S.settings.privacy?I.eye.replace('<path','<path d="M3 3l18 18"/><path'):I.eye}</button></header><main class="v-${tab}">${body}${tab==='me'?'<div class="mut" style="text-align:center;margin:12px">Our Family · v6.10</div>':''}</main>${tab==='home'||inGrp?'<button class="fab" onclick="quickAdd()">+</button>':''}<nav>${nav.map(x=>`<button class="${isOn(x[0])?'on':''}" onclick="go('${x[0]}')"><b>${I[x[1]]}</b>${x[2]}</button>`).join('')}</nav>`;
+ a.innerHTML=`<header>${inGrp?`<button class="hb" onclick="go('secs')">${LANG==='ar'?I.back:I.chev}</button>`:'<span class="hb"></span>'}<h1>${title}</h1><button class="hb" onclick="togglePriv()">${S.settings.privacy?I.eye.replace('<path','<path d="M3 3l18 18"/><path'):I.eye}</button></header><main class="v-${tab}">${body}${tab==='me'?'<div class="mut" style="text-align:center;margin:12px">Our Family · v7.0</div>':''}</main>${tab==='home'||inGrp?'<button class="fab" onclick="quickAdd()">+</button>':''}<nav>${nav.map(x=>`<button class="${isOn(x[0])?'on':''}" onclick="go('${x[0]}')"><b>${I[x[1]]}</b>${x[2]}</button>`).join('')}</nav>`;
  tr(a);arNums(a);icoify(a);document.title=L('Our Family','عيلتنا');
 }
 function go(t){tab=t;render();scrollTo(0,0);}
@@ -370,7 +375,7 @@ const views={
   B.greet=`<div style="margin:2px 2px 12px"><div style="font-size:19px;font-weight:700">${hr<12?L('Good morning','صباح الخير'):hr<18?L('Good afternoon','نهارك سعيد'):L('Good evening','مساء الخير')}${L(', ',' يا ')}${esc(S.me.name||'')}</div><div class="mut">${new Date().toLocaleDateString(LANG==='ar'?'ar-EG':'en-US',{weekday:'long'})} · ${fd(t)}</div></div>`;
   B.alerts=alerts().map(a=>`<div class="alert ${a[0]}">${esc(a[1])}</div>`).join('');
   B.tiles=`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 2px 12px">
-    <a class="card" href="wallets.html?v=69" style="margin:0;text-decoration:none;text-align:center;padding:16px 6px;display:block"><div class="qlic">${I.wallet}</div><div style="font-weight:700;margin-top:6px;font-size:14px">${L('Wallets','المحافظ')}</div></a>
+    <a class="card" href="wallets.html?v=70" style="margin:0;text-decoration:none;text-align:center;padding:16px 6px;display:block"><div class="qlic">${I.wallet}</div><div style="font-weight:700;margin-top:6px;font-size:14px">${L('Wallets','المحافظ')}</div></a>
     <a class="card" href="kids.html?k=tia&preview=1" target="_blank" rel="noopener" style="margin:0;text-decoration:none;text-align:center;padding:16px 6px;display:block"><div class="qlic" style="font-size:24px;line-height:30px;text-align:center">🧒</div><div style="font-weight:700;margin-top:6px;font-size:14px">${L('Tia','تيا')}</div></a>
     <a class="card" href="kids.html?k=yasin&preview=1" target="_blank" rel="noopener" style="margin:0;text-decoration:none;text-align:center;padding:16px 6px;display:block"><div class="qlic" style="font-size:24px;line-height:30px;text-align:center">🧒</div><div style="font-weight:700;margin-top:6px;font-size:14px">${L('Yasin','ياسين')}</div></a>
     <a class="card" href="parents.html" style="margin:0;text-decoration:none;text-align:center;padding:16px 6px;display:block"><div class="qlic" style="font-size:24px;line-height:30px;text-align:center">✏️</div><div style="font-weight:700;margin-top:6px;font-size:14px">${L('Parents','الوالدين')}</div></a>
