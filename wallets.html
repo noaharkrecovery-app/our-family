@@ -333,7 +333,7 @@ if(DEMO){
       else{return seed();}
     });
     var p2=kvGet('income3').then(function(v){
-      if(v&&v.v&&v.v.sources&&v.v.sources.length){INC=v.v.sources;}
+      if(v&&v.v&&v.v.sources&&v.v.sources.length){INC=v.v.sources.map(function(x){var E={'s_mkt':'Marketing','s_clinic':'Clinic','s_store':'Swimming store','s_school':'School','s_online':'Online lessons','s_lessons':'Lessons'};if(!x.nameEn&&E[x.id])x.nameEn=E[x.id];return x;});}
       else{return seedInc();}
     });
     return Promise.all([p1,p2]).then(route);
