@@ -186,8 +186,16 @@ function renderMain(){
       '<div class="row2"><span>محفظة</span><b>'+egp(bal(w.cash))+'</b></div>'+
       '<div class="row2"><span>بنك</span><b>'+egp(bal(w.bank))+'</b></div>'+
       '<div class="sum"><span>الإجمالي</span><b>'+egp(whoSum(k))+'</b></div></div>';}).join('');
-  document.getElementById('gamcard').innerHTML=GAM.length?('<div class="card" onclick="openG()"><h2>'+L('Gam3iyat (savings circles)','الجمعيات')+'</h2>'+
-    '<div class="row"><div class="t2"><div class="n">'+L('Monthly total','الإجمالي الشهري')+'</div><div class="s">'+GAM.length+' '+L('circles','جمعية')+'</div></div><div class="amt">'+egp(gamTotal())+'</div><div class="go">‹</div></div></div>'):'<div class="card" onclick="openG()"><h2>'+L('Gam3iyat (savings circles)','الجمعيات')+'</h2><div class="note">'+L('No circles yet. Tap to add one.','مفيش جمعيات مسجلة. اضغط تضيف واحدة.')+'</div></div>';
+  var unp=gamUnpaid();
+  var remRows=unp.map(function(g){var st=gamStatus(g);
+    var tagTxt=(st==='due')?L('due now','مستحق دلوقتي'):L('upcoming','قادم');
+    var cls=(st==='due')?'rev':'ins';
+    return '<div class="row"><div class="t2"><div class="n">'+esc(g.name)+' <span class="tag '+cls+'">'+tagTxt+'</span></div>'+
+      '<div class="s">'+L('monthly','شهري')+' '+egp(g.monthly)+' · '+L('due day','يوم الاستحقاق')+' '+ar(g.day||1)+' · '+L('remaining','الباقي')+' '+ar(gamRemain(g))+' '+L('months','شهر')+'</div></div>'+
+      '<button class="revbtn" onclick="payG(\''+g.id+'\')">'+L('Paid','تم الدفع')+'</button></div>';}).join('');
+  document.getElementById('gamcard').innerHTML=GAM.length?('<div class="card"><h2 onclick="openG()">'+L('Gam3iyat (savings circles)','الجمعيات')+' <span class="mut" style="font-weight:400;font-size:12px">'+L('details','التفاصيل')+' ›</span></h2>'+
+    '<div class="row" onclick="openG()"><div class="t2"><div class="n">'+L('Monthly total','الإجمالي الشهري')+'</div><div class="s">'+GAM.length+' '+L('circles','جمعية')+'</div></div><div class="amt">'+egp(gamTotal())+'</div></div>'+
+    (unp.length?remRows:'<div class="note">'+L('All circles paid this month.','كل الجمعيات اتدفعت الشهر ده.')+'</div>')+'</div>'):('<div class="card" onclick="openG()"><h2>'+L('Gam3iyat (savings circles)','الجمعيات')+'</h2><div class="note">'+L('No circles yet. Tap to add one.','مفيش جمعيات مسجلة. اضغط تضيف واحدة.')+'</div></div>');
   var ur=unreviewed();
   document.getElementById('revcard').innerHTML=ur.length?('<div class="card"><h2>'+L('Waiting for review','مستنية المراجعة')+' ('+ar(ur.length)+')</h2>'+
     ur.map(function(e){return '<div class="row"><span class="tag '+(B[e.bucket]?B[e.bucket].kind:'')+'">'+esc(e.bucket?bname(e.bucket):'')+'</span><div class="t2"><div class="n">'+esc(e.note||e.cat||'')+' <span class="tag rev">'+L('not reviewed yet','لسه متراجعتش')+'</span>'+(e.by==='instinct'?' <span class="tag ins">'+L('logged by Instinct','اتسجلت عن طريق الأنستنكت')+'</span>':'')+'</div><div class="s">'+(e.date?ar(e.date.slice(8,10))+'/'+ar(e.date.slice(5,7)):'')+'</div></div><div class="amt">'+egp(e.amount)+'</div><button class="revbtn" onclick="markReviewed(\''+e.id+'\')">'+L('Reviewed','تمت المراجعة')+'</button></div>';}).join('')+'</div>'):'';
@@ -247,12 +255,16 @@ function renderG(){
     var due=g.payoutMonth&&g.payoutMonth.slice(0,7)===mth&&!g.received;
     var badge=g.received?(' <span class="tag ins">'+L('already received','اتقبضت خلاص')+'</span>'):(due?' <span class="tag rev">'+L('payout expected','استلام متوقع')+'</span>':'');
     var paidNow=gamPaid(g,mth);
-    var btn=paidNow?('<button class="revbtn" style="background:#eef6ff;color:#2b5b7d">'+L('paid this month','مدفوع الشهر ده')+'</button>'):('<button class="revbtn" onclick="payG(\''+g.id+'\')">'+L('Pay this month','ادفع الشهر ده')+'</button>');
+    var st=gamStatus(g);
+    var stTag=paidNow?('<span class="tag ins">'+L('paid','مدفوع')+'</span>'):(st==='due'?'<span class="tag rev">'+L('due now','مستحق دلوقتي')+'</span>':'<span class="tag">'+L('upcoming','قادم')+'</span>');
+    var btn=paidNow?('<button class="revbtn" style="background:#eef6ff;color:#2b5b7d">'+L('paid this month','مدفوع الشهر ده')+'</button>'):('<button class="revbtn" onclick="payG(\''+g.id+'\')">'+L('Paid','تم الدفع')+'</button>');
+    var log=gamLog(g);
     var rbtn=due?('<button class="revbtn" style="background:#e3f6ec;color:#1c7a4a" onclick="recvG(\''+g.id+'\')">'+L('I received it','استلمت')+'</button>'):'';
     return '<div class="card"><h2 style="margin-bottom:6px" onclick="addG(\''+g.id+'\')">'+esc(g.name)+badge+'</h2>'+
       '<div class="row"><div class="t2"><div class="n">'+L('Monthly','الشهري')+' '+egp(g.monthly)+' · '+L('members','أفراد')+' '+(g.members?ar(g.members):'—')+'</div>'+
       '<div class="s">'+L('your turn','دورك')+' '+(g.turn?ar(g.turn):'—')+' · '+L('payout month','شهر الاستلام')+' '+pmLabel(g.payoutMonth)+' · '+L('paid to','بيدفع ل')+' '+esc(g.payer||'—')+'</div>'+
-      '<div class="s">'+L('paid','مدفوع')+' '+ar(paid)+' '+L('of','من')+' '+ar(tot)+' · '+L('remaining','الباقي')+' '+ar(rem)+' '+L('months','شهر')+'</div></div>'+
+      '<div class="s">'+L('paid','مدفوع')+' '+ar(paid)+' '+L('of','من')+' '+ar(tot)+' · '+L('remaining','الباقي')+' '+ar(rem)+' '+L('months','شهر')+' · '+L('due day','يوم الاستحقاق')+' '+ar(g.day||1)+' '+stTag+'</div>'+
+      (log?'<div class="s" style="margin-top:4px">'+log+'</div>':'')+'</div>'+
       '<div class="amt">'+egp(g.monthly)+'</div></div>'+
       '<div class="acts" style="grid-template-columns:1fr 1fr;margin-top:8px">'+btn+rbtn+'</div></div>';
   }).join('');
@@ -272,6 +284,7 @@ function addG(id){
    '<label>'+L('Number of members','عدد الأفراد')+'</label><input id="gmembers" type="number" inputmode="numeric" value="'+(g.members||'')+'">'+
    '<label>'+L('Your turn (payout order)','دورك (رقم الاستلام)')+'</label><input id="gturn" type="number" inputmode="numeric" value="'+(g.turn||'')+'">'+
    '<label>'+L('Payout month','شهر الاستلام')+'</label><input id="gpayout" type="month" value="'+(g.payoutMonth||'')+'">'+
+   '<label>'+L('Due day of month','يوم الاستحقاق في الشهر')+'</label><input id="gday" type="number" inputmode="numeric" value="'+(g.day||1)+'">'+
    '<label>'+L('Paid to','بيدفع لـ')+'</label><input id="gpayer" value="'+esc(g.payer||'')+'">'+
    '<label>'+L('Number of months','عدد الشهور')+'</label><input id="gmonths" type="number" inputmode="numeric" value="'+(g.months||12)+'">'+
    '<label>'+L('Paid from','بتتدفع من')+'</label><div class="pick" id="gpick">'+who.map(function(x){return '<button data-w="'+x+'" class="'+((g.bucket||'tk_cash')===x?'on':'')+'" onclick="pickG(\''+x+'\')">'+bname(x)+'</button>';}).join('')+'</div>'+
@@ -288,7 +301,7 @@ function saveG(id){
   var name=document.getElementById('gname').value.trim();if(!name){alert(L('Enter the name','اكتب الاسم'));return;}
   var g={id:id||('g'+Date.now()),name:name,monthly:parseFloat(document.getElementById('gmonthly').value)||0,
     members:+document.getElementById('gmembers').value||0,turn:+document.getElementById('gturn').value||0,
-    payoutMonth:document.getElementById('gpayout').value||'',payer:document.getElementById('gpayer').value.trim(),
+    payoutMonth:document.getElementById('gpayout').value||'',day:+document.getElementById('gday').value||1,payer:document.getElementById('gpayer').value.trim(),
     months:+document.getElementById('gmonths').value||12,bucket:GB,owner:'zakaria',paid:(id?(GAM.filter(function(x){return x.id===id;})[0]||{}).paid||[]:[]),received:(id?(GAM.filter(function(x){return x.id===id;})[0]||{}).received:false)};
   if(id){GAM=GAM.map(function(x){return x.id===id?g:x;});}else{GAM.push(g);}
   gamSave().then(function(){closeG();renderG();}).catch(function(e){alert(L('Not saved: ','مش اتحفظت: ')+(e&&e.message||''));});
@@ -409,7 +422,16 @@ function pmLabel(m){if(!m)return '—';var p=String(m).split('-');var y=+p[0],mo
  var ar=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
  var en=['January','February','March','April','May','June','July','August','September','October','November','December'];
  return L(en[mo-1]+' '+y,ar[mo-1]+' '+ar(y));}
+function gamLog(g){
+  var now=new Date(),rows=[];
+  for(var i=5;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1);var mm=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2);
+    var pd=gamPaid(g,mm);var lbl=(d.getMonth()+1)+'/'+d.getFullYear();
+    rows.push('<span class="tag '+(pd?'ins':'rev')+'" style="margin-inline-end:4px">'+L(lbl,ar(lbl))+' '+(pd?L('paid','مدفوع'):L('unpaid','لسه'))+'</span>');}
+  return rows.join('');
+}
 function gamRemain(g){return Math.max(0,(+g.months||0)-(g.paid||[]).length);}
+function gamStatus(g){var m=ym();if(gamPaid(g,m))return 'paid';var d=new Date().getDate();return (d>=(+g.day||1))?'due':'upcoming';}
+function gamUnpaid(){return GAM.filter(function(g){return gamStatus(g)!=='paid'&&gamRemain(g)>0;});}
 function gamPaid(g,m){return (g.paid||[]).some(function(x){return x.month===m;});}
 function route(){
   applyDir();
