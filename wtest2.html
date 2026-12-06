@@ -96,12 +96,12 @@ function render(){
   document.getElementById('b_zakaria').textContent=egp(z);
   var L=(D.entries||[]).slice().sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''));});
   document.getElementById('list').innerHTML=L.length?L.map(function(e){
-    var who=e.kind==='transfer'?(NAMES[e.from]+' ← '+NAMES[e.to]):NAMES[e.bucket||e.wallet]||'';
+    var who=e.kind==='transfer'?(NAMES[e.from]+' ← '+NAMES[e.to]):(NAMES[e.bucket]||(e.wallet==='touka'?'تقى':(e.wallet==='zakaria'?'زكريا':'')));
     var cls=e.kind==='transfer'?'':(CLS[e.bucket]||'');
     var sign=e.kind==='income'||e.kind==='open'?'+ ':(e.kind==='expense'?'− ':'⇄ ');
     var ac=(e.kind==='income'||e.kind==='open')?'pos':(e.kind==='expense'?'neg':'');
     var kind=e.kind==='open'?'رصيد افتتاحي':(e.kind==='transfer'?'تحويل':(e.note||''));
-    return '<div class="row'+(e.arch?' arch':'')+'"><span class="tag '+cls+'">'+who+'</span><div class="t2"><div class="n">'+kind+'</div><div class="s">'+(e.date?ar(e.date.slice(8,10))+'/'+ar(e.date.slice(5,7)):'')+(e.arch?' · سجل قديم مش محسوب':'')+'</div></div><div class="amt '+ac+'">'+sign+egp(e.amount)+'</div></div>';
+    return '<div class="row'+(e.arch?' arch':'')+'">'+(who?'<span class="tag '+cls+'">'+who+'</span>':'')+'<div class="t2"><div class="n">'+kind+'</div><div class="s">'+(e.date?ar(e.date.slice(8,10))+'/'+ar(e.date.slice(5,7)):'')+(e.arch?' · سجل قديم مش محسوب':'')+'</div></div><div class="amt '+ac+'">'+sign+egp(e.amount)+'</div></div>';
   }).join(''):'<div class="note">مفيش حركات لسه.</div>';
 }
 function pick1(w){W=w;[].forEach.call(document.querySelectorAll('#pick1 button'),function(b){b.classList.toggle('on',b.getAttribute('data-w')===w);});}
