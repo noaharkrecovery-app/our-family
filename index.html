@@ -103,6 +103,8 @@ nav{max-width:620px;left:50%;right:auto;width:100%;transform:translateX(-50%);bo
 </style></head><body><svg width="0" height="0" style="position:absolute"><symbol id="lmk" viewBox="0 0 100 100"><path d="M8 50 L50 14 L92 50" fill="none" stroke="#e9b44c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 42 V86 H80 V42" fill="none" stroke="#e9b44c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="68" y="20" width="8" height="16" rx="2" fill="#e9b44c"/><g transform="translate(29 38) scale(.42)"><path d="M50 90 C8 60 4 28 27 17 C40 11 48 19 50 26 C52 19 60 11 73 17 C96 28 92 60 50 90Z" fill="#3cc7c9"/></g></symbol></svg><div id="app"></div>
 <script>let LANG=localStorage.getItem('flang')||'ar';
 const L=(en,ar)=>LANG==='ar'?ar:en;
+const NMEN={'زكريا':'Zakareya','تقى':'Touka','تيا':'Tia','ياسين':'Yasin','لبني سماوي':'Lobna Samawy'};
+function pn(x){const v=String(x==null?'':x);return LANG==='ar'?v:(NMEN[v]||v);}
 function applyDir(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';}
 applyDir();
 function setLang(l){LANG=l;localStorage.setItem('flang',l);applyDir();render();}
@@ -110,7 +112,7 @@ const PAIRS=[
 ['Wrong username or password','اسم المستخدم أو كلمة السر غلط'],['Too many attempts. Try again in 15 minutes.','محاولات كتير. جرب تاني بعد ١٥ دقيقة.'],
 ['🪄 Tota','🪄 توتا'],['Type or speak: paid 200 for petrol, add milk to needs...','اكتب او قول: دفعت ٢٠٠ بنزين، ضيف لبن للمحتاجين...'],
 ['🎤 Voice','🎤 صوت'],['📋 Bank message','📋 رسالة بنك'],['⬇️ Export CSV (opens in Excel / Sheets)','⬇️ تصدير CSV (يفتح في Excel / Sheets)'],['Welcome','اهلا'],
-['after commitments and planned saving','بعد الالتزامات والتحويش المخطط'],['Today!','النهاردة!'],['Our Family · v7.0','عيلتنا · نسخة 7.0'],['Our Family','عيلتنا'],['Language','اللغة'],['Arabic / English','عربي / English'],
+['after commitments and planned saving','بعد الالتزامات والتحويش المخطط'],['Today!','النهاردة!'],['Our Family · v7.1','عيلتنا · نسخة 7.1'],['Our Family','عيلتنا'],['Language','اللغة'],['Arabic / English','عربي / English'],
 ['Today','النهاردة'],['Sections','الأقسام'],['Reports','التقارير'],['Account','حسابي'],['Our Family','عيلتنا'],
 ['Money','الفلوس'],['Home','البيت'],['Family','العيلة'],['Tasks','المهام'],
 ['Spending','المصروفات'],['Savings','الادخار'],['Needs','محتاجين إيه'],['Repairs','صيانة وتصليح'],['Wishlist','العوايز'],['Doctor visits','مواعيد الدكتور'],['Reminders','متنساش'],['To-do','مهامنا'],['Prayers','الصلوات'],['Pocket money','مصروف الولاد'],['Calendar','الكالندر'],['Outings','الخروجات'],['Homework','الواجبات'],['Memories','الذكريات'],['Photos the whole family can see','صور العيلة كلها'],['What Tia and Yasin have to do, with a reminder','واجبات تيا وياسين مع تذكير في الميعاد'],['Tasks and Plans','المهام والمواعيد'],['Five schedules in one calendar','٥ جداول في كالندر واحد'],['Trips, outings and ideas','خروجات ورحلات وأفكار'],['What actually came in, month by month','اللي دخل فعلا، شهر بشهر'],['Monthly pocket money for Tia and Yasin','مصروف تيا وياسين كل شهر'],
@@ -288,7 +290,7 @@ const BUCKETS={zk_cash:{ar:'محفظة زكريا',en:'Zakareya wallet',who:'zak
 let INC3=[];
 async function wLoad(){try{const r=await fetch('/api/kv?k=wallets3',{credentials:'same-origin'});if(!r.ok){WK={entries:[]};}else{const j=await r.json();WK=(j&&j.v&&Array.isArray(j.v.entries))?j.v:{entries:[]};}}catch(e){WK={entries:[]};}
 try{const r2=await fetch('/api/kv?k=income3',{credentials:'same-origin'});if(r2.ok){const j2=await r2.json();INC3=(j2&&j2.v&&Array.isArray(j2.v.sources))?j2.v.sources:[];}}catch(e){INC3=[];}
-if(!INC3.length){INC3=[{id:'s_mkt',who:'zakaria',name:'التسويق',type:'fixed',amount:6000,bucket:'zk_cash'},{id:'s_clinic',who:'zakaria',name:'العيادة',type:'variable',amount:0,bucket:'zk_cash'},{id:'s_store',who:'zakaria',name:'سويمنج ستور',type:'variable',amount:0,bucket:'zk_cash'},{id:'s_school',who:'touka',name:'المدرسة',type:'fixed',amount:8000,bucket:'tk_cash'},{id:'s_online',who:'touka',name:'دروس أون لاين',type:'variable',amount:0,bucket:'tk_cash'},{id:'s_lessons',who:'touka',name:'دروس',type:'variable',amount:0,bucket:'tk_cash'}];try{await fetch('/api/kv',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({k:'income3',v:{sources:INC3}})});}catch(e){}}
+if(!INC3.length){INC3=[{id:'s_mkt',who:'zakaria',name:'التسويق',nameEn:'Marketing',type:'fixed',amount:6000,bucket:'zk_cash'},{id:'s_clinic',who:'zakaria',name:'العيادة',nameEn:'Clinic',type:'variable',amount:0,bucket:'zk_cash'},{id:'s_store',who:'zakaria',name:'سويمنج ستور',nameEn:'Swimming store',type:'variable',amount:0,bucket:'zk_cash'},{id:'s_school',who:'touka',name:'المدرسة',nameEn:'School',type:'fixed',amount:8000,bucket:'tk_cash'},{id:'s_online',who:'touka',name:'دروس أون لاين',nameEn:'Online lessons',type:'variable',amount:0,bucket:'tk_cash'},{id:'s_lessons',who:'touka',name:'دروس',nameEn:'Lessons',type:'variable',amount:0,bucket:'tk_cash'}];try{await fetch('/api/kv',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({k:'income3',v:{sources:INC3}})});}catch(e){}}
 return WK;}
 function wDef(){return (S&&S.me&&S.me.name==='تقى')?'tk_cash':'zk_cash';}
 function bName(b){const x=BUCKETS[b]||BUCKETS.zk_cash;return LANG==='ar'?x.ar:x.en;}
@@ -312,8 +314,8 @@ function walletCard(){if(!WK)return '';const t=bBal('zk_cash')+bBal('zk_bank')+b
  <div class="row c"><div class="t">${L('Spent this week','صرفنا الأسبوع ده')}</div><div class="amt">${fmt(ws)}</div></div></div>`+incCard();}
 function incCard(){if(!INC3||!INC3.length)return '';const fx=INC3.filter(x=>x.type==='fixed'),vr=INC3.filter(x=>x.type!=='fixed');const tot=fx.reduce((a,x)=>a+n(x.amount),0);
  return `<div class="card" onclick="location.href='wallets.html?v=70'"><h3>${I.wallet} ${L('Recurring income','الدخل المتكرر')}<span class="mut" style="margin-inline-start:auto;font-weight:400">${L('details','التفاصيل')}</span></h3>
- <div class="row c"><div class="t">${L('Fixed every month','ثابت كل شهر')}<small>${fx.map(x=>x.name+' '+fmt(x.amount)).join(' · ')||'—'}</small></div><div class="amt">${fmt(tot)}</div></div>
- <div class="row c"><div class="t">${L('Variable income','دخل متغير')}<small>${vr.map(x=>x.name).join(' · ')||'—'}</small></div><div class="amt">${arD(vr.length)}</div></div></div>`;}
+ <div class="row c"><div class="t">${L('Fixed every month','ثابت كل شهر')}<small>${fx.map(x=>((LANG==='en'&&x.nameEn)?x.nameEn:x.name)+' '+fmt(x.amount)).join(' · ')||'—'}</small></div><div class="amt">${fmt(tot)}</div></div>
+ <div class="row c"><div class="t">${L('Variable income','دخل متغير')}<small>${vr.map(x=>(LANG==='en'&&x.nameEn)?x.nameEn:x.name).join(' · ')||'—'}</small></div><div class="amt">${arD(vr.length)}</div></div></div>`;}
 const wkByCat=()=>{const o={};S.expenses.filter(e=>String(e.date||'')>=wkFrom()).forEach(e=>{o[e.cat]=(o[e.cat]||0)+n(e.amount);});return o;};
 const PPER=k=>(S.pocketPer&&S.pocketPer[k])||'m';
 const monthlyEq=k=>{const amt=(S.pocket||{})[k]||0;if(PPER(k)==='m')return amt;const d=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate();return Math.round(amt*(d/7));};
@@ -351,7 +353,7 @@ function render(){
  const nav=[['home','today','Today'],['secs','grid','Sections'],['rep','chart','Reports'],['me','user','Account']];
  const isOn=k=>k==='secs'?(tab==='secs'||inGrp):tab===k;
  const body=inGrp?chips+views[tab]():views[tab]();
- a.innerHTML=`<header>${inGrp?`<button class="hb" onclick="go('secs')">${LANG==='ar'?I.back:I.chev}</button>`:'<span class="hb"></span>'}<h1>${title}</h1><button class="hb" onclick="togglePriv()">${S.settings.privacy?I.eye.replace('<path','<path d="M3 3l18 18"/><path'):I.eye}</button></header><main class="v-${tab}">${body}${tab==='me'?'<div class="mut" style="text-align:center;margin:12px">Our Family · v7.0</div>':''}</main>${tab==='home'||inGrp?'<button class="fab" onclick="quickAdd()">+</button>':''}<nav>${nav.map(x=>`<button class="${isOn(x[0])?'on':''}" onclick="go('${x[0]}')"><b>${I[x[1]]}</b>${x[2]}</button>`).join('')}</nav>`;
+ a.innerHTML=`<header>${inGrp?`<button class="hb" onclick="go('secs')">${LANG==='ar'?I.back:I.chev}</button>`:'<span class="hb"></span>'}<h1>${title}</h1><button class="hb" onclick="togglePriv()">${S.settings.privacy?I.eye.replace('<path','<path d="M3 3l18 18"/><path'):I.eye}</button></header><main class="v-${tab}">${body}${tab==='me'?'<div class="mut" style="text-align:center;margin:12px">Our Family · v7.1</div>':''}</main>${tab==='home'||inGrp?'<button class="fab" onclick="quickAdd()">+</button>':''}<nav>${nav.map(x=>`<button class="${isOn(x[0])?'on':''}" onclick="go('${x[0]}')"><b>${I[x[1]]}</b>${x[2]}</button>`).join('')}</nav>`;
  tr(a);arNums(a);icoify(a);document.title=L('Our Family','عيلتنا');
 }
 function go(t){tab=t;render();scrollTo(0,0);}
@@ -372,7 +374,7 @@ const views={
   const bd=bdays();const wd=new Date().toLocaleDateString('ar-EG',{weekday:'long'});const hr=new Date().getHours();
   const budget=s.ic>0?`<div class="big ${s.allow<0?'bad':''}"><small>Left to spend today</small><b>${fmt(Math.max(0,s.allow))}</b><small>${L(daysLeft()+' days left · after commitments, planned saving and personal allowances',daysLeft()+' يوم باقي · بعد الالتزامات والتحويش المخطط والمصروف الشخصي')}</small></div>`:`<div class="card"><h3>${I.wallet} Left to spend today</h3><div class="mut" style="margin:6px 0 10px">No budget set for this month yet. Add your actual income and the app works out your daily allowance.</div><button class="btn" onclick="setBudget()">Set budget</button></div>`;
   const B={};
-  B.greet=`<div style="margin:2px 2px 12px"><div style="font-size:19px;font-weight:700">${hr<12?L('Good morning','صباح الخير'):hr<18?L('Good afternoon','نهارك سعيد'):L('Good evening','مساء الخير')}${L(', ',' يا ')}${esc(S.me.name||'')}</div><div class="mut">${new Date().toLocaleDateString(LANG==='ar'?'ar-EG':'en-US',{weekday:'long'})} · ${fd(t)}</div></div>`;
+  B.greet=`<div style="margin:2px 2px 12px"><div style="font-size:19px;font-weight:700">${hr<12?L('Good morning','صباح الخير'):hr<18?L('Good afternoon','نهارك سعيد'):L('Good evening','مساء الخير')}${L(', ',' يا ')}${esc(pn(S.me.name||''))}</div><div class="mut">${new Date().toLocaleDateString(LANG==='ar'?'ar-EG':'en-US',{weekday:'long'})} · ${fd(t)}</div></div>`;
   B.alerts=alerts().map(a=>`<div class="alert ${a[0]}">${esc(a[1])}</div>`).join('');
   B.tiles=`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 2px 12px">
     <a class="card" href="wallets.html?v=70" style="margin:0;text-decoration:none;text-align:center;padding:16px 6px;display:block"><div class="qlic">${I.wallet}</div><div style="font-weight:700;margin-top:6px;font-size:14px">${L('Wallets','المحافظ')}</div></a>
