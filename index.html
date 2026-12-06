@@ -112,7 +112,7 @@ const PAIRS=[
 ['Wrong username or password','اسم المستخدم أو كلمة السر غلط'],['Too many attempts. Try again in 15 minutes.','محاولات كتير. جرب تاني بعد ١٥ دقيقة.'],
 ['🪄 Tota','🪄 توتا'],['Type or speak: paid 200 for petrol, add milk to needs...','اكتب او قول: دفعت ٢٠٠ بنزين، ضيف لبن للمحتاجين...'],
 ['🎤 Voice','🎤 صوت'],['📋 Bank message','📋 رسالة بنك'],['⬇️ Export CSV (opens in Excel / Sheets)','⬇️ تصدير CSV (يفتح في Excel / Sheets)'],['Welcome','اهلا'],
-['after commitments and planned saving','بعد الالتزامات والتحويش المخطط'],['Today!','النهاردة!'],['Our Family · v7.5','عيلتنا · نسخة 7.5'],['Our Family','عيلتنا'],['Language','اللغة'],['Arabic / English','عربي / English'],
+['after commitments and planned saving','بعد الالتزامات والتحويش المخطط'],['Today!','النهاردة!'],['Our Family · v7.6','عيلتنا · نسخة 7.6'],['Our Family','عيلتنا'],['Language','اللغة'],['Arabic / English','عربي / English'],
 ['Today','النهاردة'],['Sections','الأقسام'],['Reports','التقارير'],['Account','حسابي'],['Our Family','عيلتنا'],
 ['Money','الفلوس'],['Home','البيت'],['Family','العيلة'],['Tasks','المهام'],
 ['Spending','المصروفات'],['Savings','الادخار'],['Needs','محتاجين إيه'],['Repairs','صيانة وتصليح'],['Wishlist','العوايز'],['Doctor visits','مواعيد الدكتور'],['Reminders','متنساش'],['To-do','مهامنا'],['Prayers','الصلوات'],['Pocket money','مصروف الولاد'],['Calendar','الكالندر'],['Outings','الخروجات'],['Homework','الواجبات'],['Memories','الذكريات'],['Photos the whole family can see','صور العيلة كلها'],['What Tia and Yasin have to do, with a reminder','واجبات تيا وياسين مع تذكير في الميعاد'],['Tasks and Plans','المهام والمواعيد'],['Five schedules in one calendar','٥ جداول في كالندر واحد'],['Trips, outings and ideas','خروجات ورحلات وأفكار'],['What actually came in, month by month','اللي دخل فعلا، شهر بشهر'],['Monthly pocket money for Tia and Yasin','مصروف تيا وياسين كل شهر'],
@@ -292,7 +292,7 @@ async function wLoad(){try{const r=await fetch('/api/kv?k=wallets3',{credentials
 try{const r2=await fetch('/api/kv?k=income3',{credentials:'same-origin'});if(r2.ok){const j2=await r2.json();INC3=((j2&&j2.v&&Array.isArray(j2.v.sources))?j2.v.sources:[]).map(function(x){var E={'s_mkt':'Marketing','s_clinic':'Clinic','s_store':'Swimming store','s_school':'School','s_online':'Online lessons','s_lessons':'Lessons'};if(!x.nameEn&&E[x.id])x.nameEn=E[x.id];return x;});}}catch(e){INC3=[];}
 if(!INC3.length){INC3=[{id:'s_mkt',who:'zakaria',name:'التسويق',nameEn:'Marketing',type:'fixed',amount:6000,bucket:'zk_cash'},{id:'s_clinic',who:'zakaria',name:'العيادة',nameEn:'Clinic',type:'variable',amount:0,bucket:'zk_cash'},{id:'s_store',who:'zakaria',name:'سويمنج ستور',nameEn:'Swimming store',type:'variable',amount:0,bucket:'zk_cash'},{id:'s_school',who:'touka',name:'المدرسة',nameEn:'School',type:'fixed',amount:8000,bucket:'tk_cash'},{id:'s_online',who:'touka',name:'دروس أون لاين',nameEn:'Online lessons',type:'variable',amount:0,bucket:'tk_cash'},{id:'s_lessons',who:'touka',name:'دروس',nameEn:'Lessons',type:'variable',amount:0,bucket:'tk_cash'}];try{await fetch('/api/kv',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({k:'income3',v:{sources:INC3}})});}catch(e){}}
 return WK;}
-function wDef(){return (S&&S.me&&S.me.name==='تقى')?'tk_cash':'zk_cash';}
+function wDef(){return (S&&S.me&&S.me.name==='تقى')?'tk_bank':'zk_cash';}
 function bName(b){const x=BUCKETS[b]||BUCKETS.zk_cash;return LANG==='ar'?x.ar:x.en;}
 function bPerson(b){return (b==='tk_cash'||b==='tk_bank')?'touka':'zakaria';}
 function wName(w){return w==='touka'?L('Touka','تقى'):L('Zakareya','زكريا');}
@@ -353,7 +353,7 @@ function render(){
  const nav=[['home','today','Today'],['secs','grid','Sections'],['rep','chart','Reports'],['me','user','Account']];
  const isOn=k=>k==='secs'?(tab==='secs'||inGrp):tab===k;
  const body=inGrp?chips+views[tab]():views[tab]();
- a.innerHTML=`<header>${inGrp?`<button class="hb" onclick="go('secs')">${LANG==='ar'?I.back:I.chev}</button>`:'<span class="hb"></span>'}<h1>${title}</h1><button class="hb" onclick="togglePriv()">${S.settings.privacy?I.eye.replace('<path','<path d="M3 3l18 18"/><path'):I.eye}</button></header><main class="v-${tab}">${body}${tab==='me'?'<div class="mut" style="text-align:center;margin:12px">Our Family · v7.5</div>':''}</main>${tab==='home'||inGrp?'<button class="fab" onclick="quickAdd()">+</button>':''}<nav>${nav.map(x=>`<button class="${isOn(x[0])?'on':''}" onclick="go('${x[0]}')"><b>${I[x[1]]}</b>${x[2]}</button>`).join('')}</nav>`;
+ a.innerHTML=`<header>${inGrp?`<button class="hb" onclick="go('secs')">${LANG==='ar'?I.back:I.chev}</button>`:'<span class="hb"></span>'}<h1>${title}</h1><button class="hb" onclick="togglePriv()">${S.settings.privacy?I.eye.replace('<path','<path d="M3 3l18 18"/><path'):I.eye}</button></header><main class="v-${tab}">${body}${tab==='me'?'<div class="mut" style="text-align:center;margin:12px">Our Family · v7.6</div>':''}</main>${tab==='home'||inGrp?'<button class="fab" onclick="quickAdd()">+</button>':''}<nav>${nav.map(x=>`<button class="${isOn(x[0])?'on':''}" onclick="go('${x[0]}')"><b>${I[x[1]]}</b>${x[2]}</button>`).join('')}</nav>`;
  tr(a);arNums(a);icoify(a);document.title=L('Our Family','عيلتنا');
 }
 function go(t){tab=t;render();scrollTo(0,0);}
