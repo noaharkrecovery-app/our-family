@@ -245,13 +245,13 @@ function renderG(){
   var rows=GAM.map(function(g){
     var rem=gamRemain(g),paid=(g.paid||[]).length,tot=+g.months||0;
     var due=g.payoutMonth&&g.payoutMonth.slice(0,7)===mth&&!g.received;
-    var badge=due?' <span class="tag rev">'+L('payout expected','استلام متوقع')+'</span>':'';
+    var badge=g.received?(' <span class="tag ins">'+L('already received','اتقبضت خلاص')+'</span>'):(due?' <span class="tag rev">'+L('payout expected','استلام متوقع')+'</span>':'');
     var paidNow=gamPaid(g,mth);
     var btn=paidNow?('<button class="revbtn" style="background:#eef6ff;color:#2b5b7d">'+L('paid this month','مدفوع الشهر ده')+'</button>'):('<button class="revbtn" onclick="payG(\''+g.id+'\')">'+L('Pay this month','ادفع الشهر ده')+'</button>');
     var rbtn=due?('<button class="revbtn" style="background:#e3f6ec;color:#1c7a4a" onclick="recvG(\''+g.id+'\')">'+L('I received it','استلمت')+'</button>'):'';
     return '<div class="card"><h2 style="margin-bottom:6px" onclick="addG(\''+g.id+'\')">'+esc(g.name)+badge+'</h2>'+
-      '<div class="row"><div class="t2"><div class="n">'+L('Monthly','الشهري')+' '+egp(g.monthly)+' · '+L('members','أفراد')+' '+ar(g.members||0)+'</div>'+
-      '<div class="s">'+L('your turn','دورك')+' '+(g.turn?ar(g.turn):'—')+' · '+L('payout month','شهر الاستلام')+' '+(g.payoutMonth?g.payoutMonth:'—')+' · '+L('paid to','بيدفع ل')+' '+esc(g.payer||'—')+'</div>'+
+      '<div class="row"><div class="t2"><div class="n">'+L('Monthly','الشهري')+' '+egp(g.monthly)+' · '+L('members','أفراد')+' '+(g.members?ar(g.members):'—')+'</div>'+
+      '<div class="s">'+L('your turn','دورك')+' '+(g.turn?ar(g.turn):'—')+' · '+L('payout month','شهر الاستلام')+' '+pmLabel(g.payoutMonth)+' · '+L('paid to','بيدفع ل')+' '+esc(g.payer||'—')+'</div>'+
       '<div class="s">'+L('paid','مدفوع')+' '+ar(paid)+' '+L('of','من')+' '+ar(tot)+' · '+L('remaining','الباقي')+' '+ar(rem)+' '+L('months','شهر')+'</div></div>'+
       '<div class="amt">'+egp(g.monthly)+'</div></div>'+
       '<div class="acts" style="grid-template-columns:1fr 1fr;margin-top:8px">'+btn+rbtn+'</div></div>';
@@ -405,6 +405,10 @@ function seed(){
 function gamLoad(){return kvGet('gamiyat').then(function(v){GAM=(v&&v.v&&Array.isArray(v.v.items))?v.v.items:[];return GAM;});}
 function gamSave(){return kvSet('gamiyat',{items:GAM});}
 function gamTotal(){return GAM.reduce(function(a,g){var rem=Math.max(0,(+g.months||0)-(g.paid||[]).length);return a+(rem>0?(+g.monthly||0):0);},0);}
+function pmLabel(m){if(!m)return '—';var p=String(m).split('-');var y=+p[0],mo=+p[1]||1;
+ var ar=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+ var en=['January','February','March','April','May','June','July','August','September','October','November','December'];
+ return L(en[mo-1]+' '+y,ar[mo-1]+' '+ar(y));}
 function gamRemain(g){return Math.max(0,(+g.months||0)-(g.paid||[]).length);}
 function gamPaid(g,m){return (g.paid||[]).some(function(x){return x.month===m;});}
 function route(){
