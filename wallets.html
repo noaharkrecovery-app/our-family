@@ -154,7 +154,7 @@ var D={entries:[]},INC=[],KIND='expense',W='zk_cash',T='tk_bank',ME='zakaria',MB
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function ym(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2);}
 function ar(s){return String(s);}
-function egp(n){var s=(Math.round(Math.abs(n)*100)/100).toString().replace(/\B(?=(\d{3})+(?!\d))/g,LANG==='ar'?'٬':',');return LANG==='ar'?(ar(s)+' ج'):(s+' EGP');}
+function egp(n){var s=(Math.round(Math.abs(n)*100)/100).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');return LANG==='ar'?(ar(s)+' ج'):(s+' EGP');}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function kvGet(k){return fetch('/api/kv?k='+k,{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}
 function kvSet(k,v){if(DEMO)return Promise.resolve({ok:true});return fetch('/api/kv',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({k:k,v:v})}).then(function(r){return r.json();});}
