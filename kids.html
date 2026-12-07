@@ -256,7 +256,7 @@ function render(){
   paint();
   if(!S){A.innerHTML='<div class="empty"><span class="e">🔒</span>افتح التطبيق وسجّل دخول الأول، وبعدين ارجع هنا.</div>';return;}
   if(!K){
-    A.innerHTML='<div class="bar"><div class="mascot">🌈</div><div class="who">مين معانا؟</div></div><div class="grid">'+
+    A.innerHTML='<div class="bar"><div class="mascot">🌈</div><div class="who">مين معانا؟</div>'+langPill()+'</div><div class="grid">'+
       Object.keys(KIDS).map(function(k){var x=KIDS[k];return '<button class="tile" onclick="pick(\''+k+'\')"><span class="big">'+x.emoji+'</span><span class="lbl">'+x.name+'</span></button>';}).join('')+
       '</div>'+
       '<div style="padding:0 18px"><button class="speakall" onclick="play(\'who\')">🔊 '+(LK==='ar'?'اسمع السؤال':'Listen')+'</button></div>';
