@@ -79,9 +79,7 @@ function applyLang(){
 function toggleLang(){
   LANG=(LANG==='en')?'ar':'en';
   try{localStorage.setItem('famLang',LANG);}catch(e){}
-  if(typeof render==='function')render();
-  if(document.getElementById('sheet').classList.contains('on'))sheet(1);
-  var b=document.getElementById('langBtn'); if(b)b.textContent=(LANG==='en')?'عربي':'English';
+  location.reload();
 }
 
 var CHARTER=['مفيش ضرب ولا عنف جسدي مهما حصل','مفيش إهانة ولا تهديد ولا صراخ كوسيلة تأديب','مفيش خلاف بينّا على تربية الولاد قدامهم','نسمع إحساسهم حتى لما نرفض طلبهم','لو غلطنا نعتذر ونصلّح، ومن غير تبرير'];
