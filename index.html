@@ -310,7 +310,7 @@ function pickBk(id){const c=(S.commitments||[]).find(x=>x.id===id);if(!c)return;
  modal('<h3>'+L('Pay from which account?','تدفع من أنهي خزنة؟')+'</h3><div class="mut" style="margin-bottom:8px">'+esc(c.title)+' \u00b7 '+fmt(c.amount)+'</div>'+Object.keys(BUCKETS).map(b=>'<button class="btn o" style="margin:6px 0;width:100%" onclick="payComBk(\''+id+'\',\''+b+'\')">'+bName(b)+'</button>').join(''));}
 async function payComBk(id,bk){const c=(S.commitments||[]).find(x=>x.id===id);if(!c)return;
  if(!WK)await wLoad();
- WK.entries=(WK.entries||[]).concat([{id:'cp'+Date.now(),kind:'expense',bucket:bk,amount:n(c.amount),cat:c.cat||'اشتراكات وأقساط',date:today(),note:c.title,by:'instinct',reviewed:false}]);
+ WK.entries=(WK.entries||[]).concat([{id:'cp'+Date.now(),kind:'expense',bucket:bk,amount:n(c.amount),cat:c.cat||'اشتراكات وأقساط',date:today(),note:c.title,by:'instinct',reviewed:(bk==='tk_bank'||bk==='tk_cash')}]);
  try{await fetch('/api/kv',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({k:'wallets3',v:WK})});}catch(e){}
  const l=(c.paidList||'').split(',').filter(Boolean).filter(k=>k!==ym);l.push(ym);
  try{await api('c/commitments/'+id,'PUT',{paidList:l.join(','),wallet:bk});}catch(e){}
@@ -346,7 +346,7 @@ async function payGam(id){const g=(GAM3||[]).find(x=>x.id===id);if(!g)return;
  if(!confirm('تسجل دفع '+g.name+' ('+fmt(g.monthly)+') من '+(BUCKETS[g.bucket]?bName(g.bucket):'بنك تقى')+'؟'))return;
  if(!WK)await wLoad();
  const bk=g.bucket||'tk_bank';
- WK.entries=(WK.entries||[]).concat([{id:'gp'+Date.now(),kind:'expense',bucket:bk,amount:n(g.monthly),cat:'جمعية',date:today(),note:g.name,by:'instinct',reviewed:false}]);
+ WK.entries=(WK.entries||[]).concat([{id:'gp'+Date.now(),kind:'expense',bucket:bk,amount:n(g.monthly),cat:'جمعية',date:today(),note:g.name,by:'instinct',reviewed:(bk==='tk_bank'||bk==='tk_cash')}]);
  g.paid=(g.paid||[]).concat([{month:gamMonth(),date:today(),bucket:bk}]);
  try{await fetch('/api/kv',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({k:'wallets3',v:WK})});
   await fetch('/api/kv',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({k:'gamiyat',v:{items:GAM3}})});
