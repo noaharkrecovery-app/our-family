@@ -310,7 +310,7 @@ function delG(id){if(!confirm(L('Delete this circle?','أحذف الجمعية �
 function payG(id){
   var g=GAM.filter(function(x){return x.id===id;})[0];if(!g)return;
   var b=g.bucket||'tk_cash';
-  var e={id:'gp'+Date.now(),kind:'expense',bucket:b,amount:+g.monthly||0,cat:'جمعية',date:today(),note:g.name,by:(ME_NAME==='تقى'?'touka':(ME_NAME||'')),reviewed:(ME_NAME==='تقى'?false:true)};
+  var e={id:'gp'+Date.now(),kind:'expense',bucket:b,amount:+g.monthly||0,cat:'جمعية',date:today(),note:g.name,by:(ME_NAME==='تقى'?'touka':(ME_NAME||'')),reviewed:true};
   D.entries.push(e);
   g.paid=(g.paid||[]).concat([{month:ym(),date:today(),bucket:b}]);
   Promise.all([kvSet('wallets3',D),gamSave()]).then(function(){renderG();}).catch(function(x){alert(L('Not saved: ','مش اتحفظت: ')+(x&&x.message||''));});
@@ -319,7 +319,7 @@ function recvG(id){
   var g=GAM.filter(function(x){return x.id===id;})[0];if(!g)return;
   var b=g.bucket||'tk_cash';
   var amt=(+g.monthly||0)*(+g.members||0);
-  var e={id:'gr'+Date.now(),kind:'income',bucket:b,amount:amt,cat:'جمعية',date:today(),note:g.name+' — استلام',by:(ME_NAME==='تقى'?'touka':(ME_NAME||'')),reviewed:(ME_NAME==='تقى'?false:true)};
+  var e={id:'gr'+Date.now(),kind:'income',bucket:b,amount:amt,cat:'جمعية',date:today(),note:g.name+' — استلام',by:(ME_NAME==='تقى'?'touka':(ME_NAME||'')),reviewed:true};
   D.entries.push(e);g.received=true;
   Promise.all([kvSet('wallets3',D),gamSave()]).then(function(){renderG();}).catch(function(x){alert(L('Not saved: ','مش اتحفظت: ')+(x&&x.message||''));});
 }
